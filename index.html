@@ -38,7 +38,20 @@ td:first-child,th:first-child{position:sticky;left:0;z-index:1;background:var(--
 @media print{nav,button,#st,.tools{display:none}section,table,.br{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <header><h1 id="t">Gestão FTC</h1><span class="mut" id="st">Carregando…</span><nav id="nav"></nav></header><main id="m"></main><dialog id="d"></dialog>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, query, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDhdnlfI4EsVOLxbYveQyCz9lFjyxBMjHU",
+  authDomain: "asimov-gestao.firebaseapp.com",
+  projectId: "asimov-gestao",
+  storageBucket: "asimov-gestao.firebasestorage.app",
+  messagingSenderId: "601693984668",
+  appId: "1:601693984668:web:55556292da349d58851a59",
+  measurementId: "G-FGF1EHDKNV"
+};
+
 const $=i=>document.getElementById(i);
 const h=(tag,a={},...c)=>{const e=Object.assign(document.createElement(tag),a);e.append(...c.flat(Infinity).filter(x=>x!=null&&x!==false));return e};
 const L=['L0 Recruit','L1 Trainee','L2 Operator','L3 Specialist','L4 Lead','L5 Captain'],V=['Estimado','Validado'],M='membros';
@@ -239,9 +252,6 @@ Finanças(){const s=t=>S.fin.filter(x=>x.tipo==t).reduce((a,x)=>a+ +x.valor,0);r
 Ajustes(){return[h('button',{onclick:()=>{F.config=['Equipe',[['nome','Nome e número da equipe','text',1],['areas','Áreas, separadas por vírgula','long',1],['prox','Início da próxima temporada','date',1]]];form('config',{...cfg(),prox:prox(),id:'equipe'});}},'Editar nome e áreas'),' ',h('button',{onclick:baixar},'Baixar cópia dos dados'),' ',h('button',{onclick:()=>$('arq').click()},'Importar dados'),h('input',{id:'arq',type:'file',accept:'.json,application/json',hidden:true,onchange:importarArquivo})]}};
 F.config=['Equipe',[]];
 let importing=false;
-async function importar(items){importing=true;let n=0;
- for(const[c,{id,...d}]of items){for(let t=0;;t++){try{await db.doc(c+'/'+id).set(d);break}catch(e){if(t>4)throw e;await new Promise(r=>setTimeout(r,2000*(t+1)))}}$('st').textContent=`Importando dados: ${++n} de ${items.length}. Não feche a página.`}
- await db.doc('seed/v1').delete()}
 function draw(){
  if(importing)return;
  $('t').textContent=cfg().nome||'Gestão FTC';
@@ -254,11 +264,34 @@ function draw(){
  h('h2',{},'P.I.D.'),grid(mine('pids','membro'),o=>item('pids',o,o.comp,o.sit+(o.prazo?'. Prazo '+o.prazo:''))),h('p',{},add('pids',{membro:x.id})),
  h('h2',{},'Responsabilidades'),grid(mine('resps','titular'),o=>{const f=funcs(S.resps).find(f=>f.k==key(o.nome));return item('resps',o,o.nome,f.risco?'Em risco na próxima temporada':'Coberta na próxima temporada',f.risco)}),h('p',{},add('resps',{titular:x.id})),
  h('h2',{},'Histórico de nível'),ver(x).map(e=>h('p',{},[br(e.data),e.nivel,e.status,e.avaliador,e.just].filter(Boolean).join(', ')))))}
+
 (async()=>{
- try{db=await window.claude?.use('db');dl=await window.claude?.use('downloads')}catch(e){}
- if(db){$('st').textContent='Dados compartilhados com quem tem acesso a esta página';
-  db.collection('seed').onSnapshot(s=>{const d=s.docs[0]?.data();if(d&&!importing)importar(d.items).then(()=>$('st').textContent='Dados importados').catch(()=>$('st').textContent='A importação parou. Recarregue a página para continuar.').finally(()=>{importing=false;draw()})});
-  Object.keys(S).forEach(c=>db.collection(c).limit(1000).onSnapshot(s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));draw()},()=>{$('st').textContent='Falha ao carregar os dados. Recarregue a página.'}))}
- else{try{Object.assign(S,JSON.parse(localStorage.getItem('ftc'))||{})}catch(e){}$('st').textContent='Dados salvos apenas neste aparelho'}
- draw()})();
+ try{
+  const app=initializeApp(firebaseConfig);
+  const fs=getFirestore(app);
+  db={
+   doc:path=>({
+    set:data=>setDoc(doc(fs,path),data),
+    delete:()=>deleteDoc(doc(fs,path))
+   }),
+   collection:name=>({
+    limit:n=>({
+     onSnapshot:(ok,err)=>onSnapshot(query(collection(fs,name),limit(n)),ok,err)
+    })
+   })
+  };
+ }catch(e){console.error('Erro ao iniciar Firebase:',e)}
+
+ if(db){
+  $('st').textContent='Sincronizado na nuvem';
+  Object.keys(S).forEach(c=>db.collection(c).limit(1000).onSnapshot(
+   s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));draw()},
+   err=>{console.error(err);$('st').textContent='Falha ao carregar os dados. Verifique as regras do Firestore.'}
+  ));
+ }else{
+  try{Object.assign(S,JSON.parse(localStorage.getItem('ftc'))||{})}catch(e){}
+  $('st').textContent='Dados salvos apenas neste aparelho';
+ }
+ draw();
+})();
 </script></body></html>
