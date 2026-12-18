@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gestão de Equipe FTC</title>
+<meta name="claude:search" content="Aplicativo de gestão para equipes de robótica FTC. Registra integrantes, níveis, competências, planos de desenvolvimento, sucessão, logs de sessão, guia e finanças, com painel de alertas e indicadores.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f6f8;--card:#fff;--ink:#17151c;--mut:#686470;--line:#dddbe3;--pu:#7b3fbe;--soft:#eee5f8;--bad:#b3261e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121116;--card:#1c1a22;--ink:#f0eef4;--mut:#a39eae;--line:#34313d;--pu:#b587ea;--soft:#32244a;--bad:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121116;--card:#1c1a22;--ink:#f0eef4;--mut:#a39eae;--line:#34313d;--pu:#b587ea;--soft:#32244a;--bad:#ff8a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+header,main{max-width:960px;margin:auto;padding:14px 16px}h1{margin:0;font-size:28px;font-weight:800;color:var(--pu)}h2{font-size:18px;margin:22px 0 8px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;border-bottom:2px solid var(--line)}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+nav button{border:0;background:none;border-radius:6px 6px 0 0}nav .on,.pri{background:var(--pu);color:var(--card)}
+.row{display:block;width:100%;text-align:left;margin-bottom:6px;white-space:normal}.row small,.mut{color:var(--mut);display:block}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.bad{color:var(--bad)}.ok{color:#2a9560}.k small{display:block}.I{background:var(--soft)}.M{background:var(--pu);color:var(--card)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.k{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}.k b{display:block;font-size:34px;font-weight:800;color:var(--pu)}progress{width:100%;accent-color:var(--pu)}td progress{width:90px}summary{cursor:pointer;margin-top:6px}
+dialog{width:min(520px,94vw);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+label{display:block;margin-bottom:8px;color:var(--mut)}input,select,textarea{display:block;width:100%;font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}:focus-visible{outline:3px solid var(--pu);outline-offset:2px}button{min-height:38px}
+nav{flex-wrap:wrap;gap:6px;border:0}nav button{border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:12px 0}.tools>*{margin:0;flex:1;min-width:140px}.tools>button{flex:0 0 auto}details.fold{border-bottom:1px solid var(--line);padding:10px 0}details.fold>.grid{margin-top:8px}
+.grid,.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px;align-items:start}.cols{gap:0 32px}.grid .row{margin:0;height:100%}
+.ladder{display:flex;gap:3px;margin-top:6px}.ladder i{flex:1;height:6px;border-radius:2px;background:var(--line)}.ladder i.on{background:var(--pu)}
+.kpi{border-bottom:1px solid var(--line);padding:8px 0}.kpi summary{display:grid;grid-template-columns:1fr auto 70px;gap:4px 10px;align-items:center;list-style:none;margin:0}.kpi summary b{font-size:22px;color:var(--pu)}.kpi summary small{text-align:right}
+.track{grid-column:1/-1;position:relative;height:8px;background:var(--line);border-radius:4px}.track i{position:absolute;inset:0 auto 0 0;background:var(--pu);border-radius:4px}.track s{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1px;background:var(--ink)}
+.alerts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.alerts button{text-align:left;white-space:normal}.alerts b{display:block;font-size:30px;color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button b{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border:1px solid var(--line)}
+td:first-child,th:first-child{position:sticky;left:0;z-index:1;background:var(--card);white-space:normal;min-width:130px}
+.br{display:grid;grid-template-columns:110px 1fr 44px;gap:8px;align-items:center;margin:4px 0}.br .track{grid-column:auto;height:14px}.br .track s{height:20px}.br small{text-align:right}
+.stack{display:flex;height:22px;gap:2px}.stack i{display:grid;place-items:center;min-width:14px;font-style:normal;font-size:12px;overflow:hidden}
+.s0{background:color-mix(in srgb,var(--pu) 20%,var(--card))}.s1{background:color-mix(in srgb,var(--pu) 45%,var(--card))}.s2{background:color-mix(in srgb,var(--pu) 72%,var(--card));color:var(--card)}.s3{background:var(--pu);color:var(--card)}.sy{background:color-mix(in srgb,var(--bad) 40%,var(--card))}.sx{background:var(--bad);color:var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:12px}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px}
+.dots{position:relative;display:block;height:20px;margin:0 40px 0 8px;background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line));background-size:1px 100%;background-position:0 0,33.33% 0,66.67% 0,100% 0;background-repeat:no-repeat}.dots b{position:absolute;top:0;margin-left:12px;font-size:13px;line-height:20px;color:var(--pu)}.dots b.zero{color:var(--mut)}.dl .br{grid-template-columns:100px 1fr 36px}.dots s{position:absolute;top:9px;height:2px;background:var(--mut)}.dots s.down{background:var(--bad)}.dots i{position:absolute;top:3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--pu);background:var(--card)}.dots i.now{background:var(--pu)}
+.fold>.br,.hd>.br{margin-left:16px;width:calc(100% - 24px)}.axis{display:flex;justify-content:space-between;margin:0 35px 0 3px}summary .br{display:inline-grid;width:calc(100% - 24px);vertical-align:middle}.br small{white-space:nowrap}.br{grid-template-columns:110px 1fr 64px}
+@media print{nav,button,#st,.tools{display:none}section,table,.br{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<header><h1 id="t">Gestão FTC</h1><span class="mut" id="st">Carregando…</span><nav id="nav"></nav></header><main id="m"></main><dialog id="d"></dialog>
+<script>
+const $=i=>document.getElementById(i);
+const h=(tag,a={},...c)=>{const e=Object.assign(document.createElement(tag),a);e.append(...c.flat(Infinity).filter(x=>x!=null&&x!==false));return e};
+const L=['L0 Recruit','L1 Trainee','L2 Operator','L3 Specialist','L4 Lead','L5 Captain'],V=['Estimado','Validado'],M='membros';
+const cfg=()=>S.config[0]||{nome:'',areas:'Engenharia, Programação, Marketing, Gestão, Projetos'};
+const areas=()=>cfg().areas.split(',').map(x=>x.trim()).filter(Boolean);
+// [campo, rótulo, tipo ou opções, obrigatório]
+const F={
+membros:['Integrante',[['nome','Nome','text',1],['apelido','Apelido'],['entrada','Entrada na equipe'],['saida','Data prevista de saída','date'],['temporadas','Temporadas anteriores'],['area','Área principal',areas],['sec','Áreas secundárias'],['nivel','Nível',L,1],['status','Status do nível',V,1],['avaliador','Avaliado por'],['data','Data da avaliação','date'],['just','Justificativa do nível','long']]],
+comps:['Competência',[['membro','Integrante','ref',1],['comp','Competência','text',1],['estado','Estado',['A','E','I','M'],1],['status','Status',V,1],['data','Atualizada em','date'],['evid','Evidência','long']]],
+pids:['P.I.D.',[['membro','Integrante','ref',1],['comp','Competência a desenvolver','text',1],['alvo','Nível alvo',L],['evid','Evidência esperada','long',1],['mentor','Mentor'],['prazo','Prazo'],['sit','Situação',['Ativo','Concluído','Não concluído'],1],['res','Resultado','long']]],
+resps:['Responsabilidade',[['nome','Responsabilidade crítica','text',1],['titular','Titular','ref'],['desde','Desde'],['sub','Substituto','ref'],['sub2','Segundo substituto','ref'],['gap','O que falta ao substituto','long'],['pid','P.I.D. vinculado'],['alvo','Data-alvo','date'],['sit','Status',['Em risco','Em desenvolvimento','Pronto','Transferido'],1]]],
+logs:['Log de sessão',[['data','Data','date',1],['area','Área',areas],['feito','O que foi feito','long',1],['aprendido','O que aprendemos','long'],['travou','O que travou','long'],['de','Quem ensinou','ref'],['para','Quem aprendeu','ref']]],
+guia:['Seção do guia',[['nome','Título (ex.: Onboarding, Papéis, Marcos)','text',1],['texto','Texto','long',1]]],
+fin:['Lançamento',[['data','Data','date',1],['tipo','Tipo',['Receita','Despesa'],1],['fonte','Fonte ou destino','text',1],['origem','Origem (só receitas)',['Escola','Patrocínio','Arrecadação própria','Outra']],['valor','Valor (R$)','number',1],['obs','Observação']]]};
+const S={config:[]};Object.keys(F).forEach(k=>S[k]=[]);
+let db,dl,tab='Painel';
+const nm=id=>(S[M].find(x=>x.id===id)||{}).nome||'';
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,80);
+const local=()=>{try{localStorage.setItem('ftc',JSON.stringify(S))}catch(e){}};
+async function put(c,o){const{id,...d}=o;if(db)return db.doc(c+'/'+id).set(d);const i=S[c].findIndex(x=>x.id===id);i<0?S[c].push(o):S[c][i]=o;local();draw()}
+async function del(c,id){if(db)return db.doc(c+'/'+id).delete();S[c]=S[c].filter(x=>x.id!==id);local();draw()}
+const EV=['logs','fin','guia'],today=()=>new Date().toLocaleDateString('en-CA'),br=d=>d?d.split('-').reverse().join('/'):'sem data';
+const bare=({v,hist,id,...r})=>r;
+// cada registro guarda uma versão por data; a mais recente é a atual
+const ver=x=>x.v?.length?x.v:x.hist?.length?x.hist.map(e=>({...bare(x),nivel:e.nivel,status:e.status,avaliador:e.por,just:e.just,data:e.quando.split('/').reverse().join('-')})):[bare(x)];
+const asOf=(c,d)=>EV.includes(c)?S[c].filter(x=>(x.data||today())<=d):S[c].map(x=>{const s=ver(x).filter(s=>(s.data||today())<=d).pop();return s&&{...s,id:x.id}}).filter(Boolean);
+function form(c,old,pre={}){
+ const conf=c=='config',ev=EV.includes(c),title=F[c][0];
+ const fs=conf?F[c][1]:[['data','Data do registro (pode ser anterior)','date',1],...F[c][1].filter(f=>f[0]!='data')];
+ const v={...(old||pre)},inp={},msg=h('p',{className:'bad'});
+ if(!conf&&(!old||!ev||!v.data))v.data=today();
+ const body=fs.map(([k,lab,type='text',req])=>{
+  if(typeof type=='function')type=type();
+  let e;
+  if(Array.isArray(type)||type=='ref'){const o=type=='ref'?S[M].map(x=>[x.id,x.nome]):type.map(x=>[x,x]);e=h('select',{},h('option',{value:''},'—'),o.map(([value,t])=>h('option',{value},t)))}
+  else e=type=='long'?h('textarea',{rows:2}):h('input',{type,step:'0.01'});
+  if(k=='data')e.max=today();
+  e.value=v[k]??'';e.required=!!req;inp[k]=e;return h('label',{},lab,e)});
+ const fail=()=>msg.textContent='Não foi possível salvar. Verifique sua permissão e tente de novo.';
+ const twice=(label,run)=>{let sure=false;return h('button',{type:'button',className:'bad',onclick:async e=>{if(!sure){sure=true;e.target.textContent='Confirmar';return}try{await run();$('d').close()}catch(x){fail()}}},label)};
+ const past=old&&!ev&&!conf&&h('details',{},h('summary',{},'Registros por data'),ver(old).map((s,i)=>h('p',{},br(s.data)+': '+(c==M?s.nivel+', '+s.status:line[c](s)[1])+' ',
+  h('button',{type:'button',onclick:()=>{for(const k in inp)inp[k].value=s[k]??''}},'Corrigir'),' ',
+  ver(old).length>1&&twice('Apagar data',()=>{const r=ver(old).filter((_,j)=>j!=i);return put(c,{...r[r.length-1],id:old.id,v:r})}))));
+ const f=h('form',{},h('h2',{},title),body,past,msg,h('button',{className:'pri'},'Salvar'),' ',h('button',{type:'button',onclick:()=>$('d').close()},'Cancelar'),' ',old&&!conf&&twice('Excluir tudo',()=>del(c,old.id)));
+ f.onsubmit=async e=>{e.preventDefault();
+  const s={};for(const k in inp)s[k]=inp[k].value.trim();
+  let id=conf?'equipe':old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(c=='comps')id=s.membro+'_'+slug(s.comp);
+  const moved=old&&!conf&&old.id!=id;let o={...s,id};
+  if(!conf&&!ev){
+   const same=S[c].find(x=>x.id==id);
+   let vs=[...(same?ver(same):[]),...(moved?ver(old).map(p=>({...p,membro:s.membro,comp:s.comp})):[])];
+   vs=[...vs.filter(p=>p.data!=s.data),s].sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+   if(c==M)vs=vs.map(p=>({...p,saida:s.saida}));
+   const cur=vs[vs.length-1];
+   if(c=='pids'&&cur.sit=='Ativo'&&S.pids.filter(p=>p.membro==cur.membro&&p.sit=='Ativo'&&p.id!=id).length>=3){msg.textContent='Este integrante já tem 3 P.I.D.s ativos. Encerre um antes.';return}
+   o={...cur,id,v:vs}}
+  try{await put(c,o);if(moved)await del(c,old.id);$('d').close()}catch(x){fail()}};
+ $('d').replaceChildren(f);$('d').showModal()}
+const add=(c,pre)=>h('button',{className:'pri',onclick:()=>form(c,null,pre)},'Adicionar '+F[c][0].toLowerCase());
+const item=(c,o,t,s,bad)=>h('button',{className:'row',onclick:()=>form(c,o)},t,h('small',{className:bad?'bad':''},s));
+const table=(head,rows)=>h('div',{className:'wrap'},h('table',{},h('tr',{},head.map(x=>h('th',{},x))),rows));
+const line={
+ comps:o=>[nm(o.membro)+': '+o.comp,o.estado+', '+o.status],
+ pids:o=>[nm(o.membro)+': '+o.comp,[o.sit,o.prazo,'mentor '+(o.mentor||'não definido')].filter(Boolean).join(', ')],
+ resps:o=>[o.nome,'Titular: '+(nm(o.titular)||'ninguém')+'. Substituto: '+([nm(o.sub),nm(o.sub2)].filter(Boolean).join(' e ')||'ninguém')+'. '+o.sit,!nm(o.sub)],
+ logs:o=>[o.area||'Sessão',o.feito+(o.travou?' | Travou: '+o.travou:'')],
+ guia:o=>[o.nome,o.texto],
+ fin:o=>[o.fonte+': R$ '+(+o.valor).toLocaleString('pt-BR'),o.tipo]};
+const list=(c,f=()=>1)=>{const a=S[c].filter(f).sort((x,y)=>(y.data||'').localeCompare(x.data||''));return a.length?a.map(o=>{const[t,u,w]=line[c](o);return item(c,o,t,br(o.data)+'. '+u,w)}):h('p',{className:'mut'},'Nada registrado ainda.')};
+const who=c=>new Set(S.comps.filter(x=>x.comp.toLowerCase()==c.toLowerCase()&&'IM'.includes(x.estado)&&nm(x.membro)).map(x=>x.membro)).size;
+const names=()=>[...new Map(S.comps.filter(x=>nm(x.membro)).map(x=>[x.comp.toLowerCase(),x.comp])).values()].sort();
+// função = responsabilidades de mesmo nome; em risco quando menos de 2 pessoas estarão nela na próxima temporada
+const prox=()=>cfg().prox||'2027-09-01';
+const key=n=>{const k=norm(n).replace(/[^a-z0-9]+/g,' ').trim();return{captain:'capitao geral',portifolio:'portfolio'}[k]||k};
+const stays=id=>{const m=S.membros.find(x=>x.id==id);return!!(m&&m.saida&&m.saida>prox())};
+const funcs=list=>by(list,o=>key(o.nome)).map(([k,l])=>{const fica=[...new Set(l.flatMap(o=>[o.titular,o.sub,o.sub2]))].filter(id=>nm(id)&&stays(id)),risco=fica.length<2;
+ return{k,nome:l[0].nome,l,fica,risco,exige:risco||l.some(o=>nm(o.titular)&&!stays(o.titular))}});
+function saidas(){const msg=h('p',{className:'bad'}),rows=S.membros.map(m=>[m,h('input',{type:'date',value:m.saida||''})]);
+ const f=h('form',{},h('h2',{},'Datas previstas de saída'),rows.map(([m,i])=>h('label',{},m.nome,i)),msg,h('button',{className:'pri'},'Salvar'),' ',h('button',{type:'button',onclick:()=>$('d').close()},'Fechar'));
+ f.onsubmit=async e=>{e.preventDefault();try{for(const[m,i]of rows)if(i.value!=(m.saida||''))await put(M,{...m,saida:i.value,v:ver(m).map(p=>({...p,saida:i.value}))});$('d').close()}catch(x){msg.textContent='Não foi possível salvar tudo. Tente de novo.'}};
+ $('d').replaceChildren(f);$('d').showModal()}
+let BUSCA='',SEM=false,AREA='';
+const go=t=>{tab=t;BUSCA='';draw();scrollTo(0,0)},ficha=x=>go('Ficha:'+x.id);
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const finder=(box,ph)=>{const i=h('input',{type:'search',placeholder:ph,value:BUSCA,ariaLabel:ph}),run=()=>{BUSCA=i.value;const q=norm(BUSCA);if(q)box.querySelectorAll('details.fold').forEach(d=>d.open=true);box.querySelectorAll('.f').forEach(e=>e.hidden=!norm(e.dataset.q||e.textContent).includes(q));box.querySelectorAll('section').forEach(e=>e.hidden=!e.querySelector('.f:not([hidden])'))};i.oninput=run;run();return i};
+const ladder=n=>h('div',{className:'ladder',title:n},L.map((l,i)=>h('i',{className:i<=L.indexOf(n)?'on':''})));
+const card=(c,o,t,sub,bad,q)=>{const e=item(c,o,t,sub,bad);e.classList.add('f');e.dataset.q=q||t+' '+sub;return e};
+const groups=(entries,fold)=>h('div',{},entries.map(([t,els,note])=>h('section',{},fold?h('details',{className:'fold',open:!!BUSCA||SEM},h('summary',{},h('b',{},t),` (${els.length})`,note&&h('span',{className:'bad'},' '+note)),h('div',{className:'grid'},els)):[h('h2',{},`${t} (${els.length})`),h('div',{className:'grid'},els)])));
+const by=(list,key)=>{const m=new Map();list.forEach(o=>{const k=key(o);m.set(k,[...(m.get(k)||[]),o])});return[...m]};
+let A='',B='';
+function calc(d){
+ const T={};['membros','comps','pids','resps','logs','fin'].forEach(c=>T[c]=asOf(c,d));
+ const m=T.membros,ids=new Set(m.map(x=>x.id)),c=T.comps.filter(x=>ids.has(x.membro)),r=T.resps,g=T.logs;
+ const cs=[...new Set(c.map(x=>x.comp.toLowerCase()))],risk=cs.filter(k=>new Set(c.filter(x=>x.comp.toLowerCase()==k&&'IM'.includes(x.estado)).map(x=>x.membro)).size<2);
+ const fs=funcs(r),ex=fs.filter(f=>f.exige),open=fs.filter(f=>f.risco),done=T.pids.filter(p=>p.sit!='Ativo'),n=(l,f)=>l.filter(f).length,sum=l=>l.reduce((t,x)=>t+ +x.valor,0);
+ const inc=T.fin.filter(x=>x.tipo=='Receita'),tot=sum(inc),by={};inc.forEach(x=>{const k=x.fonte.trim().toLowerCase();by[k]=(by[k]||0)+ +x.valor});
+ const first=x=>ver(S[M].find(y=>y.id==x.id))[0].nivel,P='Pessoas e liderança',C='Competências e sucessão',K='Conhecimento',$$='Finanças';
+ return{m,r,p:T.pids,open,risk,k:[
+ [P,'Evolução de nível','E',n(m,x=>L.indexOf(x.nivel)>L.indexOf(first(x))),m.length,'integrantes acima do primeiro nível registrado','total de integrantes'],
+ [P,'Níveis validados','V',n(m,x=>x.status=='Validado'),m.length,'integrantes com avaliação formal','total de integrantes'],
+ [P,'Líderes (L4 ou L5)','Ld',n(m,x=>L.indexOf(x.nivel)>=4),m.length,'integrantes em L4 ou L5','total de integrantes'],
+ [P,'Com P.I.D. ativo','D',n(m,x=>T.pids.some(p=>p.membro==x.id&&p.sit=='Ativo')),m.length,'integrantes com P.I.D. ativo','total de integrantes'],
+ [P,'P.I.D. concluídos','Pc',n(done,p=>p.sit=='Concluído'),done.length,'P.I.D. concluídos','P.I.D. encerrados'],
+ [C,'Autonomia','A',n(c,x=>'IM'.includes(x.estado)),c.length,'registros em I ou M','registros de competência'],
+ [C,'Competências seguras','C',cs.length-risk.length,cs.length,'competências com 2 ou mais em I ou M','total de competências'],
+ [C,'Sucessão onde é exigida','S',n(ex,f=>!f.risco),ex.length,'funções que exigem substituto e terão 2 ou mais pessoas','funções que exigem substituto (alguém sai ou restará menos de 2)'],
+ [C,'Cobertura total de funções','St',fs.length-open.length,fs.length,'funções com 2 ou mais pessoas na próxima temporada','total de funções'],
+ [C,'Substitutos prontos','Sp',n(r,x=>x.sit=='Pronto'||x.sit=='Transferido'),r.length,'status Pronto ou Transferido','responsabilidades críticas'],
+ [K,'Sessões com transferência','T',n(g,x=>x.de&&x.para),g.length,'logs com quem ensinou e quem aprendeu','total de logs'],
+ [K,'Aprendizado documentado','Ad',n(g,x=>x.aprendido),g.length,'logs com aprendizado preenchido','total de logs'],
+ [$$,'Dependência da maior fonte (menor é melhor)','Df',Math.max(0,...Object.values(by)),tot,'receita da maior fonte','receita total',1,1],
+ [$$,'Receita de fora da escola','Re',sum(inc.filter(x=>x.origem&&x.origem!='Escola')),sum(inc.filter(x=>x.origem)),'receitas que não vêm da escola','receitas com origem informada',1],
+ [$$,'Cobertura das despesas','K',tot,sum(T.fin.filter(x=>x.tipo=='Despesa')),'receita total','despesa total',1]]}}
+const stack=(keys,vals,cls)=>h('div',{className:'stack'},keys.map((k,i)=>{const v=vals.filter(x=>x==k).length;return v>0&&h('i',{className:cls[i],style:`flex:${v}`,title:`${k}: ${v}`},String(v))}));
+const legend=(t,cls)=>h('p',{className:'legend'},t.map((x,i)=>h('span',{},h('i',{className:cls[i]}),x)));
+const row=(label,node,note)=>h('div',{className:'br'},h('span',{},label),node,h('small',{},note));
+function matrix(keys,pairs){const at=(r,c)=>pairs.filter(p=>p[0]==r&&p[1]==c).length,max=Math.max(1,...keys.flatMap(r=>keys.map(c=>at(r,c))));
+ const d=pairs.map(p=>keys.indexOf(p[1])-keys.indexOf(p[0]));
+ return[table(['Início ↓ Atual →',...keys],keys.map(r=>h('tr',{},h('td',{},r),keys.map(c=>{const n=at(r,c),q=Math.round(n/max*100);return h('td',{style:`background:color-mix(in srgb,var(--pu) ${q}%,var(--card));color:var(--${q>55?'card':'ink'})`+(r==c?';outline:2px solid var(--mut);outline-offset:-3px':'')},n?String(n):'·')})))),
+ h('p',{},`Evoluíram: ${d.filter(x=>x>0).length}. Mantiveram: ${d.filter(x=>x==0).length}. Regrediram: ${d.filter(x=>x<0).length}.`)]}
+function inicial(){const msg=h('p',{className:'bad'}),list=h('div'),date=h('input',{type:'date',required:true,max:today()});let rows=[];
+ const who_=h('select',{required:true,onchange:()=>{rows=S.comps.filter(x=>x.membro==who_.value).map(x=>[x,h('select',{},['','A','E','I','M'].map(v=>h('option',{value:v},v||'não registrar')))]);list.replaceChildren(...rows.map(([x,s])=>h('label',{},`${x.comp} (hoje: ${x.estado})`,s)))}},h('option',{value:''},'—'),S.membros.map(m=>h('option',{value:m.id},m.nome)));
+ const f=h('form',{},h('h2',{},'Situação inicial de um integrante'),h('p',{className:'mut'},'Os valores entram como “Estimado” e não alteram a situação atual.'),h('label',{},'Integrante',who_),h('label',{},'Data de início',date),list,msg,h('button',{className:'pri'},'Salvar'),' ',h('button',{type:'button',onclick:()=>$('d').close()},'Fechar'));
+ f.onsubmit=async e=>{e.preventDefault();const sel=rows.filter(r=>r[1].value),d=date.value;
+  if(!sel.length){msg.textContent='Escolha ao menos uma competência.';return}
+  const min=sel.map(([x])=>ver(x).at(-1).data||today()).sort()[0];
+  if(d>=min){msg.textContent='Use uma data anterior a '+br(min)+'.';return}
+  try{for(const[x,s]of sel){const vs=ver(x),v=[...vs.filter(p=>p.data!=d),{...vs[0],estado:s.value,status:'Estimado',data:d}].sort((a,b)=>(a.data||'').localeCompare(b.data||''));await put('comps',{...v.at(-1),id:x.id,v})}$('d').close()}catch(x){msg.textContent='Não foi possível salvar tudo. Tente de novo.'}};
+ $('d').replaceChildren(f);$('d').showModal()}
+// bolinhas: anel = primeiro registro, ponto = hoje (A=1, E=2, I=3, M=4)
+function bolinha(label,a,b,n,note=''){const x=v=>(v-1)/3*100;
+ return row(label,h('span',{className:'dots'},h('s',{className:b<a?'down':'',style:`left:${x(Math.min(a,b))}%;width:${Math.abs(x(b)-x(a))}%`}),h('i',{style:`left:${x(a)}%`}),h('i',{className:'now',style:`left:${x(b)}%`}),n!=null&&h('b',{className:n?'':'zero',style:`left:${x(Math.max(a,b))}%`,title:n+' competências avançaram'},'+'+n)),note)}
+function porMembro(ms){const val=e=>'AEIM'.indexOf(e)+1,med=l=>l.reduce((t,v)=>t+v,0)/l.length;
+ const f=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1}),ini=x=>val(ver(x)[0].estado),dif=x=>val(x.estado)-ini(x);
+ return[h('p',{className:'legend'},'○ Início   ● Atual   +N: competências que avançaram'),h('div',{className:'dl'},h('div',{className:'hd'},row('',h('span',{className:'axis'},['A','E','I','M'].map(t=>h('span',{},t))),'')),
+ ms.map(m=>{const l=S.comps.filter(x=>x.membro==m.id);if(!l.length)return;const a=med(l.map(ini)),b=med(l.map(x=>val(x.estado))),up=l.filter(x=>dif(x)>0).length,two=l.filter(x=>dif(x)>1).length,down=l.filter(x=>dif(x)<0).length;
+  return h('details',{className:'fold'},h('summary',{},bolinha(m.apelido||m.nome,a,b,up)),h('p',{className:'mut'},`Média ${f(a)} → ${f(b)}. Avançaram ${up} de ${l.length}: ${up-two} um nível e ${two} dois ou mais.`+(down?` Regrediram: ${down}.`:'')),l.map(x=>bolinha(x.comp,ini(x),val(x.estado),null,ver(x)[0].estado+'→'+x.estado)))}))]}
+function baixar(){const data=JSON.stringify(S,null,1);if(dl)return dl.save({filename:'equipe-ftc.json',data}).catch(()=>{});
+ const a=h('a',{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:'equipe-ftc.json'});document.body.append(a);a.click();a.remove()}
+async function importarArquivo(e){const f=e.target.files[0];e.target.value='';if(!f)return;let n=0;importing=true;
+ try{const d=JSON.parse(await f.text());for(const c of Object.keys(S))for(const o of d[c]||[]){if(!o.id)continue;await put(c,o);$('st').textContent=`Importando… ${++n}`}$('st').textContent=`Importados ${n} registros`}
+ catch(x){$('st').textContent='Arquivo inválido ou sem permissão para gravar.'}
+ importing=false;draw()}
+const views={
+Painel(){
+ const firsts=S.membros.map(x=>ver(x)[0].data||today()).sort();
+ const b=B||today(),a=A||firsts[Math.floor(firsts.length/2)]||b,P=calc(a),Q=calc(b);
+ const pct=k=>k[4]?Math.round(100*k[3]/k[4]):null;
+ const kpi=(q,i)=>{const[g,t,sym,x,y,da,db_,money,low]=q,o=P.k[i],p=pct(o),n=pct(q),d=p==null||n==null?null:n-p,f=v=>money?'R$ '+v.toLocaleString('pt-BR'):String(v);
+  return h('details',{className:'kpi'},h('summary',{},h('span',{},t),h('b',{},n==null?'—':n+'%'),h('small',{className:!d?'mut':(d>0)!=!!low?'ok':'bad'},d==null?'sem base':d==0?'igual':`${d>0?'▲ +':'▼ '}${d} p.p.`),
+   h('span',{className:'track'},n!=null&&h('i',{style:`width:${Math.min(n,100)}%`}),p!=null&&h('s',{style:`left:${Math.min(p,100)}%`,title:'Antes: '+p+'%'}))),
+  h('p',{},y?`Depois: ${f(x)} de ${f(y)} (${n}%)`:'Sem dados nesta data'),h('p',{},p==null?'Antes: sem dados':`Antes: ${f(o[3])} de ${f(o[4])} (${p}%)`),h('p',{className:'mut'},`${sym} = a ÷ b × 100, em que a = ${da} e b = ${db_}`))};
+ const when=(t,value,set)=>h('label',{},t,h('input',{type:'date',value,max:today(),onchange:e=>{set(e.target.value);draw()}}));
+ const risk=h('details',{},h('summary',{},'Ver competências frágeis'),Q.risk.map(k=>h('p',{},k[0].toUpperCase()+k.slice(1))));
+ if(!S.membros.length)return[h('p',{},'Cadastre o primeiro integrante para começar.'),h('button',{className:'pri',onclick:()=>go('Fichas')},'Ir para Fichas')];
+ return[h('h2',{},'Precisa de atenção'),S.membros.some(m=>!m.saida)&&h('p',{className:'bad'},`${S.membros.filter(m=>!m.saida).length} fichas sem data de saída. Essas pessoas não contam na próxima temporada. `,h('button',{onclick:saidas},'Preencher datas')),h('div',{className:'alerts'},
+   h('button',{onclick:()=>{SEM=true;go('Sucessão')}},h('b',{},String(Q.open.length)),'funções em risco na próxima temporada. Ver lista'),
+   h('button',{onclick:()=>{risk.open=true;risk.scrollIntoView()}},h('b',{},String(Q.risk.length)),'competências com menos de 2 pessoas em I ou M')),risk,
+ h('h2',{},'Indicadores'),h('div',{className:'tools'},when('Antes',a,v=>A=v),when('Depois',b,v=>B=v)),
+ h('p',{className:'mut'},'A barra mostra o depois e o traço marca o antes. Toque em um indicador para ver o cálculo.'),
+ h('div',{className:'cols'},[...new Set(Q.k.map(k=>k[0]))].map(g=>h('div',{},h('h2',{},g),Q.k.map((q,i)=>q[0]==g&&kpi(q,i))))),
+ h('h2',{},'Integrantes por nível'),table(['Nível',br(a),br(b)],L.map(l=>h('tr',{},h('td',{},l),[P,Q].map(R=>{const v=R.m.filter(x=>x.nivel==l).length;return h('td',{},h('progress',{max:R.m.length||1,value:v}),' '+v)}))))]},
+Gráficos(){
+ const ms=S.membros.filter(m=>!AREA||m.area==AREA),ids=new Set(ms.map(m=>m.id)),E=['A','E','I','M'],C=['s0','s1','s2','s3'];
+ const cp=S.comps.filter(x=>ids.has(x.membro)),pair=x=>[ver(x)[0].estado,x.estado],one=cp.filter(x=>ver(x).length<2).length;
+ const sel=h('select',{ariaLabel:'Área',onchange:e=>{AREA=e.target.value;draw()}},h('option',{value:''},'Equipe inteira'),areas().map(a=>h('option',{value:a},a)));sel.value=AREA;
+ const inArea=(list,key,a)=>list.filter(o=>S.membros.some(m=>m.id==o[key]&&m.area==a));
+ const cov=names().map(c=>[c,who(c)]).sort((a,b)=>a[1]-b[1]),n=S.membros.length||1;
+ const RS=['Em risco','Em desenvolvimento','Pronto','Transferido'],RC=['sx','s1','s2','s3'],PS=['Ativo','Concluído','Não concluído'],PC=['s1','s3','sx'];
+ const sec=(t,note,...c)=>h('section',{},h('h2',{},t),note&&h('p',{className:'mut'},note),c);
+ return[h('div',{className:'tools'},sel,h('button',{className:'pri',onclick:inicial},'Lançar situação inicial')),
+  one>0&&h('p',{className:'bad'},`${one} de ${cp.length} competências têm um único registro e aparecem como “mantiveram”. Lance a situação inicial para medir a evolução.`),
+  sec('Matriz de transição de competências','Cada número é um par integrante e competência. A diagonal contornada indica quem se manteve.',matrix(E,cp.map(pair))),
+  sec('Evolução de competências por área','Proporção em cada estado, no primeiro registro e hoje.',legend(['A conhece','E executa com apoio','I independente','M ensina'],C),
+   areas().map(a=>{const l=inArea(S.comps,'membro',a);return l.length>0&&[h('b',{},a),row('Início',stack(E,l.map(x=>pair(x)[0]),C),l.length),row('Atual',stack(E,l.map(x=>x.estado),C),l.length)]})),
+  sec('Evolução de competências por membro','Média das competências, com A = 1, E = 2, I = 3 e M = 4. Toque no nome para ver cada uma.',porMembro(ms)),
+  sec('Matriz de transição de níveis','Do primeiro nível registrado ao atual.',matrix(L.map(l=>l.slice(0,2)),ms.map(m=>[ver(m)[0].nivel.slice(0,2),m.nivel.slice(0,2)]))),
+  sec('Pessoas em I ou M por competência','Equipe inteira. O traço marca o mínimo de 2 pessoas.',cov.map(([c,v])=>row(c,h('span',{className:'track'},h('i',{style:`width:${100*v/n}%`+(v<2?';background:var(--bad)':'')}),h('s',{style:`left:${200/n}%`})),v))),
+  sec('Funções na próxima temporada','Quantas pessoas estarão em cada função.',legend(['Ninguém','1 pessoa','2 ou mais'],['sx','sy','s3']),row('Funções',stack(['0','1','2'],funcs(S.resps).map(f=>String(Math.min(f.fica.length,2))),['sx','sy','s3']),funcs(S.resps).length)),
+  sec('P.I.D. por área','',legend(PS,PC),areas().map(a=>{const l=inArea(S.pids,'membro',a);return l.length>0&&row(a,stack(PS,l.map(x=>x.sit),PC),l.length)}))]},
+Fichas(){const box=groups(by(S.membros,x=>x.area||'Sem área').map(([a,l])=>[a,l.sort((x,y)=>x.nome.localeCompare(y.nome)).map(x=>h('button',{className:'row f',onclick:()=>ficha(x)},x.nome,h('small',{},x.nivel+', '+x.status+(x.saida?', sai em '+br(x.saida):', sem data de saída')),ladder(x.nivel)))]));
+ return[h('div',{className:'tools'},finder(box,'Buscar por nome ou nível'),add(M)),box]},
+Competências(){const ms=S.membros.filter(m=>!AREA||m.area==AREA),ids=new Set(ms.map(m=>m.id));
+ const cs=names().filter(c=>S.comps.some(x=>ids.has(x.membro)&&x.comp.toLowerCase()==c.toLowerCase()));
+ const sel=h('select',{ariaLabel:'Área',onchange:e=>{AREA=e.target.value;draw()}},h('option',{value:''},'Todas as áreas'),areas().map(a=>h('option',{value:a},a)));sel.value=AREA;
+ const cob=c=>{const n=S.comps.filter(x=>nm(x.membro)&&x.comp.toLowerCase()==c.toLowerCase()).length;return n?`${Math.round(100*who(c)/n)}% (${who(c)}/${n})`:'—'};
+ const t=table(['Competência','Cobertura','I ou M',...ms.map(x=>x.apelido||x.nome)],cs.map(c=>h('tr',{className:'f'},h('td',{},c),h('td',{},cob(c)),h('td',{className:who(c)<2?'bad':''},who(c)+(who(c)<2?' ⚠':'')),ms.map(m=>{const x=S.comps.find(y=>y.membro==m.id&&y.comp.toLowerCase()==c.toLowerCase());return h('td',{className:x?.estado||''},x?h('button',{title:m.nome+': '+c,onclick:()=>form('comps',x)},x.estado):'—')}))));
+ return[h('div',{className:'tools'},finder(t,'Buscar competência'),sel,add('comps')),h('p',{className:'mut'},'A: conhece. E: executa com apoio. I: independente. M: ensina. Cobertura = (I + M) ÷ todos que fazem × 100. As colunas “Cobertura” e “I ou M” contam a equipe inteira.'),t]},
+'P.I.D.'(){const box=groups(by([...S.pids].sort((a,b)=>(a.sit>b.sit?1:-1)),o=>o.sit||'Sem situação').map(([k,l])=>[k,l.map(o=>card('pids',o,nm(o.membro),[o.comp,o.prazo&&'Prazo '+o.prazo,o.mentor&&'Mentor '+o.mentor].filter(Boolean).join('. ')))]));
+ return[h('div',{className:'tools'},finder(box,'Buscar por pessoa, objetivo ou mentor'),add('pids')),box]},
+Sucessão(){const fs=funcs(S.resps).filter(f=>!SEM||f.risco).sort((a,b)=>b.risco-a.risco||a.nome.localeCompare(b.nome));
+ const box=groups(fs.map(f=>[f.nome,f.l.map(o=>{const t=nm(o.titular)||'Sem titular',sub=[nm(o.sub),nm(o.sub2)].filter(Boolean).join(' e ');return card('resps',o,t+(stays(o.titular)?'':' (não confirmado na próxima)'),(sub?'Substituto: '+sub:'Sem substituto')+(o.sit=='Em risco'?'':'. '+o.sit),false,[f.nome,t,sub].join(' '))}),f.risco?'Em risco: '+(f.fica.length?'só '+nm(f.fica[0]):'ninguém confirmado'):'']),true);
+ return[h('p',{className:'mut'},'Próxima temporada a partir de '+br(prox())+'. Há risco quando menos de 2 pessoas estarão na função.'),h('div',{className:'tools'},finder(box,'Buscar função ou pessoa'),h('button',{className:SEM?'pri':'',ariaPressed:String(SEM),onclick:()=>{SEM=!SEM;draw()}},'Só em risco'),h('button',{onclick:saidas},'Datas de saída'),add('resps')),box]},
+Logs:()=>[add('logs'),h('p',{}),list('logs')],
+Guia:()=>[add('guia'),h('p',{}),list('guia')],
+Finanças(){const s=t=>S.fin.filter(x=>x.tipo==t).reduce((a,x)=>a+ +x.valor,0);return[h('p',{},'Saldo: R$ '+(s('Receita')-s('Despesa')).toLocaleString('pt-BR')),add('fin'),h('p',{}),list('fin')]},
+Ajustes(){return[h('button',{onclick:()=>{F.config=['Equipe',[['nome','Nome e número da equipe','text',1],['areas','Áreas, separadas por vírgula','long',1],['prox','Início da próxima temporada','date',1]]];form('config',{...cfg(),prox:prox(),id:'equipe'});}},'Editar nome e áreas'),' ',h('button',{onclick:baixar},'Baixar cópia dos dados'),' ',h('button',{onclick:()=>$('arq').click()},'Importar dados'),h('input',{id:'arq',type:'file',accept:'.json,application/json',hidden:true,onchange:importarArquivo})]}};
+F.config=['Equipe',[]];
+let importing=false;
+async function importar(items){importing=true;let n=0;
+ for(const[c,{id,...d}]of items){for(let t=0;;t++){try{await db.doc(c+'/'+id).set(d);break}catch(e){if(t>4)throw e;await new Promise(r=>setTimeout(r,2000*(t+1)))}}$('st').textContent=`Importando dados: ${++n} de ${items.length}. Não feche a página.`}
+ await db.doc('seed/v1').delete()}
+function draw(){
+ if(importing)return;
+ $('t').textContent=cfg().nome||'Gestão FTC';
+ $('nav').replaceChildren(...Object.keys(views).map(k=>h('button',{className:k==tab?'on':'',onclick:()=>go(k)},k)));
+ const x=tab.startsWith('Ficha:')&&S[M].find(y=>'Ficha:'+y.id==tab);
+ if(!x){$('m').replaceChildren(h('div',{},(views[tab]||views.Painel)()));return}
+ const mine=(c,k)=>S[c].filter(o=>o[k]==x.id),grid=(a,f)=>a.length?h('div',{className:'grid'},a.map(f)):h('p',{className:'mut'},'Nada registrado ainda.');
+ $('m').replaceChildren(h('div',{},h('button',{onclick:()=>go('Fichas')},'Voltar para Fichas'),h('h2',{},x.nome),h('p',{},[x.area,x.nivel,x.status,x.avaliador&&'avaliado por '+x.avaliador].filter(Boolean).join(', ')),ladder(x.nivel),h('p',{className:x.saida?'':'bad'},'Saída prevista: '+(x.saida?br(x.saida):'não informada')),h('p',{},h('button',{onclick:()=>form(M,x)},'Editar ficha e nível')),
+ h('h2',{},'Competências'),h('div',{className:'chips'},mine('comps','membro').map(o=>h('button',{onclick:()=>form('comps',o)},o.comp,h('b',{className:o.estado},o.estado)))),h('p',{},add('comps',{membro:x.id})),
+ h('h2',{},'P.I.D.'),grid(mine('pids','membro'),o=>item('pids',o,o.comp,o.sit+(o.prazo?'. Prazo '+o.prazo:''))),h('p',{},add('pids',{membro:x.id})),
+ h('h2',{},'Responsabilidades'),grid(mine('resps','titular'),o=>{const f=funcs(S.resps).find(f=>f.k==key(o.nome));return item('resps',o,o.nome,f.risco?'Em risco na próxima temporada':'Coberta na próxima temporada',f.risco)}),h('p',{},add('resps',{titular:x.id})),
+ h('h2',{},'Histórico de nível'),ver(x).map(e=>h('p',{},[br(e.data),e.nivel,e.status,e.avaliador,e.just].filter(Boolean).join(', ')))))}
+(async()=>{
+ try{db=await window.claude?.use('db');dl=await window.claude?.use('downloads')}catch(e){}
+ if(db){$('st').textContent='Dados compartilhados com quem tem acesso a esta página';
+  db.collection('seed').onSnapshot(s=>{const d=s.docs[0]?.data();if(d&&!importing)importar(d.items).then(()=>$('st').textContent='Dados importados').catch(()=>$('st').textContent='A importação parou. Recarregue a página para continuar.').finally(()=>{importing=false;draw()})});
+  Object.keys(S).forEach(c=>db.collection(c).limit(1000).onSnapshot(s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));draw()},()=>{$('st').textContent='Falha ao carregar os dados. Recarregue a página.'}))}
+ else{try{Object.assign(S,JSON.parse(localStorage.getItem('ftc'))||{})}catch(e){}$('st').textContent='Dados salvos apenas neste aparelho'}
+ draw()})();
+</script></body></html>
