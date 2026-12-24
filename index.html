@@ -245,8 +245,8 @@ function porMembro(ms,dateA,dateB){const val=e=>'AEIM'.indexOf(e)+1,med=l=>l.red
  const getIni=x=>atDate(x,dateA,true),getCur=x=>atDate(x,dateB,true);
  return[
   h('div',{className:'dot-key'},
-   h('span',{},h('i',{className:'dot-k'}),`Círculo vazio = início (${br(dateA)})`),
-   h('span',{},h('i',{className:'dot-k now'}),`Bolinha cheia = atual (${br(dateB)})`),
+   h('span',{},h('i',{className:'dot-k'}),`início (${br(dateA)})`),
+   h('span',{},h('i',{className:'dot-k now'}),`atual (${br(dateB)})`),
    h('span',{},h('i',{className:'dot-ln'}),'Avançou ou manteve'),
    h('span',{},h('i',{className:'dot-ln down'}),'Regrediu'),
    h('span',{},h('b',{style:'color:var(--pu)'},'+N'),' = competências que avançaram')),
