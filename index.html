@@ -35,6 +35,12 @@ td:first-child,th:first-child{position:sticky;left:0;z-index:1;background:var(--
 .s0{background:color-mix(in srgb,var(--pu) 20%,var(--card))}.s1{background:color-mix(in srgb,var(--pu) 45%,var(--card))}.s2{background:color-mix(in srgb,var(--pu) 72%,var(--card));color:var(--card)}.s3{background:var(--pu);color:var(--card)}.sy{background:color-mix(in srgb,var(--bad) 40%,var(--card))}.sx{background:var(--bad);color:var(--card)}
 .legend{display:flex;flex-wrap:wrap;gap:12px}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px}
 .dots{position:relative;display:block;height:20px;margin:0 40px 0 8px;background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line));background-size:1px 100%;background-position:0 0,33.33% 0,66.67% 0,100% 0;background-repeat:no-repeat}.dots b{position:absolute;top:0;margin-left:12px;font-size:13px;line-height:20px;color:var(--pu)}.dots b.zero{color:var(--mut)}.dl .br{grid-template-columns:100px 1fr 36px}.dots s{position:absolute;top:9px;height:2px;background:var(--mut)}.dots s.down{background:var(--bad)}.dots i{position:absolute;top:3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--pu);background:var(--card)}.dots i.now{background:var(--pu)}
+.dot-key{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--mut);margin:6px 0 10px}.dot-key span{display:inline-flex;align-items:center;gap:6px}.dot-k{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--pu);background:var(--card)}.dot-k.now{background:var(--pu)}.dot-ln{display:inline-block;width:20px;height:2px;background:var(--mut)}.dot-ln.down{background:var(--bad)}
+.badge{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mut);margin-left:6px;vertical-align:middle}.badge.pu{background:var(--soft);color:var(--pu);border-color:transparent}.badge.ok{color:#2a9560;border-color:#2a9560}.badge.bad{color:var(--bad);border-color:var(--bad)}
+tr.grp td{background:var(--soft);color:var(--pu);font-weight:600;font-size:13px;padding:6px 10px}
+.note-box{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--mut);margin:8px 0}
+.ini-row{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.ini-row label{margin:0;color:var(--ink)}
+.chk{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);cursor:pointer;white-space:nowrap}.chk input{width:auto;display:inline-block}
 .fold>.br,.hd>.br{margin-left:16px;width:calc(100% - 24px)}.axis{display:flex;justify-content:space-between;margin:0 35px 0 3px}summary .br{display:inline-grid;width:calc(100% - 24px);vertical-align:middle}.br small{white-space:nowrap}.br{grid-template-columns:110px 1fr 64px}
 @media print{nav,button,#st,.tools{display:none}section,table,.br{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
@@ -57,16 +63,18 @@ const L=['L0 Recruit','L1 Trainee','L2 Operator','L3 Specialist','L4 Lead','L5 C
 const cfg=()=>S.config[0]||{nome:'',areas:'Engenharia, Programação, Marketing, Gestão, Projetos'};
 const areas=()=>cfg().areas.split(',').map(x=>x.trim()).filter(Boolean);
 const F={
-membros:['Integrante',[['nome','Nome','text',1],['apelido','Apelido'],['entrada','Entrada na equipe'],['saida','Data prevista de saída','date'],['temporadas','Temporadas anteriores'],['area','Área principal',areas],['sec','Áreas secundárias'],['nivel','Nível',L,1],['status','Status do nível',V,1],['avaliador','Avaliado por'],['data','Data da avaliação','date'],['just','Justificativa do nível','long']]],
-comps:['Competência',[['membro','Integrante','ref',1],['comp','Competência','text',1],['estado','Estado',['A','E','I','M'],1],['status','Status',V,1],['data','Atualizada em','date'],['evid','Evidência','long']]],
+membros:['Integrante',[['nome','Nome','text',1],['apelido','Apelido'],['ativo','Situação na equipe',['Ativo','Inativo'],1],['entrada','Entrada na equipe'],['saida','Data prevista de saída','date'],['temporadas','Temporadas anteriores'],['area','Área principal',areas],['sec','Áreas secundárias'],['nivel','Nível',L,1],['status','Status do nível',V,1],['avaliador','Avaliado por'],['data','Data da avaliação','date'],['just','Justificativa do nível','long']]],
+comps:['Competência',[['membro','Integrante','ref',1],['comp','Competência','text',1],['area','Área (vazio = automática / geral)',areas],['estado','Estado',['A','E','I','M'],1],['status','Status',V,1],['data','Atualizada em','date'],['evid','Evidência','long']]],
 pids:['P.I.D.',[['membro','Integrante','ref',1],['comp','Competência a desenvolver','text',1],['alvo','Nível alvo',L],['evid','Evidência esperada','long',1],['mentor','Mentor'],['prazo','Prazo'],['sit','Situação',['Ativo','Concluído','Não concluído'],1],['res','Resultado','long']]],
-resps:['Responsabilidade',[['nome','Responsabilidade crítica','text',1],['titular','Titular','ref'],['desde','Desde'],['sub','Substituto','ref'],['sub2','Segundo substituto','ref'],['gap','O que falta ao substituto','long'],['pid','P.I.D. vinculado'],['alvo','Data-alvo','date'],['sit','Status',['Em risco','Em desenvolvimento','Pronto','Transferido'],1]]],
+resps:['Responsabilidade',[['nome','Responsabilidade crítica','text',1],['titular','Titular','ref'],['desde','Desde'],['sub','Substituto','ref'],['sub2','Segundo substituto','ref'],['gap','O que falta ao substituto','long'],['pid','P.I.D. vinculado'],['alvo','Data-alvo','date'],['sit','Status',['Em risco','Em desenvolvimento','Pronto','Transferido','Concluída'],1]]],
 logs:['Log de sessão',[['data','Data','date',1],['area','Área',areas],['feito','O que foi feito','long',1],['aprendido','O que aprendemos','long'],['travou','O que travou','long'],['de','Quem ensinou','ref'],['para','Quem aprendeu','ref']]],
 guia:['Seção do guia',[['nome','Título (ex.: Onboarding, Papéis, Marcos)','text',1],['texto','Texto','long',1]]],
 fin:['Lançamento',[['data','Data','date',1],['tipo','Tipo',['Receita','Despesa'],1],['fonte','Fonte ou destino','text',1],['origem','Origem (só receitas)',['Escola','Patrocínio','Arrecadação própria','Outra']],['valor','Valor (R$)','number',1],['obs','Observação']]]};
 const S={config:[]};Object.keys(F).forEach(k=>S[k]=[]);
 let db,dl,tab='Painel',authed=false,ch=null;
 const nm=id=>(S[M].find(x=>x.id===id)||{}).nome||'';
+const isAtivo=m=>!m||!m.ativo||m.ativo==='Ativo';
+const isResolvida=r=>r.sit==='Concluída'||r.sit==='Transferido';
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,80);
 async function put(c,o){const{id,...d}=o;if(!db)throw new Error('Sem conexão');return db.doc(c+'/'+id).set(d)}
 async function del(c,id){if(!db)throw new Error('Sem conexão');return db.doc(c+'/'+id).delete()}
@@ -78,20 +86,22 @@ function form(c,old,pre={}){
  const conf=c=='config',ev=EV.includes(c),title=F[c][0];
  const fs=conf?F[c][1]:[['data','Data do registro (pode ser anterior)','date',1],...F[c][1].filter(f=>f[0]!='data')];
  const v={...(old||pre)},inp={},msg=h('p',{className:'bad'});
+ if(c==M&&!v.ativo)v.ativo='Ativo';
  if(!conf&&(!old||!ev||!v.data))v.data=today();
  const body=fs.map(([k,lab,type='text',req])=>{
   if(typeof type=='function')type=type();
   let e;
-  if(Array.isArray(type)||type=='ref'){const o=type=='ref'?S[M].map(x=>[x.id,x.nome]):type.map(x=>[x,x]);e=h('select',{},h('option',{value:''},'—'),o.map(([value,t])=>h('option',{value},t)))}
+  if(Array.isArray(type)||type=='ref'){const o=type=='ref'?S[M].map(x=>[x.id,x.nome+(isAtivo(x)?'':' (Inativo)')]):type.map(x=>[x,x]);e=h('select',{},h('option',{value:''},'—'),o.map(([value,t])=>h('option',{value},t)))}
   else e=type=='long'?h('textarea',{rows:2}):h('input',{type,step:'0.01'});
   if(k=='data')e.max=today();
   e.value=v[k]??'';e.required=!!req;inp[k]=e;return h('label',{},lab,e)});
+ const helpNote=c=='resps'?h('div',{className:'note-box'},'A indicação “Em risco na próxima temporada” (a partir de '+br(prox())+') é calculada pela data de saída do titular e substitutos (mínimo 2 pessoas ativas que ficam). Para encerrar uma situação de risco já resolvida sem excluir, mude o campo Status para “Concluída” ou “Transferido”.'):c=='comps'?h('div',{className:'note-box'},'Deixe “Área” em branco para classificar automaticamente: se só uma área tiver esta competência, ela entra nessa área; se várias áreas tiverem, entra em “Gerais / Compartilhadas”.'):null;
  const fail=()=>msg.textContent='Não foi possível salvar. Verifique sua permissão e tente de novo.';
  const twice=(label,run)=>{let sure=false;return h('button',{type:'button',className:'bad',onclick:async e=>{if(!sure){sure=true;e.target.textContent='Confirmar';return}try{await run();$('d').close()}catch(x){fail()}}},label)};
  const past=old&&!ev&&!conf&&h('details',{},h('summary',{},'Registros por data'),ver(old).map((s,i)=>h('p',{},br(s.data)+': '+(c==M?s.nivel+', '+s.status:line[c](s)[1])+' ',
   h('button',{type:'button',onclick:()=>{for(const k in inp)inp[k].value=s[k]??''}},'Corrigir'),' ',
   ver(old).length>1&&twice('Apagar data',()=>{const r=ver(old).filter((_,j)=>j!=i);return put(c,{...r[r.length-1],id:old.id,v:r})}))));
- const f=h('form',{},h('h2',{},title),body,past,msg,h('button',{className:'pri'},'Salvar'),' ',h('button',{type:'button',onclick:()=>$('d').close()},'Cancelar'),' ',old&&!conf&&twice('Excluir tudo',()=>del(c,old.id)));
+ const f=h('form',{},h('h2',{},title),helpNote,body,past,msg,h('button',{className:'pri'},'Salvar'),' ',h('button',{type:'button',onclick:()=>$('d').close()},'Cancelar'),' ',old&&!conf&&twice('Excluir tudo',()=>del(c,old.id)));
  f.onsubmit=async e=>{e.preventDefault();
   const s={};for(const k in inp)s[k]=inp[k].value.trim();
   let id=conf?'equipe':old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -118,18 +128,39 @@ const line={
  guia:o=>[o.nome,o.texto],
  fin:o=>[o.fonte+': R$ '+(+o.valor).toLocaleString('pt-BR'),o.tipo]};
 const list=(c,f=()=>1)=>{const a=S[c].filter(f).sort((x,y)=>(y.data||'').localeCompare(x.data||''));return a.length?a.map(o=>{const[t,u,w]=line[c](o);return item(c,o,t,br(o.data)+'. '+u,w)}):h('p',{className:'mut'},'Nada registrado ainda.')};
-const who=c=>new Set(S.comps.filter(x=>x.comp.toLowerCase()==c.toLowerCase()&&'IM'.includes(x.estado)&&nm(x.membro)).map(x=>x.membro)).size;
-const names=()=>[...new Map(S.comps.filter(x=>nm(x.membro)).map(x=>[x.comp.toLowerCase(),x.comp])).values()].sort();
+const who=c=>new Set(S.comps.filter(x=>x.comp.toLowerCase()==c.toLowerCase()&&'IM'.includes(x.estado)&&nm(x.membro)&&isAtivo(S[M].find(m=>m.id==x.membro))).map(x=>x.membro)).size;
+const names=()=>[...new Map(S.comps.filter(x=>nm(x.membro)).map(x=>[x.comp.toLowerCase(),x.comp])).values()].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
+const compArea=c=>{const recs=S.comps.filter(x=>nm(x.membro)&&x.comp.toLowerCase()==c.toLowerCase());
+ const man=recs.find(x=>x.area)?.area;if(man)return man;
+ const as=[...new Set(recs.map(x=>S[M].find(m=>m.id==x.membro)?.area).filter(Boolean))];
+ return as.length===1?as[0]:'Gerais / Compartilhadas'};
 const prox=()=>cfg().prox||'2027-09-01';
 const key=n=>{const k=norm(n).replace(/[^a-z0-9]+/g,' ').trim();return{captain:'capitao geral',portifolio:'portfolio'}[k]||k};
-const stays=id=>{const m=S.membros.find(x=>x.id==id);return!!(m&&m.saida&&m.saida>prox())};
-const funcs=list=>by(list,o=>key(o.nome)).map(([k,l])=>{const fica=[...new Set(l.flatMap(o=>[o.titular,o.sub,o.sub2]))].filter(id=>nm(id)&&stays(id)),risco=fica.length<2;
- return{k,nome:l[0].nome,l,fica,risco,exige:risco||l.some(o=>nm(o.titular)&&!stays(o.titular))}});
-function saidas(){const msg=h('p',{className:'bad'}),rows=S.membros.map(m=>[m,h('input',{type:'date',value:m.saida||''})]);
- const f=h('form',{},h('h2',{},'Datas previstas de saída'),rows.map(([m,i])=>h('label',{},m.nome,i)),msg,h('button',{className:'pri'},'Salvar'),' ',h('button',{type:'button',onclick:()=>$('d').close()},'Fechar'));
+const stays=id=>{const m=S.membros.find(x=>x.id==id);return!!(m&&isAtivo(m)&&m.saida&&m.saida>prox())};
+const funcs=list=>by(list,o=>key(o.nome)).map(([k,l])=>{
+ const ativos=l.filter(o=>!isResolvida(o)),resolvida=ativos.length===0;
+ const fica=resolvida?[]:[...new Set(ativos.flatMap(o=>[o.titular,o.sub,o.sub2]))].filter(id=>nm(id)&&stays(id));
+ const risco=!resolvida&&fica.length<2;
+ const exige=risco||(!resolvida&&ativos.some(o=>nm(o.titular)&&!stays(o.titular)));
+ const motivo=resolvida?'Concluída / transferida':fica.length>=2?`Coberta (${fica.length} pessoas confirmadas)`:fica.length===1?`Só ${nm(fica[0])} confirmado após ${br(prox())}`:`Ninguém confirmado após ${br(prox())}`;
+ return{k,nome:l[0].nome,l,ativos,fica,risco,exige,resolvida,motivo}});
+const sugNivel=cs=>{
+ const cnt={A:0,E:0,I:0,M:0};
+ cs.forEach(x=>{if(cnt[x.estado]!=null)cnt[x.estado]++});
+ const tot=cs.length,pts=cnt.A*1+cnt.E*2+cnt.I*3+cnt.M*4,med=tot?pts/tot:0;
+ const im=cnt.I+cnt.M,eim=cnt.E+im;
+ let idx=0,motivo='Menos de 2 competências registradas ou todas em A';
+ if(cnt.M>=2&&im>=5){idx=5;motivo=`${cnt.M} em M e ${im} em I/M (requer validação de liderança)`}
+ else if(cnt.M>=1&&im>=3){idx=4;motivo=`${cnt.M} em M e ${im} em I/M (requer validação de liderança)`}
+ else if(im>=2){idx=3;motivo=`${im} competências em I ou M (autonomia)`}
+ else if(eim>=2&&med>=2){idx=2;motivo=`${eim} em E/I/M com média ≥ 2,0`}
+ else if(tot>=2||med>=1.5){idx=1;motivo=`${tot} competências registradas (média ≥ 1,5)`}
+ return{idx,nivel:L[idx],curto:L[idx].slice(0,2),pts,med,cnt,tot,motivo}};
+function saidas(){const msg=h('p',{className:'bad'}),rows=S.membros.filter(isAtivo).map(m=>[m,h('input',{type:'date',value:m.saida||''})]);
+ const f=h('form',{},h('h2',{},'Datas previstas de saída (ativos)'),rows.map(([m,i])=>h('label',{},m.nome,i)),msg,h('button',{className:'pri'},'Salvar'),' ',h('button',{type:'button',onclick:()=>$('d').close()},'Fechar'));
  f.onsubmit=async e=>{e.preventDefault();try{for(const[m,i]of rows)if(i.value!=(m.saida||''))await put(M,{...m,saida:i.value,v:ver(m).map(p=>({...p,saida:i.value}))});$('d').close()}catch(x){msg.textContent='Não foi possível salvar tudo. Tente de novo.'}};
  $('d').replaceChildren(f);$('d').showModal()}
-let BUSCA='',SEM=false,AREA='';
+let BUSCA='',SEM=false,AREA='',MEM_FLT='Ativos',INC_INAT=false,COMP_ORD='area',SHOW_ENC=false;
 const go=t=>{tab=t;BUSCA='';draw();scrollTo(0,0)},ficha=x=>go('Ficha:'+x.id);
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const finder=(box,ph)=>{const i=h('input',{type:'search',placeholder:ph,value:BUSCA,ariaLabel:ph}),run=()=>{BUSCA=i.value;const q=norm(BUSCA);if(q)box.querySelectorAll('details.fold').forEach(d=>d.open=true);box.querySelectorAll('.f').forEach(e=>e.hidden=!norm(e.dataset.q||e.textContent).includes(q));box.querySelectorAll('section').forEach(e=>e.hidden=!e.querySelector('.f:not([hidden])'))};i.oninput=run;run();return i};
@@ -140,9 +171,9 @@ const by=(list,key)=>{const m=new Map();list.forEach(o=>{const k=key(o);m.set(k,
 let A='',B='';
 function calc(d){
  const T={};['membros','comps','pids','resps','logs','fin'].forEach(c=>T[c]=asOf(c,d));
- const m=T.membros,ids=new Set(m.map(x=>x.id)),c=T.comps.filter(x=>ids.has(x.membro)),r=T.resps,g=T.logs;
+ const m=T.membros.filter(x=>INC_INAT||isAtivo(x)),ids=new Set(m.map(x=>x.id)),c=T.comps.filter(x=>ids.has(x.membro)),r=T.resps,g=T.logs;
  const cs=[...new Set(c.map(x=>x.comp.toLowerCase()))],risk=cs.filter(k=>new Set(c.filter(x=>x.comp.toLowerCase()==k&&'IM'.includes(x.estado)).map(x=>x.membro)).size<2);
- const fs=funcs(r),ex=fs.filter(f=>f.exige),open=fs.filter(f=>f.risco),done=T.pids.filter(p=>p.sit!='Ativo'),n=(l,f)=>l.filter(f).length,sum=l=>l.reduce((t,x)=>t+ +x.valor,0);
+ const fs=funcs(r),fa=fs.filter(f=>!f.resolvida),ex=fa.filter(f=>f.exige),open=fa.filter(f=>f.risco),ra=r.filter(x=>!isResolvida(x)),done=T.pids.filter(p=>p.sit!='Ativo'),n=(l,f)=>l.filter(f).length,sum=l=>l.reduce((t,x)=>t+ +x.valor,0);
  const inc=T.fin.filter(x=>x.tipo=='Receita'),tot=sum(inc),by={};inc.forEach(x=>{const k=x.fonte.trim().toLowerCase();by[k]=(by[k]||0)+ +x.valor});
  const first=x=>ver(S[M].find(y=>y.id==x.id))[0].nivel,P='Pessoas e liderança',C='Competências e sucessão',K='Conhecimento',$$='Finanças';
  return{m,r,p:T.pids,open,risk,k:[
@@ -154,8 +185,8 @@ function calc(d){
  [C,'Autonomia','A',n(c,x=>'IM'.includes(x.estado)),c.length,'registros em I ou M','registros de competência'],
  [C,'Competências seguras','C',cs.length-risk.length,cs.length,'competências com 2 ou mais em I ou M','total de competências'],
  [C,'Sucessão onde é exigida','S',n(ex,f=>!f.risco),ex.length,'funções que exigem substituto e terão 2 ou mais pessoas','funções que exigem substituto (alguém sai ou restará menos de 2)'],
- [C,'Cobertura total de funções','St',fs.length-open.length,fs.length,'funções com 2 ou mais pessoas na próxima temporada','total de funções'],
- [C,'Substitutos prontos','Sp',n(r,x=>x.sit=='Pronto'||x.sit=='Transferido'),r.length,'status Pronto ou Transferido','responsabilidades críticas'],
+ [C,'Cobertura total de funções','St',fa.length-open.length,fa.length,'funções ativas com 2 ou mais pessoas na próxima temporada','total de funções ativas (exclui concluídas/transferidas)'],
+ [C,'Substitutos prontos','Sp',n(ra,x=>x.sit=='Pronto'),ra.length,'status Pronto (exclui concluídas/transferidas)','responsabilidades críticas ativas'],
  [K,'Sessões com transferência','T',n(g,x=>x.de&&x.para),g.length,'logs com quem ensinou e quem aprendeu','total de logs'],
  [K,'Aprendizado documentado','Ad',n(g,x=>x.aprendido),g.length,'logs com aprendizado preenchido','total de logs'],
  [$$,'Dependência da maior fonte (menor é melhor)','Df',Math.max(0,...Object.values(by)),tot,'receita da maior fonte','receita total',1,1],
@@ -164,26 +195,83 @@ function calc(d){
 const stack=(keys,vals,cls)=>h('div',{className:'stack'},keys.map((k,i)=>{const v=vals.filter(x=>x==k).length;return v>0&&h('i',{className:cls[i],style:`flex:${v}`,title:`${k}: ${v}`},String(v))}));
 const legend=(t,cls)=>h('p',{className:'legend'},t.map((x,i)=>h('span',{},h('i',{className:cls[i]}),x)));
 const row=(label,node,note)=>h('div',{className:'br'},h('span',{},label),node,h('small',{},note));
-function matrix(keys,pairs){const at=(r,c)=>pairs.filter(p=>p[0]==r&&p[1]==c).length,max=Math.max(1,...keys.flatMap(r=>keys.map(c=>at(r,c))));
+function matrix(keys,pairs,label='Início ↓ Atual →'){const at=(r,c)=>pairs.filter(p=>p[0]==r&&p[1]==c).length,max=Math.max(1,...keys.flatMap(r=>keys.map(c=>at(r,c))));
  const d=pairs.map(p=>keys.indexOf(p[1])-keys.indexOf(p[0]));
- return[table(['Início ↓ Atual →',...keys],keys.map(r=>h('tr',{},h('td',{},r),keys.map(c=>{const n=at(r,c),q=Math.round(n/max*100);return h('td',{style:`background:color-mix(in srgb,var(--pu) ${q}%,var(--card));color:var(--${q>55?'card':'ink'})`+(r==c?';outline:2px solid var(--mut);outline-offset:-3px':'')},n?String(n):'·')})))),
+ return[table([label,...keys],keys.map(r=>h('tr',{},h('td',{},r),keys.map(c=>{const n=at(r,c),q=Math.round(n/max*100);return h('td',{style:`background:color-mix(in srgb,var(--pu) ${q}%,var(--card));color:var(--${q>55?'card':'ink'})`+(r==c?';outline:2px solid var(--mut);outline-offset:-3px':'')},n?String(n):'·')})))),
  h('p',{},`Evoluíram: ${d.filter(x=>x>0).length}. Mantiveram: ${d.filter(x=>x==0).length}. Regrediram: ${d.filter(x=>x<0).length}.`)]}
-function inicial(){const msg=h('p',{className:'bad'}),list=h('div'),date=h('input',{type:'date',required:true,max:today()});let rows=[];
- const who_=h('select',{required:true,onchange:()=>{rows=S.comps.filter(x=>x.membro==who_.value).map(x=>[x,h('select',{},['','A','E','I','M'].map(v=>h('option',{value:v},v||'não registrar')))]);list.replaceChildren(...rows.map(([x,s])=>h('label',{},`${x.comp} (hoje: ${x.estado})`,s)))}},h('option',{value:''},'—'),S.membros.map(m=>h('option',{value:m.id},m.nome)));
- const f=h('form',{},h('h2',{},'Situação inicial de um integrante'),h('p',{className:'mut'},'Os valores entram como “Estimado” e não alteram a situação atual.'),h('label',{},'Integrante',who_),h('label',{},'Data de início',date),list,msg,h('button',{className:'pri'},'Salvar'),' ',h('button',{type:'button',onclick:()=>$('d').close()},'Fechar'));
+const atDate=(x,d,fallbackFirst=true)=>{const vs=ver(x),before=vs.filter(s=>(s.data||today())<=d);return before.length?before.at(-1):(fallbackFirst?vs[0]:null)};
+function inicial(preId=''){
+ const msg=h('p',{className:'bad'}),list=h('div'),info=h('p',{className:'mut'});
+ const date=h('input',{type:'date',required:true,max:today()});
+ const onlyOne=h('input',{type:'checkbox',checked:true});
+ let rows=[];
+ const missingCount=id=>S.comps.filter(x=>x.membro==id&&ver(x).length<2).length;
+ const dayBefore=ds=>{if(!ds)return '';const t=new Date(ds+'T12:00:00');t.setDate(t.getDate()-1);return t.toLocaleDateString('en-CA')};
+ const renderRows=()=>{
+  const id=who_.value;if(!id){rows=[];list.replaceChildren();info.textContent='';return}
+  const all=S.comps.filter(x=>x.membro==id).sort((a,b)=>a.comp.localeCompare(b.comp,'pt-BR',{sensitivity:'base'}));
+  const pend=all.filter(x=>ver(x).length<2);
+  const show=onlyOne.checked?pend:all;
+  const min=all.map(x=>ver(x).at(-1).data||today()).sort()[0];
+  if(!date.value&&min)date.value=dayBefore(min);
+  info.textContent=all.length?`${pend.length} de ${all.length} competências ainda sem situação inicial. Data mais antiga atual: ${br(min)}.`:'Este integrante ainda não possui competências registradas.';
+  rows=show.map(x=>[x,h('select',{},['','A','E','I','M'].map(v=>h('option',{value:v},v||'não registrar')))]);
+  list.replaceChildren(...rows.map(([x,s])=>{const ini=ver(x)[0];return h('div',{className:'ini-row'},h('label',{},x.comp,h('small',{className:'mut'},`Hoje: ${x.estado}`+(ver(x).length>1?` • já tem início em ${br(ini.data)} (${ini.estado})`:' • sem início'))),s)}));
+ };
+ const opts=[...S.membros].sort((a,b)=>missingCount(b.id)-missingCount(a.id)||a.nome.localeCompare(b.nome,'pt-BR'));
+ const who_=h('select',{required:true,onchange:()=>{date.value='';renderRows()}},h('option',{value:''},'— Escolha um integrante —'),opts.map(m=>{const mc=missingCount(m.id);return h('option',{value:m.id},m.nome+(mc?` (${mc} sem início)`:' ✓'))}));
+ onlyOne.onchange=renderRows;
+ const fillCur=h('button',{type:'button',onclick:()=>{rows.forEach(([x,s])=>s.value=x.estado)}},'Copiar estado atual');
+ const clearAll=h('button',{type:'button',onclick:()=>{rows.forEach(([,s])=>s.value='')}},'Limpar');
+ const f=h('form',{},h('h2',{},'Situação inicial (lançamento retroativo)'),
+  h('p',{className:'mut'},'Os valores entram como “Estimado” em uma data anterior e não alteram a situação atual. Use “Copiar estado atual” para preencher rápido e mudar só o que evoluiu.'),
+  h('label',{},'Integrante',who_),
+  h('label',{},'Data de início (anterior aos registros atuais)',date),
+  h('div',{className:'tools',style:'margin:6px 0'},h('label',{className:'chk'},onlyOne,'Só sem situação inicial'),fillCur,clearAll),
+  info,list,msg,
+  h('button',{className:'pri'},'Salvar'), ' ',
+  h('button',{type:'button',onclick:()=>$('d').close()},'Fechar'));
  f.onsubmit=async e=>{e.preventDefault();const sel=rows.filter(r=>r[1].value),d=date.value;
   if(!sel.length){msg.textContent='Escolha ao menos uma competência.';return}
   const min=sel.map(([x])=>ver(x).at(-1).data||today()).sort()[0];
   if(d>=min){msg.textContent='Use uma data anterior a '+br(min)+'.';return}
   try{for(const[x,s]of sel){const vs=ver(x),v=[...vs.filter(p=>p.data!=d),{...vs[0],estado:s.value,status:'Estimado',data:d}].sort((a,b)=>(a.data||'').localeCompare(b.data||''));await put('comps',{...v.at(-1),id:x.id,v})}$('d').close()}catch(x){msg.textContent='Não foi possível salvar tudo. Tente de novo.'}};
+ if(preId){who_.value=preId;renderRows()}
  $('d').replaceChildren(f);$('d').showModal()}
 function bolinha(label,a,b,n,note=''){const x=v=>(v-1)/3*100;
- return row(label,h('span',{className:'dots'},h('s',{className:b<a?'down':'',style:`left:${x(Math.min(a,b))}%;width:${Math.abs(x(b)-x(a))}%`}),h('i',{style:`left:${x(a)}%`}),h('i',{className:'now',style:`left:${x(b)}%`}),n!=null&&h('b',{className:n?'':'zero',style:`left:${x(Math.max(a,b))}%`,title:n+' competências avançaram'},'+'+n)),note)}
-function porMembro(ms){const val=e=>'AEIM'.indexOf(e)+1,med=l=>l.reduce((t,v)=>t+v,0)/l.length;
- const f=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1}),ini=x=>val(ver(x)[0].estado),dif=x=>val(x.estado)-ini(x);
- return[h('p',{className:'legend'},'○ Início   ● Atual   +N: competências que avançaram'),h('div',{className:'dl'},h('div',{className:'hd'},row('',h('span',{className:'axis'},['A','E','I','M'].map(t=>h('span',{},t))),'')),
- ms.map(m=>{const l=S.comps.filter(x=>x.membro==m.id);if(!l.length)return;const a=med(l.map(ini)),b=med(l.map(x=>val(x.estado))),up=l.filter(x=>dif(x)>0).length,two=l.filter(x=>dif(x)>1).length,down=l.filter(x=>dif(x)<0).length;
-  return h('details',{className:'fold'},h('summary',{},bolinha(m.apelido||m.nome,a,b,up)),h('p',{className:'mut'},`Média ${f(a)} → ${f(b)}. Avançaram ${up} de ${l.length}: ${up-two} um nível e ${two} dois ou mais.`+(down?` Regrediram: ${down}.`:'')),l.map(x=>bolinha(x.comp,ini(x),val(x.estado),null,ver(x)[0].estado+'→'+x.estado)))}))]}
+ return row(label,h('span',{className:'dots'},h('s',{className:b<a?'down':'',style:`left:${x(Math.min(a,b))}%;width:${Math.abs(x(b)-x(a))}%`}),h('i',{style:`left:${x(a)}%`,title:'Início: '+a.toLocaleString('pt-BR',{maximumFractionDigits:1})}),h('i',{className:'now',style:`left:${x(b)}%`,title:'Atual: '+b.toLocaleString('pt-BR',{maximumFractionDigits:1})}),n!=null&&h('b',{className:n?'':'zero',style:`left:${x(Math.max(a,b))}%`,title:n+' competências avançaram'},'+'+n)),note)}
+function porMembro(ms,dateA,dateB){const val=e=>'AEIM'.indexOf(e)+1,med=l=>l.reduce((t,v)=>t+v,0)/l.length;
+ const f=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+ const getIni=x=>atDate(x,dateA,true),getCur=x=>atDate(x,dateB,true);
+ return[
+  h('div',{className:'dot-key'},
+   h('span',{},h('i',{className:'dot-k'}),`Círculo vazio = início (${br(dateA)})`),
+   h('span',{},h('i',{className:'dot-k now'}),`Bolinha cheia = atual (${br(dateB)})`),
+   h('span',{},h('i',{className:'dot-ln'}),'Avançou ou manteve'),
+   h('span',{},h('i',{className:'dot-ln down'}),'Regrediu'),
+   h('span',{},h('b',{style:'color:var(--pu)'},'+N'),' = competências que avançaram')),
+  h('details',{className:'note-box'},h('summary',{},'Como calculamos o nível sugerido pelas competências?'),
+   h('p',{style:'margin:6px 0 0'},'Cada competência vale pontos (A=1, E=2, I=3, M=4). O nível sugerido é apenas uma referência — não altera o nível oficial validado pelo avaliador:'),
+   h('p',{style:'margin:4px 0 0'},'• L0 Recruit: menos de 2 competências ou todas em A • L1 Trainee: ≥ 2 competências (média ≥ 1,5) • L2 Operator: ≥ 2 em E/I/M (média ≥ 2,0) • L3 Specialist: ≥ 2 em I ou M • L4 Lead: ≥ 1 em M e ≥ 3 em I/M • L5 Captain: ≥ 2 em M e ≥ 5 em I/M (L4 e L5 exigem também avaliação de liderança).')),
+  h('div',{className:'dl'},h('div',{className:'hd'},row('',h('span',{className:'axis'},['A','E','I','M'].map(t=>h('span',{},t))),'')),
+  ms.map(m=>{const l=S.comps.filter(x=>x.membro==m.id);if(!l.length)return;
+   const pairs=l.map(x=>[x,getIni(x),getCur(x)]);
+   const a=med(pairs.map(([,s])=>val(s.estado))),b=med(pairs.map(([,,e])=>val(e.estado)));
+   const up=pairs.filter(([,s,e])=>val(e.estado)>val(s.estado)).length;
+   const two=pairs.filter(([,s,e])=>val(e.estado)-val(s.estado)>1).length;
+   const down=pairs.filter(([,s,e])=>val(e.estado)<val(s.estado)).length;
+   const curList=pairs.map(([x,,e])=>({...x,estado:e.estado}));
+   const sg=sugNivel(curList),ofIdx=L.indexOf(m.nivel);
+   const diffTxt=sg.idx>ofIdx?'pu':sg.idx<ofIdx?'bad':'ok';
+   return h('details',{className:'fold'},
+    h('summary',{},bolinha(m.apelido||m.nome,a,b,up)),
+    h('p',{className:'mut'},
+     `Média ${f(a)} (${br(dateA)}) → ${f(b)} (${br(dateB)}). Avançaram ${up} de ${l.length}: ${up-two} um nível e ${two} dois ou mais.`+(down?` Regrediram: ${down}.`:''),
+     h('br'),
+     `Nível oficial: ${m.nivel||'—'}`,
+     h('span',{className:'badge '+diffTxt,title:sg.motivo},`Sugerido pelas competências: ${sg.curto}`),
+     ` (${sg.pts} pts • A:${sg.cnt.A} E:${sg.cnt.E} I:${sg.cnt.I} M:${sg.cnt.M})`),
+    pairs.map(([x,s,e])=>bolinha(x.comp,val(s.estado),val(e.estado),null,s.estado+'→'+e.estado)))}))]}
 function baixar(){const data=JSON.stringify(S,null,1);if(dl)return dl.save({filename:'equipe-ftc.json',data}).catch(()=>{});
  const a=h('a',{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:'equipe-ftc.json'});document.body.append(a);a.click();a.remove()}
 async function importarArquivo(e){const f=e.target.files[0];e.target.value='';if(!f)return;let n=0;importing=true;
@@ -202,44 +290,82 @@ Painel(){
  const when=(t,value,set)=>h('label',{},t,h('input',{type:'date',value,max:today(),onchange:e=>{set(e.target.value);draw()}}));
  const risk=h('details',{},h('summary',{},'Ver competências frágeis'),Q.risk.map(k=>h('p',{},k[0].toUpperCase()+k.slice(1))));
  if(!S.membros.length)return[h('p',{},'Cadastre o primeiro integrante para começar.'),h('button',{className:'pri',onclick:()=>go('Fichas')},'Ir para Fichas')];
- return[h('h2',{},'Precisa de atenção'),S.membros.some(m=>!m.saida)&&h('p',{className:'bad'},`${S.membros.filter(m=>!m.saida).length} fichas sem data de saída. Essas pessoas não contam na próxima temporada. `,h('button',{onclick:saidas},'Preencher datas')),h('div',{className:'alerts'},
+ const semSaida=S.membros.filter(m=>isAtivo(m)&&!m.saida).length;
+ const inatCount=S.membros.filter(m=>!isAtivo(m)).length;
+ return[h('h2',{},'Precisa de atenção'),semSaida>0&&h('p',{className:'bad'},`${semSaida} fichas ativas sem data de saída. Essas pessoas não contam na próxima temporada. `,h('button',{onclick:saidas},'Preencher datas')),h('div',{className:'alerts'},
    h('button',{onclick:()=>{SEM=true;go('Sucessão')}},h('b',{},String(Q.open.length)),'funções em risco na próxima temporada. Ver lista'),
    h('button',{onclick:()=>{risk.open=true;risk.scrollIntoView()}},h('b',{},String(Q.risk.length)),'competências com menos de 2 pessoas em I ou M')),risk,
- h('h2',{},'Indicadores'),h('div',{className:'tools'},when('Antes',a,v=>A=v),when('Depois',b,v=>B=v)),
+ h('h2',{},'Indicadores'),h('div',{className:'tools'},when('Antes',a,v=>A=v),when('Depois',b,v=>B=v),inatCount>0&&h('label',{className:'chk'},h('input',{type:'checkbox',checked:INC_INAT,onchange:e=>{INC_INAT=e.target.checked;draw()}}),`Incluir inativos (${inatCount})`)),
  h('p',{className:'mut'},'A barra mostra o depois e o traço marca o antes. Toque em um indicador para ver o cálculo.'),
  h('div',{className:'cols'},[...new Set(Q.k.map(k=>k[0]))].map(g=>h('div',{},h('h2',{},g),Q.k.map((q,i)=>q[0]==g&&kpi(q,i))))),
  h('h2',{},'Integrantes por nível'),table(['Nível',br(a),br(b)],L.map(l=>h('tr',{},h('td',{},l),[P,Q].map(R=>{const v=R.m.filter(x=>x.nivel==l).length;return h('td',{},h('progress',{max:R.m.length||1,value:v}),' '+v)}))))]},
 Gráficos(){
- const ms=S.membros.filter(m=>!AREA||m.area==AREA),ids=new Set(ms.map(m=>m.id)),E=['A','E','I','M'],C=['s0','s1','s2','s3'];
- const cp=S.comps.filter(x=>ids.has(x.membro)),pair=x=>[ver(x)[0].estado,x.estado],one=cp.filter(x=>ver(x).length<2).length;
+ const firsts=S.membros.flatMap(x=>ver(x).map(s=>s.data)).concat(S.comps.flatMap(x=>ver(x).map(s=>s.data))).filter(Boolean).sort();
+ const dateB=B||today(),dateA=A||firsts[0]||dateB;
+ const ms=S.membros.filter(m=>(INC_INAT||isAtivo(m))&&(!AREA||m.area==AREA)),ids=new Set(ms.map(m=>m.id)),E=['A','E','I','M'],C=['s0','s1','s2','s3'];
+ const cp=S.comps.filter(x=>ids.has(x.membro));
+ const pair=x=>[atDate(x,dateA,true).estado,atDate(x,dateB,true).estado];
+ const one=cp.filter(x=>ver(x).length<2).length;
  const sel=h('select',{ariaLabel:'Área',onchange:e=>{AREA=e.target.value;draw()}},h('option',{value:''},'Equipe inteira'),areas().map(a=>h('option',{value:a},a)));sel.value=AREA;
- const inArea=(list,key,a)=>list.filter(o=>S.membros.some(m=>m.id==o[key]&&m.area==a));
- const cov=names().map(c=>[c,who(c)]).sort((a,b)=>a[1]-b[1]),n=S.membros.length||1;
- const RS=['Em risco','Em desenvolvimento','Pronto','Transferido'],RC=['sx','s1','s2','s3'],PS=['Ativo','Concluído','Não concluído'],PC=['s1','s3','sx'];
+ const when=(t,value,set)=>h('label',{},t,h('input',{type:'date',value,max:today(),onchange:e=>{set(e.target.value);draw()}}));
+ const inArea=(list,key,a)=>list.filter(o=>ms.some(m=>m.id==o[key]&&m.area==a));
+ const cov=names().map(c=>[c,who(c)]).sort((a,b)=>a[1]-b[1]),n=S.membros.filter(isAtivo).length||1;
+ const PS=['Ativo','Concluído','Não concluído'],PC=['s1','s3','sx'];
+ const inatCount=S.membros.filter(m=>!isAtivo(m)).length;
+ const fsAt=funcs(S.resps).filter(f=>!f.resolvida);
  const sec=(t,note,...c)=>h('section',{},h('h2',{},t),note&&h('p',{className:'mut'},note),c);
- return[h('div',{className:'tools'},sel,h('button',{className:'pri',onclick:inicial},'Lançar situação inicial')),
-  one>0&&h('p',{className:'bad'},`${one} de ${cp.length} competências têm um único registro e aparecem como “mantiveram”. Lance a situação inicial para medir a evolução.`),
-  sec('Matriz de transição de competências','Cada número é um par integrante e competência. A diagonal contornada indica quem se manteve.',matrix(E,cp.map(pair))),
-  sec('Evolução de competências por área','Proporção em cada estado, no primeiro registro e hoje.',legend(['A conhece','E executa com apoio','I independente','M ensina'],C),
-   areas().map(a=>{const l=inArea(S.comps,'membro',a);return l.length>0&&[h('b',{},a),row('Início',stack(E,l.map(x=>pair(x)[0]),C),l.length),row('Atual',stack(E,l.map(x=>x.estado),C),l.length)]})),
-  sec('Evolução de competências por membro','Média das competências, com A = 1, E = 2, I = 3 e M = 4. Toque no nome para ver cada uma.',porMembro(ms)),
-  sec('Matriz de transição de níveis','Do primeiro nível registrado ao atual.',matrix(L.map(l=>l.slice(0,2)),ms.map(m=>[ver(m)[0].nivel.slice(0,2),m.nivel.slice(0,2)]))),
-  sec('Pessoas em I ou M por competência','Equipe inteira. O traço marca o mínimo de 2 pessoas.',cov.map(([c,v])=>row(c,h('span',{className:'track'},h('i',{style:`width:${100*v/n}%`+(v<2?';background:var(--bad)':'')}),h('s',{style:`left:${200/n}%`})),v))),
-  sec('Funções na próxima temporada','Quantas pessoas estarão em cada função.',legend(['Ninguém','1 pessoa','2 ou mais'],['sx','sy','s3']),row('Funções',stack(['0','1','2'],funcs(S.resps).map(f=>String(Math.min(f.fica.length,2))),['sx','sy','s3']),funcs(S.resps).length)),
+ return[h('div',{className:'tools'},sel,when('Início (Antes)',dateA,v=>A=v),when('Atual (Depois)',dateB,v=>B=v),h('button',{className:'pri',onclick:()=>inicial('')},'Lançar situação inicial')),
+  h('div',{className:'tools',style:'margin-top:-4px'},h('span',{className:'mut'},`Comparando registros entre ${br(dateA)} e ${br(dateB)}.`),inatCount>0&&h('label',{className:'chk'},h('input',{type:'checkbox',checked:INC_INAT,onchange:e=>{INC_INAT=e.target.checked;draw()}}),`Incluir inativos (${inatCount})`),(A||B)&&h('button',{onclick:()=>{A='';B='';draw()}},'Limpar datas')),
+  one>0&&h('p',{className:'bad'},`${one} de ${cp.length} competências têm um único registro e aparecem como “mantiveram”. Use “Lançar situação inicial” para medir a evolução real.`),
+  sec('Matriz de transição de competências',`Comparação de ${br(dateA)} até ${br(dateB)}. Cada número é um par integrante e competência. A diagonal contornada indica quem se manteve.`,matrix(E,cp.map(pair),`${br(dateA)} ↓ ${br(dateB)} →`)),
+  sec('Evolução de competências por área',`Proporção em cada estado em ${br(dateA)} e em ${br(dateB)}.`,legend(['A conhece','E executa com apoio','I independente','M ensina'],C),
+   areas().map(a=>{const l=inArea(S.comps,'membro',a);return l.length>0&&[h('b',{},a),row(br(dateA),stack(E,l.map(x=>pair(x)[0]),C),l.length),row(br(dateB),stack(E,l.map(x=>pair(x)[1]),C),l.length)]})),
+  sec('Evolução de competências por membro',`Comparação de ${br(dateA)} até ${br(dateB)}. Média das competências (A=1, E=2, I=3, M=4). Toque no nome para ver cada competência e o nível sugerido.`,porMembro(ms,dateA,dateB)),
+  sec('Matriz de transição de níveis',`Do nível em ${br(dateA)} ao nível em ${br(dateB)}.`,matrix(L.map(l=>l.slice(0,2)),ms.map(m=>[atDate(m,dateA,true).nivel.slice(0,2),atDate(m,dateB,true).nivel.slice(0,2)]),`${br(dateA)} ↓ ${br(dateB)} →`)),
+  sec('Pessoas ativas em I ou M por competência','Equipe inteira (ativos). O traço marca o mínimo de 2 pessoas.',cov.map(([c,v])=>row(c,h('span',{className:'track'},h('i',{style:`width:${100*v/n}%`+(v<2?';background:var(--bad)':'')}),h('s',{style:`left:${200/n}%`})),v))),
+  sec('Funções ativas na próxima temporada','Quantas pessoas estarão em cada função (exclui concluídas/transferidas).',legend(['Ninguém','1 pessoa','2 ou mais'],['sx','sy','s3']),row('Funções',stack(['0','1','2'],fsAt.map(f=>String(Math.min(f.fica.length,2))),['sx','sy','s3']),fsAt.length)),
   sec('P.I.D. por área','',legend(PS,PC),areas().map(a=>{const l=inArea(S.pids,'membro',a);return l.length>0&&row(a,stack(PS,l.map(x=>x.sit),PC),l.length)}))]},
-Fichas(){const box=groups(by(S.membros,x=>x.area||'Sem área').map(([a,l])=>[a,l.sort((x,y)=>x.nome.localeCompare(y.nome)).map(x=>h('button',{className:'row f',onclick:()=>ficha(x)},x.nome,h('small',{},x.nivel+', '+x.status+(x.saida?', sai em '+br(x.saida):', sem data de saída')),ladder(x.nivel)))]));
- return[h('div',{className:'tools'},finder(box,'Buscar por nome ou nível'),add(M)),box]},
-Competências(){const ms=S.membros.filter(m=>!AREA||m.area==AREA),ids=new Set(ms.map(m=>m.id));
+Fichas(){
+ const atv=S.membros.filter(isAtivo).length,inat=S.membros.length-atv;
+ const list=S.membros.filter(x=>MEM_FLT=='Todos'||(MEM_FLT=='Ativos'?isAtivo(x):!isAtivo(x)));
+ const flt=h('select',{ariaLabel:'Situação na equipe',onchange:e=>{MEM_FLT=e.target.value;draw()}},
+  h('option',{value:'Ativos'},`Ativos (${atv})`),
+  h('option',{value:'Inativos'},`Inativos / ex-membros (${inat})`),
+  h('option',{value:'Todos'},`Todos (${S.membros.length})`));flt.value=MEM_FLT;
+ const box=list.length?groups(by(list,x=>x.area||'Sem área').map(([a,l])=>[a,l.sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR')).map(x=>h('button',{className:'row f',onclick:()=>ficha(x)},x.nome,!isAtivo(x)&&h('span',{className:'badge'},'Inativo'),h('small',{},x.nivel+', '+x.status+(x.saida?', sai em '+br(x.saida):', sem data de saída')),ladder(x.nivel)))])):h('p',{className:'mut'},'Nenhum integrante neste filtro.');
+ return[h('div',{className:'tools'},finder(box,'Buscar por nome ou nível'),flt,add(M)),box]},
+Competências(){
+ const ms=S.membros.filter(m=>(INC_INAT||isAtivo(m))&&(!AREA||m.area==AREA)),ids=new Set(ms.map(m=>m.id));
  const cs=names().filter(c=>S.comps.some(x=>ids.has(x.membro)&&x.comp.toLowerCase()==c.toLowerCase()));
  const sel=h('select',{ariaLabel:'Área',onchange:e=>{AREA=e.target.value;draw()}},h('option',{value:''},'Todas as áreas'),areas().map(a=>h('option',{value:a},a)));sel.value=AREA;
- const cob=c=>{const n=S.comps.filter(x=>nm(x.membro)&&x.comp.toLowerCase()==c.toLowerCase()).length;return n?`${Math.round(100*who(c)/n)}% (${who(c)}/${n})`:'—'};
- const t=table(['Competência','Cobertura','I ou M',...ms.map(x=>x.apelido||x.nome)],cs.map(c=>h('tr',{className:'f'},h('td',{},c),h('td',{},cob(c)),h('td',{className:who(c)<2?'bad':''},who(c)+(who(c)<2?' ⚠':'')),ms.map(m=>{const x=S.comps.find(y=>y.membro==m.id&&y.comp.toLowerCase()==c.toLowerCase());return h('td',{className:x?.estado||''},x?h('button',{title:m.nome+': '+c,onclick:()=>form('comps',x)},x.estado):'—')}))));
- return[h('div',{className:'tools'},finder(t,'Buscar competência'),sel,add('comps')),h('p',{className:'mut'},'A: conhece. E: executa com apoio. I: independente. M: ensina. Cobertura = (I + M) ÷ todos que fazem × 100. As colunas “Cobertura” e “I ou M” contam a equipe inteira.'),t]},
+ const ord=h('select',{ariaLabel:'Ordenação',onchange:e=>{COMP_ORD=e.target.value;draw()}},
+  h('option',{value:'area'},'Agrupar por área e Gerais'),
+  h('option',{value:'alpha'},'Ordem alfabética (A–Z)'));ord.value=COMP_ORD;
+ const inatCount=S.membros.filter(m=>!isAtivo(m)).length;
+ const cob=c=>{const n=S.comps.filter(x=>nm(x.membro)&&isAtivo(S[M].find(m=>m.id==x.membro))&&x.comp.toLowerCase()==c.toLowerCase()).length;return n?`${Math.round(100*who(c)/n)}% (${who(c)}/${n})`:'—'};
+ const mkRow=c=>h('tr',{className:'f'},h('td',{},c),h('td',{},cob(c)),h('td',{className:who(c)<2?'bad':''},who(c)+(who(c)<2?' ⚠':'')),ms.map(m=>{const x=S.comps.find(y=>y.membro==m.id&&y.comp.toLowerCase()==c.toLowerCase());return h('td',{className:x?.estado||''},x?h('button',{title:m.nome+': '+c,onclick:()=>form('comps',x)},x.estado):'—')}));
+ let trs=[];
+ if(COMP_ORD==='alpha'){trs=cs.map(mkRow)}
+ else{
+  const grps=by(cs,c=>compArea(c));
+  const areaOrder=[...areas(),'Gerais / Compartilhadas'];
+  grps.sort((a,b)=>{const ia=areaOrder.indexOf(a[0]),ib=areaOrder.indexOf(b[0]);return(ia<0?99:ia)-(ib<0?99:ib)||a[0].localeCompare(b[0],'pt-BR')});
+  grps.forEach(([gName,items])=>{
+   trs.push(h('tr',{className:'grp'},h('td',{colSpan:3+ms.length},`${gName} (${items.length})`)));
+   items.sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'})).forEach(c=>trs.push(mkRow(c)));
+  });
+ }
+ const t=table(['Competência','Cobertura','I ou M',...ms.map(x=>x.apelido||x.nome)],trs);
+ return[h('div',{className:'tools'},finder(t,'Buscar competência'),sel,ord,inatCount>0&&h('label',{className:'chk'},h('input',{type:'checkbox',checked:INC_INAT,onchange:e=>{INC_INAT=e.target.checked;draw()}}),`Inativos (${inatCount})`),h('button',{onclick:()=>inicial('')},'Situação inicial'),add('comps')),h('p',{className:'mut'},'A: conhece. E: executa com apoio. I: independente. M: ensina. Cobertura = (I + M) ÷ todos que fazem (ativos) × 100. No agrupamento por área, competências presentes em mais de uma área aparecem em “Gerais / Compartilhadas”.'),t]},
 'P.I.D.'(){const box=groups(by([...S.pids].sort((a,b)=>(a.sit>b.sit?1:-1)),o=>o.sit||'Sem situação').map(([k,l])=>[k,l.map(o=>card('pids',o,nm(o.membro),[o.comp,o.prazo&&'Prazo '+o.prazo,o.mentor&&'Mentor '+o.mentor].filter(Boolean).join('. ')))]));
  return[h('div',{className:'tools'},finder(box,'Buscar por pessoa, objetivo ou mentor'),add('pids')),box]},
-Sucessão(){const fs=funcs(S.resps).filter(f=>!SEM||f.risco).sort((a,b)=>b.risco-a.risco||a.nome.localeCompare(b.nome));
- const box=groups(fs.map(f=>[f.nome,f.l.map(o=>{const t=nm(o.titular)||'Sem titular',sub=[nm(o.sub),nm(o.sub2)].filter(Boolean).join(' e ');return card('resps',o,t+(stays(o.titular)?'':' (não confirmado na próxima)'),(sub?'Substituto: '+sub:'Sem substituto')+(o.sit=='Em risco'?'':'. '+o.sit),false,[f.nome,t,sub].join(' '))}),f.risco?'Em risco: '+(f.fica.length?'só '+nm(f.fica[0]):'ninguém confirmado'):'']),true);
- return[h('p',{className:'mut'},'Próxima temporada a partir de '+br(prox())+'. Há risco quando menos de 2 pessoas estarão na função.'),h('div',{className:'tools'},finder(box,'Buscar função ou pessoa'),h('button',{className:SEM?'pri':'',ariaPressed:String(SEM),onclick:()=>{SEM=!SEM;draw()}},'Só em risco'),h('button',{onclick:saidas},'Datas de saída'),add('resps')),box]},
+Sucessão(){
+ const allFs=funcs(S.resps);
+ const encCount=allFs.filter(f=>f.resolvida).length;
+ const fs=allFs.filter(f=>(SHOW_ENC||!f.resolvida)&&(!SEM||f.risco)).sort((a,b)=>(a.resolvida-b.resolvida)||(b.risco-a.risco)||a.nome.localeCompare(b.nome,'pt-BR'));
+ const box=groups(fs.map(f=>[f.nome,f.l.map(o=>{const t=nm(o.titular)||'Sem titular',sub=[nm(o.sub),nm(o.sub2)].filter(Boolean).join(' e ');const res=isResolvida(o);return card('resps',o,t+(!res&&!stays(o.titular)?' (não confirmado na próxima)':''),(sub?'Substituto: '+sub:'Sem substituto')+'. '+o.sit,false,[f.nome,t,sub,o.sit].join(' '))}),f.resolvida?'✓ '+f.motivo:f.risco?'Em risco: '+f.motivo:'']),true);
+ return[h('p',{className:'mut'},'Próxima temporada a partir de '+br(prox())+'. Há risco quando menos de 2 pessoas ativas estarão na função. Para retirar uma situação de risco já resolvida sem excluir, abra a responsabilidade e mude Status para “Concluída” ou “Transferido”.'),
+  h('div',{className:'tools'},finder(box,'Buscar função ou pessoa'),h('button',{className:SEM?'pri':'',ariaPressed:String(SEM),onclick:()=>{SEM=!SEM;draw()}},'Só em risco'),encCount>0&&h('button',{className:SHOW_ENC?'pri':'',ariaPressed:String(SHOW_ENC),onclick:()=>{SHOW_ENC=!SHOW_ENC;draw()}},`Concluídas (${encCount})`),h('button',{onclick:saidas},'Datas de saída'),add('resps')),box]},
 Logs:()=>[add('logs'),h('p',{}),list('logs')],
 Guia:()=>[add('guia'),h('p',{}),list('guia')],
 Finanças(){const s=t=>S.fin.filter(x=>x.tipo==t).reduce((a,x)=>a+ +x.valor,0);return[h('p',{},'Saldo: R$ '+(s('Receita')-s('Despesa')).toLocaleString('pt-BR')),add('fin'),h('p',{}),list('fin')]},
@@ -253,10 +379,26 @@ function draw(){
  const x=tab.startsWith('Ficha:')&&S[M].find(y=>'Ficha:'+y.id==tab);
  if(!x){$('m').replaceChildren(h('div',{},(views[tab]||views.Painel)()));return}
  const mine=(c,k)=>S[c].filter(o=>o[k]==x.id),grid=(a,f)=>a.length?h('div',{className:'grid'},a.map(f)):h('p',{className:'mut'},'Nada registrado ainda.');
- $('m').replaceChildren(h('div',{},h('button',{onclick:()=>go('Fichas')},'Voltar para Fichas'),h('h2',{},x.nome),h('p',{},[x.area,x.nivel,x.status,x.avaliador&&'avaliado por '+x.avaliador].filter(Boolean).join(', ')),ladder(x.nivel),h('p',{className:x.saida?'':'bad'},'Saída prevista: '+(x.saida?br(x.saida):'não informada')),h('p',{},h('button',{onclick:()=>form(M,x)},'Editar ficha e nível')),
- h('h2',{},'Competências'),h('div',{className:'chips'},mine('comps','membro').map(o=>h('button',{onclick:()=>form('comps',o)},o.comp,h('b',{className:o.estado},o.estado)))),h('p',{},add('comps',{membro:x.id})),
+ const myComps=mine('comps','membro'),sg=sugNivel(myComps);
+ const myResps=S.resps.filter(o=>o.titular==x.id||o.sub==x.id||o.sub2==x.id);
+ const respStatus=o=>{
+  const papel=o.titular==x.id?'Titular':'Substituto';
+  if(isResolvida(o))return[papel+' • '+o.sit+' (fora de risco)',false];
+  const f=funcs(S.resps).find(f=>f.k==key(o.nome));
+  const txt=f.risco?`${papel} • Em risco (${f.motivo}) • Status: ${o.sit}`:`${papel} • Coberta (${f.motivo}) • Status: ${o.sit}`;
+  return[txt,f.risco];
+ };
+ $('m').replaceChildren(h('div',{},h('button',{onclick:()=>go('Fichas')},'Voltar para Fichas'),
+ h('h2',{},x.nome,!isAtivo(x)&&h('span',{className:'badge'},'Inativo')),
+ h('p',{},[x.area,x.nivel,x.status,x.avaliador&&'avaliado por '+x.avaliador].filter(Boolean).join(', ')),ladder(x.nivel),
+ h('p',{className:x.saida?'':'bad'},'Saída prevista: '+(x.saida?br(x.saida):'não informada')),
+ h('p',{},h('button',{onclick:()=>form(M,x)},'Editar ficha e nível')),
+ h('h2',{},'Competências'),
+ myComps.length>0&&h('p',{className:'mut'},`Nível sugerido pelas competências: ${sg.nivel} (${sg.pts} pts • A:${sg.cnt.A} E:${sg.cnt.E} I:${sg.cnt.I} M:${sg.cnt.M}) — ${sg.motivo}.`),
+ h('div',{className:'chips'},myComps.map(o=>h('button',{onclick:()=>form('comps',o)},o.comp,h('b',{className:o.estado},o.estado)))),
+ h('p',{},add('comps',{membro:x.id}),' ',myComps.length>0&&h('button',{onclick:()=>inicial(x.id)},'Lançar situação inicial')),
  h('h2',{},'P.I.D.'),grid(mine('pids','membro'),o=>item('pids',o,o.comp,o.sit+(o.prazo?'. Prazo '+o.prazo:''))),h('p',{},add('pids',{membro:x.id})),
- h('h2',{},'Responsabilidades'),grid(mine('resps','titular'),o=>{const f=funcs(S.resps).find(f=>f.k==key(o.nome));return item('resps',o,o.nome,f.risco?'Em risco na próxima temporada':'Coberta na próxima temporada',f.risco)}),h('p',{},add('resps',{titular:x.id})),
+ h('h2',{},'Responsabilidades'),grid(myResps,o=>{const[st,bad]=respStatus(o);return item('resps',o,o.nome,st,bad)}),h('p',{},add('resps',{titular:x.id})),
  h('h2',{},'Histórico de nível'),ver(x).map(e=>h('p',{},[br(e.data),e.nivel,e.status,e.avaliador,e.just].filter(Boolean).join(', ')))))}
 
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
