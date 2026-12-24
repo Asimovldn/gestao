@@ -984,7 +984,22 @@
 
       const $ = (i) => document.getElementById(i);
       const h = (tag, a = {}, ...c) => {
-        const e = Object.assign(document.createElement(tag), a);
+        const e = document.createElement(tag);
+        for (const [k, v] of Object.entries(a)) {
+          if (v == null) continue;
+          if (
+            typeof v !== "function" &&
+            (k === "list" || k === "form" || k === "style" || k.includes("-"))
+          ) {
+            e.setAttribute(k, v);
+          } else {
+            try {
+              e[k] = v;
+            } catch {
+              e.setAttribute(k, v);
+            }
+          }
+        }
         e.append(...c.flat(Infinity).filter((x) => x != null && x !== false));
         return e;
       };
@@ -3390,7 +3405,7 @@
                 .filter((c) => c.membro === m.id)
                 .sort((x, y) => (y.data || "").localeCompare(x.data || ""))[0];
               return ck &&
-                (ck.clima.startsWith("🔴") || ck.clima.startsWith("🟡"))
+                (ck.clima?.startsWith("🔴") || ck.clima?.startsWith("🟡"))
                 ? [m, ck]
                 : null;
             })
