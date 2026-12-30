@@ -18,46 +18,52 @@
     <style>
       :root {
         color-scheme: light;
-        --bg: #f6f6f8;
-        --card: #fff;
-        --ink: #17151c;
-        --mut: #686470;
-        --line: #dddbe3;
+        --bg: #f3f4f8;
+        --card: #ffffff;
+        --elev: #f7f7fb;
+        --ink: #16141c;
+        --mut: #6c6777;
+        --line: #e6e4ef;
         --pu: #7b3fbe;
-        --soft: #eee5f8;
-        --bad: #b3261e;
-        --ok: #1e7e4e;
-        --warn: #b26a00;
+        --soft: #efe7fa;
+        --bad: #c5281c;
+        --ok: #197a4b;
+        --warn: #b46900;
+        --sh: 0 2px 12px rgba(22, 18, 40, 0.045);
         box-sizing: border-box;
         padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) {
           color-scheme: dark;
-          --bg: #121116;
-          --card: #1c1a22;
-          --ink: #f0eef4;
-          --mut: #a39eae;
-          --line: #34313d;
-          --pu: #b587ea;
-          --soft: #32244a;
+          --bg: #0f0e14;
+          --card: #181622;
+          --elev: #211e2e;
+          --ink: #f2f0f7;
+          --mut: #9e98ab;
+          --line: #2d293e;
+          --pu: #c084fc;
+          --soft: rgba(192, 132, 252, 0.16);
           --bad: #ff8a80;
-          --ok: #57d18c;
-          --warn: #ffb74d;
+          --ok: #4ade80;
+          --warn: #fbbf24;
+          --sh: 0 8px 28px rgba(0, 0, 0, 0.28);
         }
       }
       :root[data-theme="dark"] {
         color-scheme: dark;
-        --bg: #121116;
-        --card: #1c1a22;
-        --ink: #f0eef4;
-        --mut: #a39eae;
-        --line: #34313d;
-        --pu: #b587ea;
-        --soft: #32244a;
+        --bg: #0f0e14;
+        --card: #181622;
+        --elev: #211e2e;
+        --ink: #f2f0f7;
+        --mut: #9e98ab;
+        --line: #2d293e;
+        --pu: #c084fc;
+        --soft: rgba(192, 132, 252, 0.16);
         --bad: #ff8a80;
-        --ok: #57d18c;
-        --warn: #ffb74d;
+        --ok: #4ade80;
+        --warn: #fbbf24;
+        --sh: 0 8px 28px rgba(0, 0, 0, 0.28);
       }
       * {
         box-sizing: border-box;
@@ -67,129 +73,219 @@
         background: var(--bg);
         color: var(--ink);
         font:
-          15px/1.45 "Bricolage Grotesque",
+          15px/1.6 "Bricolage Grotesque",
           system-ui,
           sans-serif;
+        font-variant-numeric: tabular-nums;
       }
-      header,
-      main {
-        max-width: 1040px;
+      header {
+        max-width: 1200px;
         margin: auto;
-        padding: 14px 16px;
+        padding: 22px 28px 8px;
+      }
+      main {
+        max-width: 1200px;
+        margin: auto;
+        padding: 12px 28px 64px;
+      }
+      @media (max-width: 640px) {
+        header {
+          padding: 16px 16px 6px;
+        }
+        main {
+          padding: 10px 16px 48px;
+        }
       }
       h1 {
         margin: 0;
         font-size: 26px;
         font-weight: 800;
+        letter-spacing: -0.02em;
         color: var(--pu);
       }
       h2 {
         font-size: 18px;
-        margin: 22px 0 8px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin: 30px 0 12px;
       }
       h3 {
-        font-size: 15px;
-        margin: 14px 0 6px;
+        font-size: 14px;
+        font-weight: 700;
+        margin: 18px 0 8px;
         color: var(--mut);
+      }
+      p {
+        margin: 8px 0;
       }
       .top {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 12px;
+        gap: 16px;
         flex-wrap: wrap;
       }
       .top-act {
         display: flex;
-        gap: 6px;
+        gap: 8px;
         align-items: center;
         flex-wrap: wrap;
       }
       button {
         font: inherit;
+        font-weight: 600;
         border: 1px solid var(--line);
         background: var(--card);
         color: var(--ink);
-        border-radius: 6px;
-        padding: 7px 12px;
+        border-radius: 10px;
+        padding: 8px 15px;
         cursor: pointer;
         white-space: nowrap;
-        min-height: 36px;
+        min-height: 38px;
         transition:
-          background 0.12s,
-          border-color 0.12s;
+          background 0.15s,
+          border-color 0.15s,
+          transform 0.12s;
       }
       button:hover:not(:disabled) {
         border-color: var(--pu);
+        background: var(--elev);
       }
       button:disabled {
         opacity: 0.55;
         cursor: wait;
       }
       button.sm {
-        min-height: 28px;
-        padding: 3px 9px;
+        min-height: 31px;
+        padding: 4px 11px;
         font-size: 13px;
+        border-radius: 8px;
+      }
+      button.ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--mut);
+      }
+      button.ghost:hover:not(:disabled) {
+        background: var(--elev);
+        color: var(--ink);
+        border-color: transparent;
       }
       nav {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 12px;
-        border: 0;
+        gap: 4px;
+        margin-top: 16px;
+        padding: 6px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--sh);
       }
       nav button {
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        background: var(--card);
-        padding: 6px 13px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--mut);
+        padding: 7px 14px;
+        min-height: 36px;
+        font-size: 14px;
+      }
+      nav button:hover:not(.on) {
+        background: var(--elev);
+        color: var(--ink);
       }
       nav .on,
-      .pri {
+      button.pri,
+      button.pri:hover:not(:disabled) {
         background: var(--pu);
         color: var(--card);
         border-color: var(--pu);
       }
       nav .nb {
         display: inline-block;
-        margin-left: 5px;
-        padding: 0 6px;
+        margin-left: 6px;
+        padding: 1px 7px;
         border-radius: 99px;
         font-size: 11px;
         font-weight: 700;
-        background: var(--bad);
-        color: #fff;
+        background: color-mix(in srgb, var(--bad) 18%, transparent);
+        color: var(--bad);
         vertical-align: middle;
       }
       nav .on .nb {
         background: var(--card);
-        color: var(--bad);
+        color: var(--pu);
       }
-      @media (max-width: 680px) {
+      @media (max-width: 760px) {
         nav {
           flex-wrap: nowrap;
           overflow-x: auto;
-          padding-bottom: 4px;
           scrollbar-width: thin;
         }
+      }
+      .sec-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 22px 24px;
+        margin: 18px 0;
+        box-shadow: var(--sh);
+      }
+      .sec-card > h2:first-child {
+        margin-top: 0;
+      }
+      .sub-nav {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 5px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin: 8px 0 18px;
+        box-shadow: var(--sh);
+      }
+      .sub-nav button {
+        border: 0;
+        background: transparent;
+        color: var(--mut);
+        border-radius: 8px;
+        padding: 7px 15px;
+        min-height: 34px;
+        font-size: 14px;
+      }
+      .sub-nav button.on {
+        background: var(--soft);
+        color: var(--pu);
       }
       .row {
         display: block;
         width: 100%;
         text-align: left;
-        margin-bottom: 6px;
+        margin-bottom: 10px;
+        padding: 13px 16px;
+        border-radius: 12px;
         white-space: normal;
+        font-weight: 500;
+        box-shadow: var(--sh);
       }
       .row small,
       .mut {
         color: var(--mut);
         display: block;
+        font-weight: 400;
+      }
+      .row small {
+        margin-top: 3px;
+        line-height: 1.45;
       }
       .wrap {
         overflow-x: auto;
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 14px;
+        box-shadow: var(--sh);
       }
       .wrap.mat {
         max-height: 74vh;
@@ -201,10 +297,15 @@
       }
       th,
       td {
-        padding: 7px 10px;
+        padding: 10px 13px;
         border-bottom: 1px solid var(--line);
         text-align: left;
         white-space: nowrap;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mut);
+        font-weight: 700;
       }
       .wrap.mat th {
         position: sticky;
@@ -220,7 +321,7 @@
         z-index: 1;
         background: var(--card);
         white-space: normal;
-        min-width: 150px;
+        min-width: 165px;
       }
       .wrap.mat th:first-child {
         z-index: 3;
@@ -242,10 +343,10 @@
         color: var(--warn);
       }
       .A {
-        background: color-mix(in srgb, var(--pu) 11%, var(--card));
+        background: color-mix(in srgb, var(--pu) 10%, var(--card));
       }
       .E {
-        background: color-mix(in srgb, var(--pu) 26%, var(--card));
+        background: color-mix(in srgb, var(--pu) 24%, var(--card));
       }
       .I {
         background: var(--soft);
@@ -257,7 +358,7 @@
       td.M button {
         background: transparent;
         color: var(--card);
-        border-color: color-mix(in srgb, var(--card) 40%, transparent);
+        border-color: color-mix(in srgb, var(--card) 35%, transparent);
       }
       td.A button,
       td.E button,
@@ -271,12 +372,12 @@
       }
       .cell-add {
         min-height: 28px;
-        padding: 2px 8px;
+        padding: 2px 9px;
         border: 1px dashed var(--line);
         background: transparent;
         color: var(--mut);
         font-size: 13px;
-        opacity: 0.65;
+        opacity: 0.6;
       }
       .cell-add:hover {
         opacity: 1;
@@ -285,14 +386,15 @@
       }
       .g {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 14px;
       }
       .k {
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 12px;
+        border-radius: 14px;
+        padding: 16px 18px;
+        box-shadow: var(--sh);
       }
       .k b {
         display: block;
@@ -305,24 +407,26 @@
         accent-color: var(--pu);
       }
       td progress {
-        width: 90px;
+        width: 96px;
       }
       summary {
         cursor: pointer;
         margin-top: 6px;
+        font-weight: 600;
       }
       dialog {
-        width: min(620px, 95vw);
+        width: min(640px, 95vw);
         max-height: 90vh;
         padding: 0;
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 16px;
         background: var(--card);
         color: var(--ink);
-        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
       }
       dialog::backdrop {
-        background: rgba(15, 12, 22, 0.48);
+        background: rgba(12, 10, 18, 0.55);
+        backdrop-filter: blur(2px);
       }
       .dlg-hd {
         position: sticky;
@@ -331,8 +435,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 8px;
-        padding: 12px 16px;
+        gap: 12px;
+        padding: 16px 22px;
         background: var(--card);
         border-bottom: 1px solid var(--line);
       }
@@ -341,17 +445,17 @@
         font-size: 18px;
       }
       .dlg-bd {
-        padding: 14px 16px;
+        padding: 18px 22px;
       }
       .dlg-ft {
         position: sticky;
         bottom: 0;
         z-index: 2;
         display: flex;
-        gap: 8px;
+        gap: 10px;
         flex-wrap: wrap;
         align-items: center;
-        padding: 10px 16px;
+        padding: 14px 22px;
         background: var(--card);
         border-top: 1px solid var(--line);
       }
@@ -361,12 +465,12 @@
       .fgrid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 8px 12px;
+        gap: 12px 16px;
       }
       .fgrid > .full {
         grid-column: 1/-1;
       }
-      @media (max-width: 520px) {
+      @media (max-width: 540px) {
         .fgrid {
           grid-template-columns: 1fr;
         }
@@ -383,53 +487,78 @@
         display: block;
         width: 100%;
         font: inherit;
-        font-size: 15px;
-        padding: 7px 9px;
-        margin-top: 3px;
+        font-size: 14.5px;
+        padding: 8px 11px;
+        margin-top: 4px;
         border: 1px solid var(--line);
-        border-radius: 6px;
-        background: var(--bg);
+        border-radius: 9px;
+        background: var(--elev);
         color: var(--ink);
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--pu);
+        background: var(--card);
       }
       [hidden] {
         display: none !important;
       }
       :focus-visible {
-        outline: 3px solid var(--pu);
+        outline: 2px solid var(--pu);
         outline-offset: 2px;
       }
       .tools {
         display: flex;
-        gap: 8px;
+        gap: 12px;
         flex-wrap: wrap;
         align-items: end;
-        margin: 12px 0;
+        margin: 16px 0 20px;
+        padding: 12px 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--sh);
       }
-      .tools > * {
+      .tools > input[type="search"] {
         margin: 0;
-        flex: 1;
-        min-width: 135px;
+        flex: 2 1 220px;
+      }
+      .tools > select,
+      .tools > label {
+        margin: 0;
+        flex: 1 1 155px;
       }
       .tools > button,
       .tools > .chk {
+        margin: 0;
         flex: 0 0 auto;
+      }
+      .dlg-bd .tools {
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        margin: 10px 0;
       }
       details.fold {
         border-bottom: 1px solid var(--line);
-        padding: 10px 0;
+        padding: 13px 0;
       }
       details.fold > .grid {
-        margin-top: 8px;
+        margin-top: 12px;
       }
-      .grid,
-      .cols {
+      .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+        gap: 14px;
         align-items: start;
       }
       .cols {
-        gap: 0 32px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+        gap: 20px;
+        align-items: start;
       }
       .grid .row {
         margin: 0;
@@ -437,13 +566,13 @@
       }
       .ladder {
         display: flex;
-        gap: 3px;
-        margin-top: 6px;
+        gap: 4px;
+        margin-top: 10px;
       }
       .ladder i {
         flex: 1;
         height: 6px;
-        border-radius: 2px;
+        border-radius: 3px;
         background: var(--line);
       }
       .ladder i.on {
@@ -451,15 +580,19 @@
       }
       .kpi {
         border-bottom: 1px solid var(--line);
-        padding: 8px 0;
+        padding: 12px 0;
+      }
+      .kpi:last-child {
+        border-bottom: 0;
       }
       .kpi summary {
         display: grid;
-        grid-template-columns: 1fr auto 70px;
-        gap: 4px 10px;
+        grid-template-columns: 1fr auto 74px;
+        gap: 6px 12px;
         align-items: center;
         list-style: none;
         margin: 0;
+        font-weight: 500;
       }
       .kpi summary b {
         font-size: 22px;
@@ -473,13 +606,13 @@
         position: relative;
         height: 8px;
         background: var(--line);
-        border-radius: 4px;
+        border-radius: 99px;
       }
       .track i {
         position: absolute;
         inset: 0 auto 0 0;
         background: var(--pu);
-        border-radius: 4px;
+        border-radius: 99px;
       }
       .track s {
         position: absolute;
@@ -488,21 +621,28 @@
         height: 14px;
         margin-left: -1px;
         background: var(--ink);
+        border-radius: 2px;
       }
       .alerts {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 8px;
-        margin-top: 4px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin: 10px 0 16px;
       }
       .alerts button {
         text-align: left;
         white-space: normal;
-        padding: 10px 12px;
+        padding: 16px 18px;
+        border-radius: 14px;
+        box-shadow: var(--sh);
+        font-weight: 500;
+        line-height: 1.4;
       }
       .alerts b {
         display: block;
-        font-size: 28px;
+        font-size: 30px;
+        line-height: 1.1;
+        margin-bottom: 4px;
         color: var(--bad);
       }
       .alerts b.warn {
@@ -511,29 +651,33 @@
       .chips {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 8px;
+      }
+      .chips button {
+        padding: 6px 12px;
+        border-radius: 10px;
       }
       .chips button b {
         display: inline-block;
         margin-left: 8px;
-        padding: 0 7px;
-        border-radius: 4px;
+        padding: 1px 8px;
+        border-radius: 6px;
         border: 1px solid var(--line);
       }
       .chip-pick {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 4px;
+        gap: 8px;
+        margin-top: 6px;
       }
       .chip-pick label {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 4px 9px;
+        gap: 6px;
+        padding: 5px 12px;
         border: 1px solid var(--line);
         border-radius: 99px;
-        background: var(--bg);
+        background: var(--elev);
         color: var(--ink);
         cursor: pointer;
         margin: 0;
@@ -544,10 +688,10 @@
       }
       .br {
         display: grid;
-        grid-template-columns: 110px 1fr 64px;
-        gap: 8px;
+        grid-template-columns: 130px 1fr 68px;
+        gap: 12px;
         align-items: center;
-        margin: 4px 0;
+        margin: 8px 0;
       }
       .br .track {
         grid-column: auto;
@@ -562,8 +706,10 @@
       }
       .stack {
         display: flex;
-        height: 22px;
+        height: 24px;
         gap: 2px;
+        border-radius: 6px;
+        overflow: hidden;
       }
       .stack i {
         display: grid;
@@ -597,18 +743,23 @@
       .legend {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 16px;
+        font-size: 13.5px;
+        color: var(--mut);
+        margin: 8px 0 14px;
       }
       .legend i {
         display: inline-block;
         width: 12px;
         height: 12px;
-        margin-right: 5px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -1px;
       }
       .dots {
         position: relative;
         display: block;
-        height: 20px;
+        height: 22px;
         margin: 0 40px 0 8px;
         background-image:
           linear-gradient(var(--line), var(--line)),
@@ -625,7 +776,7 @@
       }
       .dots b {
         position: absolute;
-        top: 0;
+        top: 1px;
         margin-left: 12px;
         font-size: 13px;
         line-height: 20px;
@@ -635,11 +786,11 @@
         color: var(--mut);
       }
       .dl .br {
-        grid-template-columns: 100px 1fr 36px;
+        grid-template-columns: 115px 1fr 40px;
       }
       .dots s {
         position: absolute;
-        top: 9px;
+        top: 10px;
         height: 2px;
         background: var(--mut);
       }
@@ -648,7 +799,7 @@
       }
       .dots i {
         position: absolute;
-        top: 3px;
+        top: 4px;
         width: 14px;
         height: 14px;
         margin-left: -7px;
@@ -662,11 +813,11 @@
       .dot-key {
         display: flex;
         flex-wrap: wrap;
-        gap: 14px;
+        gap: 16px;
         align-items: center;
         font-size: 13px;
         color: var(--mut);
-        margin: 6px 0 10px;
+        margin: 8px 0 14px;
       }
       .dot-key span {
         display: inline-flex;
@@ -696,10 +847,10 @@
       .badge {
         display: inline-block;
         font-size: 12px;
-        padding: 1px 8px;
+        padding: 2px 10px;
         border-radius: 999px;
-        border: 1px solid var(--line);
-        background: var(--bg);
+        border: 0;
+        background: var(--elev);
         color: var(--mut);
         margin-left: 6px;
         vertical-align: middle;
@@ -708,46 +859,50 @@
       .badge.pu {
         background: var(--soft);
         color: var(--pu);
-        border-color: transparent;
       }
       .badge.ok {
+        background: color-mix(in srgb, var(--ok) 14%, transparent);
         color: var(--ok);
-        border-color: var(--ok);
       }
       .badge.bad {
+        background: color-mix(in srgb, var(--bad) 14%, transparent);
         color: var(--bad);
-        border-color: var(--bad);
       }
       .badge.warn {
+        background: color-mix(in srgb, var(--warn) 16%, transparent);
         color: var(--warn);
-        border-color: var(--warn);
       }
       tr.grp td {
-        background: var(--soft);
+        background: var(--elev);
         color: var(--pu);
-        font-weight: 600;
+        font-weight: 700;
         font-size: 13px;
-        padding: 6px 10px;
+        padding: 8px 13px;
       }
       tr.grp td span {
         position: sticky;
-        left: 10px;
+        left: 12px;
       }
       .note-box {
-        background: var(--bg);
+        background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 9px 12px;
-        font-size: 13px;
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-size: 13.5px;
         color: var(--mut);
-        margin: 8px 0;
+        margin: 12px 0;
+        box-shadow: var(--sh);
+      }
+      .dlg-bd .note-box {
+        background: var(--elev);
+        box-shadow: none;
       }
       .ini-row {
         display: grid;
-        grid-template-columns: 1fr 150px;
-        gap: 8px;
+        grid-template-columns: 1fr 160px;
+        gap: 12px;
         align-items: center;
-        padding: 5px 0;
+        padding: 8px 0;
         border-bottom: 1px solid var(--line);
       }
       .ini-row label {
@@ -757,7 +912,7 @@
       .chk {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 7px;
         margin: 0;
         color: var(--ink);
         cursor: pointer;
@@ -787,45 +942,47 @@
       .prof {
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 14px 16px;
-        margin: 10px 0;
+        border-radius: 18px;
+        padding: 24px 26px;
+        margin: 14px 0 20px;
+        box-shadow: var(--sh);
       }
       .prof-top {
         display: flex;
         justify-content: space-between;
         align-items: start;
-        gap: 12px;
+        gap: 16px;
         flex-wrap: wrap;
       }
       .prof-meta {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-        gap: 8px 14px;
-        margin-top: 12px;
-        padding-top: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px 20px;
+        margin-top: 20px;
+        padding-top: 18px;
         border-top: 1px solid var(--line);
-        font-size: 13.5px;
+        font-size: 14px;
       }
       .prof-meta div small {
         color: var(--mut);
         display: block;
         font-size: 12px;
+        margin-bottom: 2px;
       }
       .cl-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 6px;
-        margin-top: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
       }
       .cl-item {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 6px 10px;
+        gap: 9px;
+        padding: 9px 12px;
         border: 1px solid var(--line);
-        border-radius: 6px;
-        background: var(--card);
+        border-radius: 10px;
+        background: var(--elev);
         cursor: pointer;
         font-size: 13.5px;
         color: var(--ink);
@@ -846,8 +1003,8 @@
         font-size: 12.5px;
         color: var(--pu);
         text-decoration: none;
-        padding: 2px 7px;
-        border-radius: 5px;
+        padding: 2px 8px;
+        border-radius: 6px;
         background: var(--soft);
         margin-left: 6px;
       }
@@ -856,29 +1013,29 @@
       }
       .row-wrap .ext {
         position: absolute;
-        right: 10px;
-        top: 8px;
+        right: 12px;
+        top: 12px;
       }
       .val-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 8px;
-        padding: 6px 0;
+        gap: 12px;
+        padding: 10px 0;
         border-bottom: 1px solid var(--line);
         flex-wrap: wrap;
       }
       #toast {
         position: fixed;
-        right: 16px;
-        bottom: 16px;
+        right: 20px;
+        bottom: 20px;
         z-index: 99;
         background: var(--ink);
         color: var(--card);
-        padding: 9px 14px;
-        border-radius: 8px;
+        padding: 10px 16px;
+        border-radius: 10px;
         font-size: 14px;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.2s;
@@ -889,58 +1046,60 @@
       .ro-ban {
         background: var(--soft);
         color: var(--pu);
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 13px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
         font-weight: 600;
-        margin-top: 8px;
+        margin-top: 12px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
       }
-      /* Level Up & Ebb P.I.D. + Inverse Skill Tree */
+      /* Level Up & Ebb P.I.D. + Clean Inverse Skill Tree */
       .lu-card {
         --acc: var(--pu);
-        background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 13%, var(--card)) 0%, var(--card) 68%);
-        border: 1px solid color-mix(in srgb, var(--acc) 38%, var(--line));
-        border-radius: 14px;
-        padding: 16px;
-        margin: 10px 0 16px;
+        background: linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--acc) 11%, var(--card)) 0%,
+          var(--card) 60%
+        );
+        border: 1px solid color-mix(in srgb, var(--acc) 32%, var(--line));
       }
       .lu-grid {
         display: grid;
-        grid-template-columns: 1.15fr 1fr;
-        gap: 16px;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 28px;
         align-items: center;
       }
-      @media (max-width: 720px) {
+      @media (max-width: 780px) {
         .lu-grid {
           grid-template-columns: 1fr;
+          gap: 18px;
         }
       }
       .lu-av {
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
         border: 2px solid var(--acc);
-        background: color-mix(in srgb, var(--acc) 18%, var(--card));
+        background: color-mix(in srgb, var(--acc) 16%, var(--card));
         display: grid;
         place-items: center;
-        font-size: 24px;
+        font-size: 26px;
         font-weight: 800;
         cursor: pointer;
         flex-shrink: 0;
       }
       .lu-dots {
         display: inline-flex;
-        gap: 5px;
+        gap: 6px;
         align-items: center;
       }
       .lu-dot {
-        width: 15px;
-        height: 15px;
-        min-height: 15px;
+        width: 16px;
+        height: 16px;
+        min-height: 16px;
         padding: 0;
         border-radius: 50%;
         border: 2px solid transparent;
@@ -948,92 +1107,62 @@
       }
       .lu-dot.on {
         border-color: var(--ink);
-        transform: scale(1.15);
+        transform: scale(1.16);
       }
       .xp-bar {
         display: grid;
         grid-template-columns: repeat(14, 1fr);
-        gap: 4px;
-        margin: 8px 0 4px;
+        gap: 5px;
+        margin: 10px 0 6px;
       }
       .xp-bar i {
-        height: 9px;
-        border-radius: 2px;
+        height: 10px;
+        border-radius: 3px;
         background: var(--line);
       }
       .xp-bar i.on {
         background: var(--acc);
-        box-shadow: 0 0 8px color-mix(in srgb, var(--acc) 55%, transparent);
-      }
-      .ebb-bat {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 10px 14px;
-        margin: 10px 0;
-        flex-wrap: wrap;
-      }
-      .ebb-pct {
-        font-size: 28px;
-        font-weight: 800;
-        color: var(--acc, var(--pu));
-        line-height: 1;
-      }
-      .ebb-shell {
-        flex: 1;
-        min-width: 160px;
-        padding: 4px;
-        border: 2px solid var(--line);
-        border-radius: 12px;
-        background: var(--bg);
-      }
-      .ebb-fill {
-        height: 22px;
-        border-radius: 8px;
-        background: var(--acc, var(--pu));
-        transition: width 0.25s ease;
-        min-width: 6px;
+        box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 50%, transparent);
       }
       .q-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+        gap: 16px;
       }
       .q-card {
         background: var(--card);
         border: 1px solid var(--line);
         border-left: 4px solid var(--qcol, var(--pu));
-        border-radius: 10px;
-        padding: 12px;
+        border-radius: 14px;
+        padding: 18px 20px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 8px;
+        gap: 14px;
+        box-shadow: var(--sh);
       }
       .q-card.done {
-        opacity: 0.86;
+        opacity: 0.88;
         border-left-color: var(--ok);
+        background: var(--elev);
       }
       .q-step {
         display: flex;
         align-items: flex-start;
-        gap: 7px;
-        font-size: 13px;
-        padding: 3px 4px;
-        border-radius: 5px;
+        gap: 8px;
+        font-size: 13.5px;
+        padding: 4px 6px;
+        border-radius: 6px;
         cursor: pointer;
         color: var(--ink);
         margin: 0;
       }
       .q-step:hover {
-        background: var(--bg);
+        background: var(--elev);
       }
       .q-step input {
         width: auto;
-        margin: 3px 0 0;
+        margin: 4px 0 0;
       }
       .q-step.done span {
         text-decoration: line-through;
@@ -1041,96 +1170,163 @@
       }
       .q-add {
         display: flex;
-        gap: 5px;
-        margin-top: 4px;
+        gap: 6px;
+        margin-top: 8px;
       }
       .q-add input {
         margin: 0;
-        padding: 4px 8px;
-        font-size: 13px;
+        padding: 6px 10px;
+        font-size: 13.5px;
       }
-      /* Inverse Convergent Skill Tree */
+      .done-drawer {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
+      }
+      .done-drawer > summary {
+        font-size: 13px;
+        color: var(--mut);
+        margin: 0;
+      }
+      .done-drawer > .q-grid {
+        margin-top: 12px;
+      }
+      /* Spacious Inverse Skill Tree Stage (zero nested box clutter) */
       .st-wrap {
         display: grid;
-        grid-template-columns: 1fr 310px;
-        gap: 14px;
+        grid-template-columns: 1fr 340px;
+        gap: 24px;
         align-items: start;
       }
-      @media (max-width: 820px) {
+      @media (max-width: 900px) {
         .st-wrap {
           grid-template-columns: 1fr;
         }
       }
-      .st-pyramid {
+      .st-stage {
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 14px;
+        border-radius: 18px;
+        padding: 28px 26px;
+        box-shadow: var(--sh);
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 10px;
       }
-      .st-tier {
-        border: 1px dashed var(--line);
-        border-radius: 12px;
-        padding: 10px 12px;
-        background: color-mix(in srgb, var(--bg) 55%, var(--card));
-        position: relative;
+      .st-step {
+        padding: 16px 12px;
+        border-radius: 14px;
+        transition: background 0.15s;
       }
-      .st-tier-hd {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 12px;
-        font-weight: 700;
+      .st-step.top-step {
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--pu) 12%, transparent) 0%,
+          transparent 100%
+        );
+        padding: 20px 16px 14px;
+      }
+      .st-step-hd {
+        text-align: center;
+        margin-bottom: 14px;
+      }
+      .st-step-hd b {
+        display: block;
+        font-size: 13px;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.06em;
+        color: var(--pu);
+      }
+      .st-step-hd small {
         color: var(--mut);
-        margin-bottom: 8px;
+        font-size: 12.5px;
       }
       .st-nodes {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 7px;
+        gap: 10px;
       }
-      .st-arrow {
-        text-align: center;
-        color: var(--pu);
-        font-size: 13px;
-        font-weight: 700;
-        line-height: 1;
+      .st-conn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        color: var(--mut);
+        font-size: 12px;
         padding: 2px 0;
-        letter-spacing: 0.06em;
+      }
+      .st-conn i {
+        display: block;
+        width: 2px;
+        height: 18px;
+        background: linear-gradient(180deg, var(--pu), var(--line));
+        border-radius: 2px;
+      }
+      .st-areas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 20px 24px;
+        margin-top: 8px;
+      }
+      .st-area-col {
+        border-top: 3px solid var(--acol, var(--line));
+        padding-top: 12px;
+      }
+      .st-area-col > small {
+        display: block;
+        font-weight: 700;
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--acol, var(--mut));
+        margin-bottom: 10px;
       }
       .st-node {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 11px;
-        border-radius: 10px;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 12px;
         border: 1.5px solid var(--line);
-        background: var(--card);
-        font-size: 13px;
+        background: var(--elev);
+        font-size: 13.5px;
+        font-weight: 600;
         cursor: pointer;
-        min-height: 34px;
+        min-height: 38px;
         white-space: normal;
         text-align: left;
+      }
+      .st-node .nd-pill {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 99px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: var(--card);
+        color: var(--mut);
       }
       .st-node.m-M {
         border-color: var(--pu);
         background: var(--pu);
         color: var(--card);
-        box-shadow: 0 0 10px color-mix(in srgb, var(--pu) 40%, transparent);
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--pu) 32%, transparent);
+      }
+      .st-node.m-M .nd-pill {
+        background: rgba(255, 255, 255, 0.2);
+        color: var(--card);
       }
       .st-node.m-I {
-        border-color: var(--pu);
+        border-color: color-mix(in srgb, var(--pu) 55%, var(--line));
         background: var(--soft);
         color: var(--ink);
       }
+      .st-node.m-I .nd-pill {
+        color: var(--pu);
+      }
       .st-node.m-E {
-        border-color: color-mix(in srgb, var(--pu) 50%, var(--line));
-        background: color-mix(in srgb, var(--pu) 12%, var(--card));
+        border-color: color-mix(in srgb, var(--pu) 35%, var(--line));
+        background: color-mix(in srgb, var(--pu) 8%, var(--card));
       }
       .st-node.m-A,
       .st-node.m-none {
@@ -1147,18 +1343,20 @@
         outline-offset: 2px;
       }
       .st-node.apex {
-        padding: 9px 18px;
+        padding: 12px 22px;
         font-weight: 800;
-        font-size: 14.5px;
+        font-size: 15px;
         border-width: 2px;
+        border-radius: 14px;
       }
       .st-panel {
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 14px;
+        border-radius: 18px;
+        padding: 22px 24px;
+        box-shadow: var(--sh);
         position: sticky;
-        top: 12px;
+        top: 16px;
       }
       .only-print {
         display: none;
@@ -1169,7 +1367,8 @@
         #st,
         .tools,
         #toast,
-        .ro-ban {
+        .ro-ban,
+        .sub-nav {
           display: none !important;
         }
         .only-print {
@@ -1185,7 +1384,8 @@
         section,
         table,
         .br,
-        .prof {
+        .prof,
+        .sec-card {
           break-inside: avoid;
         }
         * {
@@ -2859,6 +3059,8 @@
         SHOW_ENC = false,
         PID_VIEW = "membro",
         PID_FOCO = "",
+        PID_MEM_FLT = "todos",
+        FICHA_TAB = "pid",
         TREE_WHO = "",
         TREE_SEL = "";
       const go = (t, fromHash = false) => {
@@ -2895,7 +3097,7 @@
             const q = norm(BUSCA);
             if (q)
               box
-                .querySelectorAll("details.fold")
+                .querySelectorAll("details.fold, details.done-drawer")
                 .forEach((d) => (d.open = true));
             box
               .querySelectorAll(".f")
@@ -3950,9 +4152,25 @@
           doneSteps = steps.filter((s) => s.ok).length;
         const stepInp = h("input", {
           type: "text",
-          placeholder: "Adicionar subtarefa / marco rápido…",
+          placeholder: "Descreva a subtarefa ou marco e pressione Enter…",
         });
-        const cardEl = h(
+        const addForm =
+          !RO && o.sit === "Ativo"
+            ? h(
+                "form",
+                {
+                  className: "q-add",
+                  hidden: true,
+                  onsubmit: (e) => {
+                    e.preventDefault();
+                    addPidStep(o, stepInp.value);
+                  },
+                },
+                stepInp,
+                h("button", { className: "sm pri", type: "submit" }, "Salvar"),
+              )
+            : null;
+        return h(
           "div",
           {
             className: "q-card f" + (o.sit === "Concluído" ? " done" : ""),
@@ -3976,19 +4194,19 @@
               "div",
               {
                 style:
-                  "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px",
+                  "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px",
               },
               h(
                 "span",
                 {
                   className: "badge",
-                  style: `margin-left:0;border-color:${col};color:${col}`,
+                  style: `margin-left:0;background:color-mix(in srgb,${col} 14%,var(--card));color:${col}`,
                 },
                 foco,
               ),
               h(
                 "span",
-                {},
+                { style: "display:inline-flex;gap:4px;align-items:center" },
                 o.alvo &&
                   h(
                     "span",
@@ -4000,11 +4218,8 @@
                   {
                     className:
                       "badge " +
-                      (o.sit === "Concluído"
-                        ? "ok"
-                        : late
-                          ? "bad"
-                          : ""),
+                      (o.sit === "Concluído" ? "ok" : late ? "bad" : ""),
+                    style: "margin-left:0",
                   },
                   o.sit === "Concluído"
                     ? "✓ Concluído"
@@ -4018,14 +4233,17 @@
             ),
             h(
               "div",
-              { style: "font-weight:700;font-size:15px;margin-top:4px" },
+              {
+                style:
+                  "font-weight:700;font-size:15.5px;line-height:1.38;margin-top:2px",
+              },
               showMember ? `${nm(o.membro)} — ${o.comp}` : o.comp,
               extLink(o.link, "🔗"),
             ),
             o.mentor &&
               h(
                 "small",
-                { className: "mut" },
+                { className: "mut", style: "margin-top:4px" },
                 "Mentor(es): " + o.mentor,
               ),
             o.evid &&
@@ -4033,7 +4251,7 @@
                 "p",
                 {
                   className: "mut",
-                  style: "margin:6px 0 0;font-size:13px",
+                  style: "margin:8px 0 0;font-size:13.5px;line-height:1.5",
                 },
                 "Evidência: " + o.evid,
               ),
@@ -4042,18 +4260,21 @@
                 "p",
                 {
                   style:
-                    "margin:6px 0 0;font-size:13px;color:var(--ok)",
+                    "margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--ok)",
                 },
                 "✓ Resultado: " + o.res,
               ),
             steps.length > 0 &&
               h(
                 "div",
-                { style: "margin-top:8px" },
+                {
+                  style:
+                    "margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)",
+                },
                 h(
                   "small",
-                  { className: "mut", style: "margin-bottom:4px" },
-                  `Marcos: ${doneSteps}/${steps.length}`,
+                  { className: "mut", style: "margin-bottom:6px" },
+                  `Etapas: ${doneSteps}/${steps.length}`,
                 ),
                 steps.map((st, idx) =>
                   h(
@@ -4081,9 +4302,8 @@
                         "button",
                         {
                           type: "button",
-                          className: "sm",
-                          style:
-                            "border:0;background:transparent;padding:0 5px;min-height:22px;color:var(--mut)",
+                          className: "sm ghost",
+                          style: "padding:0 6px;min-height:24px",
                           title: "Remover etapa",
                           onclick: () => removePidStep(o, idx),
                         },
@@ -4092,31 +4312,31 @@
                   ),
                 ),
               ),
-            !RO &&
-              o.sit === "Ativo" &&
-              h(
-                "form",
-                {
-                  className: "q-add",
-                  onsubmit: (e) => {
-                    e.preventDefault();
-                    addPidStep(o, stepInp.value);
-                  },
-                },
-                stepInp,
-                h("button", { className: "sm", type: "submit" }, "+ Etapa"),
-              ),
+            addForm,
           ),
           h(
             "div",
             {
               style:
-                "display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;border-top:1px solid var(--line)",
+                "display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)",
             },
             h("small", { className: "mut" }, br(o.data)),
             h(
               "div",
-              { style: "display:flex;gap:6px" },
+              { style: "display:flex;gap:6px;align-items:center" },
+              addForm &&
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "sm ghost",
+                    onclick: () => {
+                      addForm.hidden = !addForm.hidden;
+                      if (!addForm.hidden) stepInp.focus();
+                    },
+                  },
+                  "+ Etapa",
+                ),
               !RO &&
                 o.sit === "Ativo" &&
                 h(
@@ -4140,7 +4360,6 @@
             ),
           ),
         );
-        return cardEl;
       }
 
       function renderRadarSvg(myComps, cg, acc) {
@@ -4755,29 +4974,33 @@
               [...new Set(Q.k.map((k) => k[0]))].map((g) =>
                 h(
                   "div",
-                  {},
+                  { className: "sec-card", style: "margin:0" },
                   h("h2", {}, g),
                   Q.k.map((q, i) => q[0] == g && kpi(q, i)),
                 ),
               ),
             ),
-            h("h2", {}, "Integrantes por nível"),
-            table(
-              ["Nível", br(a), br(b)],
-              L.map((l) =>
-                h(
-                  "tr",
-                  {},
-                  h("td", {}, l),
-                  [P, Q].map((R) => {
-                    const v = R.m.filter((x) => x.nivel == l).length;
-                    return h(
-                      "td",
-                      {},
-                      h("progress", { max: R.m.length || 1, value: v }),
-                      " " + v,
-                    );
-                  }),
+            h(
+              "div",
+              { className: "sec-card" },
+              h("h2", {}, "Integrantes por nível"),
+              table(
+                ["Nível", br(a), br(b)],
+                L.map((l) =>
+                  h(
+                    "tr",
+                    {},
+                    h("td", {}, l),
+                    [P, Q].map((R) => {
+                      const v = R.m.filter((x) => x.nivel == l).length;
+                      return h(
+                        "td",
+                        {},
+                        h("progress", { max: R.m.length || 1, value: v }),
+                        " " + v,
+                      );
+                    }),
+                  ),
                 ),
               ),
             ),
@@ -4847,7 +5070,7 @@
           const sec = (t, note, ...c) =>
             h(
               "section",
-              {},
+              { className: "sec-card" },
               h("h2", {}, t),
               note && h("p", { className: "mut" }, note),
               c,
@@ -5523,6 +5746,20 @@
             focos.map((f) => h("option", { value: f }, f)),
           );
           fcSel.value = PID_FOCO;
+          const memSel = h(
+            "select",
+            {
+              ariaLabel: "Filtrar integrantes",
+              onchange: (e) => {
+                PID_MEM_FLT = e.target.value;
+                draw();
+              },
+            },
+            h("option", { value: "todos" }, "Todos os integrantes"),
+            h("option", { value: "ativos" }, "Com P.I.D. ativo"),
+            h("option", { value: "sem" }, "Sem P.I.D. ativo (0/3)"),
+          );
+          memSel.value = PID_MEM_FLT;
           const inatCount = S.membros.filter((m) => !isAtivo(m)).length;
 
           const ativosCnt = allPids.filter((p) => p.sit === "Ativo").length;
@@ -5538,6 +5775,11 @@
           if (PID_VIEW === "membro") {
             const memCards = ms
               .map((m) => {
+                const actTotal = S.pids.filter(
+                  (p) => p.membro === m.id && p.sit === "Ativo",
+                ).length;
+                if (PID_MEM_FLT === "ativos" && actTotal === 0) return null;
+                if (PID_MEM_FLT === "sem" && actTotal > 0) return null;
                 const mp = filtered
                   .filter((p) => p.membro === m.id)
                   .sort(
@@ -5549,9 +5791,8 @@
                       ),
                   );
                 if (PID_FOCO && !mp.length) return null;
-                const actTotal = S.pids.filter(
-                  (p) => p.membro === m.id && p.sit === "Ativo",
-                ).length;
+                const actList = mp.filter((p) => p.sit === "Ativo");
+                const closedList = mp.filter((p) => p.sit !== "Ativo");
                 const doneTotal = S.pids.filter(
                   (p) => p.membro === m.id && p.sit === "Concluído",
                 ).length;
@@ -5560,8 +5801,8 @@
                 return h(
                   "section",
                   {
-                    style:
-                      "background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px",
+                    className: "sec-card",
+                    style: "padding:18px 22px;margin:14px 0",
                   },
                   h(
                     "div",
@@ -5578,12 +5819,15 @@
                         ),
                       ].join(" "),
                       style:
-                        "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:" +
-                        (mp.length ? "10px" : "0"),
+                        "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:" +
+                        (actList.length || closedList.length ? "14px" : "0"),
                     },
                     h(
                       "div",
-                      { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap" },
+                      {
+                        style:
+                          "display:flex;align-items:center;gap:8px;flex-wrap:wrap",
+                      },
                       h(
                         "button",
                         {
@@ -5595,7 +5839,11 @@
                         (m.icone ? m.icone + " " : "") + m.nome,
                       ),
                       h("span", { className: "badge" }, m.area || "Sem área"),
-                      h("span", { className: "badge pu" }, m.nivel.slice(0, 2)),
+                      h(
+                        "span",
+                        { className: "badge pu" },
+                        m.nivel.slice(0, 2),
+                      ),
                       h(
                         "span",
                         {
@@ -5608,16 +5856,16 @@
                     ),
                     h(
                       "div",
-                      { style: "display:flex;align-items:center;gap:8px" },
+                      { style: "display:flex;align-items:center;gap:10px" },
                       h(
                         "div",
                         {
                           style:
-                            "width:84px;height:10px;border-radius:6px;background:var(--line);overflow:hidden",
+                            "width:88px;height:8px;border-radius:99px;background:var(--line);overflow:hidden",
                           title: `Ocupação de foco: ${actTotal} de 3 P.I.D.s ativos`,
                         },
                         h("div", {
-                          style: `width:${pct}%;height:100%;background:${acc}`,
+                          style: `width:${pct}%;height:100%;background:${acc};border-radius:99px`,
                         }),
                       ),
                       !RO &&
@@ -5639,17 +5887,37 @@
                         ),
                     ),
                   ),
-                  mp.length > 0
+                  actList.length > 0
                     ? h(
                         "div",
                         { className: "q-grid" },
-                        mp.map((o) => renderPidCard(o, false)),
+                        actList.map((o) => renderPidCard(o, false)),
                       )
                     : h(
                         "p",
-                        { className: "mut", style: "margin:6px 0 0;font-size:13px" },
-                        "Nenhum P.I.D. registrado ainda para este integrante.",
+                        {
+                          className: "mut",
+                          style: "margin:4px 0 0;font-size:13.5px",
+                        },
+                        mp.length
+                          ? "Nenhum P.I.D. ativo neste momento — espaço livre para definir próximo passo."
+                          : "Nenhum P.I.D. registrado ainda para este integrante.",
                       ),
+                  closedList.length > 0 &&
+                    h(
+                      "details",
+                      { className: "done-drawer" },
+                      h(
+                        "summary",
+                        {},
+                        `Ver ${closedList.length} P.I.D.(s) concluído(s) / encerrado(s)`,
+                      ),
+                      h(
+                        "div",
+                        { className: "q-grid" },
+                        closedList.map((o) => renderPidCard(o, false)),
+                      ),
+                    ),
                 );
               })
               .filter(Boolean);
@@ -5657,22 +5925,47 @@
           } else if (PID_VIEW === "foco") {
             const entries = by(filtered, (o) => pidFoco(o))
               .sort((a, b) => a[0].localeCompare(b[0], "pt-BR"))
-              .map(([k, l]) => [
-                k,
-                l.map((o) => renderPidCard(o, true)),
-              ]);
-            box = h(
-              "div",
-              {},
-              entries.map(([t, els]) =>
-                h(
+              .map(([k, l]) => {
+                const act = l.filter((o) => o.sit === "Ativo");
+                const cls = l.filter((o) => o.sit !== "Ativo");
+                return h(
                   "section",
-                  {},
-                  h("h2", {}, `${t} (${els.length})`),
-                  h("div", { className: "q-grid" }, els),
-                ),
-              ),
-            );
+                  { className: "sec-card" },
+                  h(
+                    "h2",
+                    {},
+                    `${k} `,
+                    h(
+                      "span",
+                      { className: "badge pu" },
+                      `${act.length} ativo(s)` +
+                        (cls.length ? ` • ${cls.length} encerrado(s)` : ""),
+                    ),
+                  ),
+                  act.length > 0 &&
+                    h(
+                      "div",
+                      { className: "q-grid" },
+                      act.map((o) => renderPidCard(o, true)),
+                    ),
+                  cls.length > 0 &&
+                    h(
+                      "details",
+                      { className: "done-drawer", open: act.length === 0 },
+                      h(
+                        "summary",
+                        {},
+                        `Ver ${cls.length} concluído(s) / encerrado(s) em ${k}`,
+                      ),
+                      h(
+                        "div",
+                        { className: "q-grid" },
+                        cls.map((o) => renderPidCard(o, true)),
+                      ),
+                    ),
+                );
+              });
+            box = h("div", {}, entries);
           } else {
             const order = ["Ativo", "Concluído", "Não concluído"];
             const entries = by(
@@ -5682,25 +5975,29 @@
                   (toISO(a.prazo) || "9").localeCompare(toISO(b.prazo) || "9"),
               ),
               (o) => o.sit || "Sem situação",
-            ).map(([k, l]) => [k, l.map((o) => renderPidCard(o, true))]);
-            box = h(
-              "div",
-              {},
-              entries.map(([t, els]) =>
+            ).map(([t, l]) =>
+              h(
+                "section",
+                { className: "sec-card" },
+                h("h2", {}, `${t} (${l.length})`),
                 h(
-                  "section",
-                  {},
-                  h("h2", {}, `${t} (${els.length})`),
-                  h("div", { className: "q-grid" }, els),
+                  "div",
+                  { className: "q-grid" },
+                  l.map((o) => renderPidCard(o, true)),
                 ),
               ),
             );
+            box = h("div", {}, entries);
           }
 
           return [
             h(
               "div",
-              { className: "note-box", style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px" },
+              {
+                className: "note-box",
+                style:
+                  "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px",
+              },
               h(
                 "span",
                 {},
@@ -5708,13 +6005,13 @@
                 ` • ${concCnt} concluídos` +
                   (lateCnt ? ` • ⚠ ${lateCnt} com prazo vencido` : "") +
                   (semPid.length
-                    ? ` • ${semPid.length} ativo(s) sem P.I.D.: ${semPid.map((m) => m.apelido || m.nome.split(" ")[0]).join(", ")}`
+                    ? ` • ${semPid.length} sem P.I.D. ativo`
                     : " • todos os integrantes ativos possuem P.I.D."),
               ),
               h(
                 "span",
-                { className: "mut", style: "font-size:12.5px" },
-                "Cada objetivo pode ser de qualquer área/foco (independente da área principal da pessoa).",
+                { className: "mut", style: "font-size:13px" },
+                "Concluídos ficam recolhidos para manter o foco limpo nos objetivos atuais.",
               ),
             ),
             h(
@@ -5723,6 +6020,7 @@
               finder(box, "Buscar por pessoa, objetivo, foco ou mentor"),
               vwSel,
               fcSel,
+              PID_VIEW === "membro" && memSel,
               inatCount > 0 &&
                 h(
                   "label",
@@ -5850,8 +6148,8 @@
                 },
                 h("span", {}, c),
                 h(
-                  "b",
-                  { style: "font-size:12px;opacity:.9" },
+                  "span",
+                  { className: "nd-pill" },
                   (activePids.length ? "◎ " : "") + (est || "—"),
                 ),
               );
@@ -5868,7 +6166,13 @@
               const meta = compMeta(c);
               const cls =
                 "st-node " +
-                (mCnt >= 2 ? "m-M" : imCnt >= meta ? "m-I" : imCnt === 1 ? "m-E" : "m-none") +
+                (mCnt >= 2
+                  ? "m-M"
+                  : imCnt >= meta
+                    ? "m-I"
+                    : imCnt === 1
+                      ? "m-E"
+                      : "m-none") +
                 (activePids.length ? " in-pid" : "") +
                 (isSel ? " sel" : "");
               return h(
@@ -5876,6 +6180,7 @@
                 {
                   type: "button",
                   className: cls,
+                  title: `${imCnt} em I/M (meta ${meta}) • ${mCnt} em M`,
                   onclick: () => {
                     TREE_SEL = c;
                     draw();
@@ -5883,19 +6188,16 @@
                 },
                 h("span", {}, c),
                 h(
-                  "small",
+                  "span",
                   {
+                    className: "nd-pill",
                     style:
-                      "font-weight:700;color:" +
-                      (mCnt >= 2
-                        ? "inherit"
-                        : imCnt < meta
-                          ? "var(--bad)"
-                          : "var(--pu)"),
+                      imCnt < meta && mCnt < 2
+                        ? "color:var(--bad)"
+                        : undefined,
                   },
-                  `${imCnt} I/M` +
-                    (mCnt ? ` (${mCnt}M)` : "") +
-                    (activePids.length ? ` • ◎${activePids.length}` : ""),
+                  `${imCnt}` +
+                    (activePids.length ? ` · ◎${activePids.length}` : ""),
                 ),
               );
             }
@@ -6321,28 +6623,37 @@
                   { onclick: () => ficha(mem) },
                   "Abrir ficha de " + (mem.apelido || mem.nome.split(" ")[0]),
                 ),
-              !RO && add("pids", mem ? { membro: mem.id, sit: "Ativo" } : { sit: "Ativo" }, "+ Novo P.I.D."),
+              !RO &&
+                add(
+                  "pids",
+                  mem ? { membro: mem.id, sit: "Ativo" } : { sit: "Ativo" },
+                  "+ Novo P.I.D.",
+                ),
             ),
             h(
               "p",
-              { className: "mut", style: "margin:0 0 10px" },
-              "Skill Tree Inversa (de baixo para cima): qualquer integrante começa nas raízes práticas de área, consolida a base transversal (L3), expande para visão FIRST + ensino M (L4) e converge até a Liderança da Equipe (L5). Borda tracejada laranja (◎) = em P.I.D. ativo.",
+              { className: "mut", style: "margin:0 0 16px" },
+              "De baixo para cima: raízes técnicas por área → autonomia transversal (L3) → visão FIRST e multiplicação (L4) → Liderança (L5). Clique em qualquer nó para inspecionar ou criar um P.I.D. (borda laranja ◎ = em P.I.D. ativo).",
             ),
             h(
               "div",
               { className: "st-wrap" },
               h(
                 "div",
-                { className: "st-pyramid" },
-                // Tier 1 (Top Apex): L5 Captain
+                { className: "st-stage" },
+                // Degrau 4 (Topo): L5 Captain
                 h(
                   "div",
-                  { className: "st-tier", style: "border-style:solid;border-color:var(--pu)" },
+                  { className: "st-step top-step" },
                   h(
                     "div",
-                    { className: "st-tier-hd" },
-                    h("span", {}, "4. Núcleo Convergente · Capitania (L5)"),
-                    h("span", {}, "Ensina ≥ 60% (M) + Sucessão"),
+                    { className: "st-step-hd" },
+                    h("b", {}, "4 · Núcleo Convergente — Capitania (L5)"),
+                    h(
+                      "small",
+                      {},
+                      "Ensina ≥ 60% das competências (M), lidera pessoas e garante sucessão",
+                    ),
                   ),
                   h(
                     "div",
@@ -6351,74 +6662,114 @@
                     apexSkills.map(mkNode),
                   ),
                 ),
-                h("div", { className: "st-arrow" }, "▲ converge para liderança geral ▲"),
-                // Tier 2: L4 Lead (FIRST Pillars & Multiplication M)
+                h(
+                  "div",
+                  { className: "st-conn" },
+                  h("i"),
+                  h("span", {}, "▲ converge para liderança geral"),
+                ),
+                // Degrau 3: L4 Lead (Pilares FIRST & Multiplicação M)
                 ftcSkills.length > 0 && [
                   h(
                     "div",
-                    { className: "st-tier" },
+                    { className: "st-step" },
                     h(
                       "div",
-                      { className: "st-tier-hd" },
-                      h("span", {}, "3. Visão Sistêmica FIRST & Multiplicação (L4 Lead)"),
-                      h("span", {}, "≥ 3 competências em M + Pilares FTC"),
+                      { className: "st-step-hd" },
+                      h(
+                        "b",
+                        {},
+                        "3 · Visão Sistêmica FIRST & Multiplicação (L4 Lead)",
+                      ),
+                      h(
+                        "small",
+                        {},
+                        "≥ 3 competências em M + domínio dos pilares de prêmios FTC",
+                      ),
                     ),
                     h("div", { className: "st-nodes" }, ftcSkills.map(mkNode)),
                   ),
-                  h("div", { className: "st-arrow" }, "▲ visão além da própria área ▲"),
+                  h(
+                    "div",
+                    { className: "st-conn" },
+                    h("i"),
+                    h("span", {}, "▲ visão além da própria área"),
+                  ),
                 ],
-                // Tier 3: L3 Specialist (Transversal Autonomy)
+                // Degrau 2: L3 Specialist (Autonomia Transversal)
                 transSkills.length > 0 && [
                   h(
                     "div",
-                    { className: "st-tier" },
+                    { className: "st-step" },
                     h(
                       "div",
-                      { className: "st-tier-hd" },
-                      h("span", {}, "2. Tronco Operacional · Autonomia Transversal (L3 Specialist)"),
-                      h("span", {}, "Execução independente (I) em equipe"),
+                      { className: "st-step-hd" },
+                      h(
+                        "b",
+                        {},
+                        "2 · Tronco Operacional — Autonomia Transversal (L3 Specialist)",
+                      ),
+                      h(
+                        "small",
+                        {},
+                        "Execução independente (I) e organização compartilhada por toda a equipe",
+                      ),
                     ),
-                    h("div", { className: "st-nodes" }, transSkills.map(mkNode)),
+                    h(
+                      "div",
+                      { className: "st-nodes" },
+                      transSkills.map(mkNode),
+                    ),
                   ),
-                  h("div", { className: "st-arrow" }, "▲ base comum de todas as áreas ▲"),
+                  h(
+                    "div",
+                    { className: "st-conn" },
+                    h("i"),
+                    h("span", {}, "▲ base comum de todas as áreas"),
+                  ),
                 ],
-                // Tier 4 (Base Roots): Area Specialties
+                // Degrau 1 (Raízes): Especialidades por Área
                 h(
                   "div",
-                  { className: "st-tier" },
+                  { className: "st-step" },
                   h(
                     "div",
-                    { className: "st-tier-hd" },
-                    h("span", {}, "1. Raízes por Área · Domínio Técnico Inicial (L0/L1 → L3)"),
-                    h("span", {}, "Entradas especializadas"),
+                    { className: "st-step-hd" },
+                    h(
+                      "b",
+                      {},
+                      "1 · Raízes por Área — Domínio Técnico Inicial (L0/L1 → L3)",
+                    ),
+                    h(
+                      "small",
+                      {},
+                      "Portas de entrada práticas de cada frente da equipe",
+                    ),
                   ),
                   h(
                     "div",
-                    { className: "grid", style: "margin-top:4px" },
+                    { className: "st-areas" },
                     specEntries.map(([aName, skills]) =>
                       h(
                         "div",
                         {
-                          className: "k",
-                          style:
-                            "padding:9px 10px" +
-                            (mem && mem.area === aName
-                              ? ";border-color:var(--pu)"
-                              : ""),
+                          className: "st-area-col",
+                          style: `--acol:${focoCol(aName)}`,
                         },
                         h(
                           "small",
-                          {
-                            style:
-                              "font-weight:700;color:" +
-                              focoCol(aName) +
-                              ";margin-bottom:6px",
-                          },
-                          aName + (mem && mem.area === aName ? " ★ área principal" : ""),
+                          {},
+                          aName +
+                            (mem && mem.area === aName
+                              ? " ★ área principal"
+                              : ""),
                         ),
                         h(
                           "div",
-                          { className: "st-nodes", style: "justify-content:flex-start" },
+                          {
+                            className: "st-nodes",
+                            style: "justify-content:flex-start",
+                          },
                           skills.map(mkNode),
                         ),
                       ),
@@ -7020,10 +7371,13 @@
                   // Barra de progresso em blocos até o próximo nível
                   h(
                     "div",
-                    { style: "margin-top:10px" },
+                    { style: "margin-top:14px" },
                     h(
                       "div",
-                      { className: "xp-bar", title: `${sg.xpPct}% do próximo degrau` },
+                      {
+                        className: "xp-bar",
+                        title: `${sg.xpPct}% do próximo degrau`,
+                      },
                       Array.from({ length: 14 }, (_, i) =>
                         h("i", { className: i < filledBlocks ? "on" : "" }),
                       ),
@@ -7038,12 +7392,67 @@
                       h("b", { style: `color:${acc}` }, `${sg.xpPct}%`),
                     ),
                   ),
+                  // Indicador compacto de slots P.I.D. integrado ao Hero Card
+                  h(
+                    "div",
+                    {
+                      style:
+                        "margin-top:14px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--elev) 85%,transparent);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap",
+                    },
+                    h(
+                      "div",
+                      {
+                        style:
+                          "display:flex;align-items:center;gap:10px;flex-wrap:wrap",
+                      },
+                      h(
+                        "span",
+                        { style: "font-size:13px;font-weight:700" },
+                        `Foco P.I.D.: ${actPidsCnt}/3 ativos`,
+                      ),
+                      h(
+                        "div",
+                        {
+                          style: "display:inline-flex;gap:5px",
+                          title: `${actPidsCnt} de 3 slots ativos`,
+                        },
+                        [0, 1, 2].map((idx) =>
+                          h("span", {
+                            style: `width:22px;height:7px;border-radius:99px;background:${idx < actPidsCnt ? acc : "var(--line)"}`,
+                          }),
+                        ),
+                      ),
+                      donePidsCnt > 0 &&
+                        h(
+                          "small",
+                          { className: "mut", style: "display:inline" },
+                          `• ${donePidsCnt} concluído(s)`,
+                        ),
+                    ),
+                    !RO &&
+                      actPidsCnt < 3 &&
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "sm pri",
+                          onclick: () =>
+                            form("pids", null, {
+                              membro: x.id,
+                              sit: "Ativo",
+                              alvo:
+                                L[Math.min(5, L.indexOf(x.nivel) + 1)] || "",
+                            }),
+                        },
+                        "+ Novo P.I.D.",
+                      ),
+                  ),
                   x.just &&
                     h(
                       "p",
                       {
                         className: "mut",
-                        style: "margin:8px 0 0;font-size:13.5px",
+                        style: "margin:10px 0 0;font-size:13.5px",
                       },
                       "“" + x.just + "”",
                     ),
@@ -7112,220 +7521,340 @@
                 nearExit,
               ),
 
-            // Seção P.I.D. com Bateria Ebb + Quests interativas logo no topo da Ficha!
-            h(
-              "h2",
-              {},
-              `P.I.D. — Plano Individual de Desenvolvimento (${actPidsCnt}/3 ativos • ${donePidsCnt} concluídos)`,
-            ),
+            // Sub-navegação limpa para evitar empilhamento vertical na Ficha
             h(
               "div",
-              { className: "ebb-bat", style: `--acc:${acc}` },
-              h(
-                "div",
-                {},
-                h(
-                  "span",
-                  { className: "ebb-pct" },
-                  `${Math.round((actPidsCnt / 3) * 100)}%`,
-                ),
-                h(
-                  "small",
-                  { className: "mut" },
-                  actPidsCnt >= 3
-                    ? "Foco cheio (3/3 ativos)"
-                    : `${3 - actPidsCnt} slot(s) livre(s)`,
-                ),
-              ),
-              h(
-                "div",
-                { className: "ebb-shell" },
-                h("div", {
-                  className: "ebb-fill",
-                  style: `width:${Math.max(4, Math.round((actPidsCnt / 3) * 100))}%`,
-                }),
-              ),
-              !RO &&
-                actPidsCnt < 3 &&
+              { className: "sub-nav", role: "tablist" },
+              [
+                [
+                  "pid",
+                  `P.I.D. & Funções (${actPidsCnt} ativos • ${myResps.length})`,
+                ],
+                ["comps", `Competências (${myComps.filter(isSkill).length})`],
+                ["hist", `1:1 & Histórico (${myChecks.length})`],
+                ["all", "Ver tudo"],
+              ].map(([k, lbl]) =>
                 h(
                   "button",
                   {
                     type: "button",
-                    className: "pri",
-                    onclick: () =>
-                      form("pids", null, {
-                        membro: x.id,
-                        sit: "Ativo",
-                        alvo: L[Math.min(5, L.indexOf(x.nivel) + 1)] || "",
-                      }),
+                    className: FICHA_TAB === k ? "on" : "",
+                    onclick: () => {
+                      FICHA_TAB = k;
+                      draw();
+                    },
                   },
-                  "+ Novo P.I.D.",
+                  lbl,
                 ),
-            ),
-            myPids.length > 0
-              ? h(
-                  "div",
-                  { className: "q-grid" },
-                  myPids.map((o) => renderPidCard(o, false)),
-                )
-              : h(
-                  "p",
-                  { className: "mut" },
-                  "Nenhum P.I.D. registrado ainda. Clique em “+ Novo P.I.D.” ou escolha um passo na Trilha L5.",
-                ),
-
-            h(
-              "h2",
-              {},
-              `Competências (${myComps.filter(isSkill).length} avaliadas` +
-                (myComps.some((c) => c.estado === "★" || c.interesse)
-                  ? ` • ${myComps.filter((c) => c.estado === "★" || c.interesse).length} com interesse ★`
-                  : "") +
-                ")",
-            ),
-            myComps.filter(isSkill).length > 0 &&
-              h(
-                "p",
-                { className: "mut" },
-                `Nível sugerido pelas competências: `,
-                h("b", {}, sg.nivel),
-                ` (${sg.pts} pts • A:${sg.cnt.A} E:${sg.cnt.E} I:${sg.cnt.I} M:${sg.cnt.M}) — ${sg.motivo}.`,
               ),
-            myComps.length
-              ? h(
+            ),
+
+            // Aba 1: P.I.D. + Responsabilidades
+            (FICHA_TAB === "pid" || FICHA_TAB === "all") && [
+              h(
+                "div",
+                { className: "sec-card" },
+                h(
                   "div",
-                  { className: "chips" },
-                  sortedComps.map((o) =>
+                  {
+                    style:
+                      "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px",
+                  },
+                  h(
+                    "h2",
+                    { style: "margin:0" },
+                    `Plano Individual de Desenvolvimento (${actPidsCnt}/3 ativos)`,
+                  ),
+                  !RO &&
+                    actPidsCnt < 3 &&
                     h(
-                      "span",
-                      { style: "display:inline-flex;align-items:center" },
+                      "button",
+                      {
+                        type: "button",
+                        className: "sm pri",
+                        onclick: () =>
+                          form("pids", null, {
+                            membro: x.id,
+                            sit: "Ativo",
+                            alvo: L[Math.min(5, L.indexOf(x.nivel) + 1)] || "",
+                          }),
+                      },
+                      "+ Novo P.I.D.",
+                    ),
+                ),
+                (() => {
+                  const actP = myPids.filter((p) => p.sit === "Ativo");
+                  const clsP = myPids.filter((p) => p.sit !== "Ativo");
+                  return [
+                    actP.length > 0
+                      ? h(
+                          "div",
+                          { className: "q-grid" },
+                          actP.map((o) => renderPidCard(o, false)),
+                        )
+                      : h(
+                          "p",
+                          { className: "mut", style: "margin:0" },
+                          "Nenhum P.I.D. ativo neste momento. Clique em “+ Novo P.I.D.” ou escolha um passo na Trilha L5.",
+                        ),
+                    clsP.length > 0 &&
                       h(
-                        "button",
-                        {
-                          className:
-                            o.status === "Estimado" && o.estado !== "★"
-                              ? "est"
-                              : "",
-                          title:
-                            `${o.status} (${br(o.data)})` +
-                            (o.evid ? "\n" + o.evid : ""),
-                          onclick: () => form("comps", o),
-                        },
-                        o.comp,
-                        o.estado !== "★" && o.interesse ? " ★" : "",
+                        "details",
+                        { className: "done-drawer" },
                         h(
-                          "b",
-                          { className: o.estado === "★" ? "W" : o.estado },
-                          o.estado,
+                          "summary",
+                          {},
+                          `Ver ${clsP.length} P.I.D.(s) concluído(s) / encerrado(s)`,
+                        ),
+                        h(
+                          "div",
+                          { className: "q-grid" },
+                          clsP.map((o) => renderPidCard(o, false)),
                         ),
                       ),
-                      extLink(o.link, "🔗"),
-                    ),
-                  ),
-                )
-              : h(
-                  "p",
-                  { className: "mut" },
-                  "Nenhuma competência registrada ainda.",
-                ),
-            !RO &&
+                  ];
+                })(),
+              ),
               h(
-                "p",
-                {},
-                add("comps", { membro: x.id }),
-                " ",
+                "div",
+                { className: "sec-card" },
+                h(
+                  "div",
+                  {
+                    style:
+                      "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px",
+                  },
+                  h(
+                    "h2",
+                    { style: "margin:0" },
+                    `Responsabilidades Críticas (${myResps.length})`,
+                  ),
+                  !RO && add("resps", { titular: x.id }),
+                ),
+                grid(myResps, (o) => {
+                  const [st, bad] = respStatus(o);
+                  return item("resps", o, o.nome, st, bad);
+                }),
+              ),
+            ],
+
+            // Aba 2: Competências agrupadas pelos degraus da Trilha L5
+            (FICHA_TAB === "comps" || FICHA_TAB === "all") &&
+              h(
+                "div",
+                { className: "sec-card" },
+                h(
+                  "div",
+                  {
+                    style:
+                      "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px",
+                  },
+                  h(
+                    "h2",
+                    { style: "margin:0" },
+                    `Competências (${myComps.filter(isSkill).length} avaliadas` +
+                      (myComps.some((c) => c.estado === "★" || c.interesse)
+                        ? ` • ${myComps.filter((c) => c.estado === "★" || c.interesse).length} com interesse ★`
+                        : "") +
+                      ")",
+                  ),
+                  !RO &&
+                    h(
+                      "div",
+                      { style: "display:flex;gap:8px;flex-wrap:wrap" },
+                      myComps.filter(isSkill).length > 0 &&
+                        h(
+                          "button",
+                          {
+                            className: "sm",
+                            onclick: () => inicial(x.id),
+                          },
+                          "Situação inicial",
+                        ),
+                      add("comps", { membro: x.id }),
+                    ),
+                ),
                 myComps.filter(isSkill).length > 0 &&
                   h(
-                    "button",
-                    { onclick: () => inicial(x.id) },
-                    "Lançar situação inicial",
+                    "p",
+                    { className: "mut", style: "margin-bottom:16px" },
+                    "Nível sugerido pelas competências: ",
+                    h("b", {}, sg.nivel),
+                    ` (${sg.pts} pts • A:${sg.cnt.A} E:${sg.cnt.E} I:${sg.cnt.I} M:${sg.cnt.M}) — ${sg.motivo}.`,
                   ),
+                myComps.length
+                  ? [
+                      [
+                        "Especialidades de Área",
+                        sortedComps.filter(
+                          (o) => classifySkillTier(o.comp).tier === "spec",
+                        ),
+                      ],
+                      [
+                        "Base Transversal (Autonomia)",
+                        sortedComps.filter(
+                          (o) => classifySkillTier(o.comp).tier === "trans",
+                        ),
+                      ],
+                      [
+                        "Pilares FIRST & Prêmios",
+                        sortedComps.filter(
+                          (o) => classifySkillTier(o.comp).tier === "ftc",
+                        ),
+                      ],
+                      [
+                        "Liderança & Multiplicação",
+                        sortedComps.filter(
+                          (o) => classifySkillTier(o.comp).tier === "apex",
+                        ),
+                      ],
+                    ]
+                      .filter(([, list]) => list.length > 0)
+                      .map(([grpTitle, list]) =>
+                        h(
+                          "div",
+                          { style: "margin-top:16px" },
+                          h("h3", { style: "margin:0 0 8px" }, grpTitle),
+                          h(
+                            "div",
+                            { className: "chips" },
+                            list.map((o) =>
+                              h(
+                                "span",
+                                {
+                                  style:
+                                    "display:inline-flex;align-items:center",
+                                },
+                                h(
+                                  "button",
+                                  {
+                                    className:
+                                      o.status === "Estimado" &&
+                                      o.estado !== "★"
+                                        ? "est"
+                                        : "",
+                                    title:
+                                      `${o.status} (${br(o.data)})` +
+                                      (o.evid ? "\n" + o.evid : ""),
+                                    onclick: () => form("comps", o),
+                                  },
+                                  o.comp,
+                                  o.estado !== "★" && o.interesse ? " ★" : "",
+                                  h(
+                                    "b",
+                                    {
+                                      className:
+                                        o.estado === "★" ? "W" : o.estado,
+                                    },
+                                    o.estado,
+                                  ),
+                                ),
+                                extLink(o.link, "🔗"),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                  : h(
+                      "p",
+                      { className: "mut" },
+                      "Nenhuma competência registrada ainda.",
+                    ),
               ),
 
-            h("h2", {}, `Responsabilidades (${myResps.length})`),
-            grid(myResps, (o) => {
-              const [st, bad] = respStatus(o);
-              return item("resps", o, o.nome, st, bad);
-            }),
-            !RO && h("p", {}, add("resps", { titular: x.id })),
-
-            h(
-              "h2",
-              {},
-              `Acompanhamento 1:1 e Mentoria (${myChecks.length} check-ins)`,
-            ),
-            myChecks.length
-              ? myChecks.map((o) =>
-                  item(
-                    "checkins",
-                    o,
-                    `${br(o.data)} • ${o.clima}` +
-                      (o.mentor ? ` (por ${o.mentor})` : ""),
-                    o.avanco +
-                      (o.bloqueio ? " | Próximos passos: " + o.bloqueio : ""),
-                  ),
-                )
-              : h(
-                  "p",
-                  { className: "mut" },
-                  "Nenhum check-in 1:1 registrado ainda.",
-                ),
-            !RO &&
+            // Aba 3: Check-ins 1:1, Logs e Histórico de Nível
+            (FICHA_TAB === "hist" || FICHA_TAB === "all") && [
               h(
-                "p",
-                {},
-                add(
-                  "checkins",
-                  {
-                    membro: x.id,
-                    mentor: localStorage.getItem("ftc_eval") || "",
-                  },
-                  "Registrar check-in 1:1",
-                ),
-              ),
-            (myLogsEns.length > 0 || myLogsApr.length > 0) &&
-              h(
-                "details",
-                { className: "note-box" },
+                "div",
+                { className: "sec-card" },
                 h(
-                  "summary",
-                  {},
-                  `Evidências em Logs de Sessão (ensinou ${myLogsEns.length} • aprendeu ${myLogsApr.length})`,
-                ),
-                myLogsEns.map((g) =>
+                  "div",
+                  {
+                    style:
+                      "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px",
+                  },
                   h(
-                    "p",
-                    { style: "margin:5px 0" },
-                    h("span", { className: "badge pu" }, "Ensinou"),
-                    ` ${br(g.data)} (${g.area || "Geral"})${g.para ? " para " + nm(g.para) : ""}: ${g.feito}`,
+                    "h2",
+                    { style: "margin:0" },
+                    `Acompanhamento 1:1 e Mentoria (${myChecks.length})`,
                   ),
+                  !RO &&
+                    add(
+                      "checkins",
+                      {
+                        membro: x.id,
+                        mentor: localStorage.getItem("ftc_eval") || "",
+                      },
+                      "+ Check-in 1:1",
+                    ),
                 ),
-                myLogsApr.map((g) =>
+                myChecks.length
+                  ? myChecks.map((o) =>
+                      item(
+                        "checkins",
+                        o,
+                        `${br(o.data)} • ${o.clima}` +
+                          (o.mentor ? ` (por ${o.mentor})` : ""),
+                        o.avanco +
+                          (o.bloqueio ? " | Próximos passos: " + o.bloqueio : ""),
+                      ),
+                    )
+                  : h(
+                      "p",
+                      { className: "mut", style: "margin:0" },
+                      "Nenhum check-in 1:1 registrado ainda.",
+                    ),
+                (myLogsEns.length > 0 || myLogsApr.length > 0) &&
                   h(
-                    "p",
-                    { style: "margin:5px 0" },
-                    h("span", { className: "badge" }, "Aprendeu"),
-                    ` ${br(g.data)} (${g.area || "Geral"})${g.de ? " com " + nm(g.de) : ""}: ${g.feito}`,
+                    "details",
+                    { className: "done-drawer" },
+                    h(
+                      "summary",
+                      {},
+                      `Evidências em Logs de Sessão (ensinou ${myLogsEns.length} • aprendeu ${myLogsApr.length})`,
+                    ),
+                    myLogsEns.map((g) =>
+                      h(
+                        "p",
+                        { style: "margin:8px 0 4px;font-size:13.5px" },
+                        h("span", { className: "badge pu" }, "Ensinou"),
+                        ` ${br(g.data)} (${g.area || "Geral"})${g.para ? " para " + nm(g.para) : ""}: ${g.feito}`,
+                      ),
+                    ),
+                    myLogsApr.map((g) =>
+                      h(
+                        "p",
+                        { style: "margin:6px 0 4px;font-size:13.5px" },
+                        h("span", { className: "badge" }, "Aprendeu"),
+                        ` ${br(g.data)} (${g.area || "Geral"})${g.de ? " com " + nm(g.de) : ""}: ${g.feito}`,
+                      ),
+                    ),
                   ),
-                ),
               ),
-
-            h("h2", {}, "Histórico de nível"),
-            ver(x).map((e) =>
               h(
-                "p",
-                {},
-                [
-                  br(e.data),
-                  e.nivel,
-                  e.status,
-                  e.avaliador && "por " + e.avaliador,
-                  e.just && "“" + e.just + "”",
-                ]
-                  .filter(Boolean)
-                  .join(" • "),
+                "div",
+                { className: "sec-card" },
+                h("h2", {}, "Histórico de nível"),
+                ver(x).map((e) =>
+                  h(
+                    "p",
+                    {
+                      style:
+                        "padding:6px 0;border-bottom:1px solid var(--line);margin:0",
+                    },
+                    [
+                      br(e.data),
+                      e.nivel,
+                      e.status,
+                      e.avaliador && "por " + e.avaliador,
+                      e.just && "“" + e.just + "”",
+                    ]
+                      .filter(Boolean)
+                      .join(" • "),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         );
       }
@@ -7338,8 +7867,14 @@
       };
       $("ro").onclick = toggleRO;
       $("roban-off").onclick = toggleRO;
-      let closedBeforePrint = [];
+      let closedBeforePrint = [],
+        prevFichaTab = null;
       window.addEventListener("beforeprint", () => {
+        if (tab.startsWith("Ficha:") && FICHA_TAB !== "all") {
+          prevFichaTab = FICHA_TAB;
+          FICHA_TAB = "all";
+          draw();
+        }
         $("phead").textContent =
           `Gerado em ${br(today())} • Aba: ${tab}` +
           (A || B
@@ -7353,6 +7888,11 @@
       window.addEventListener("afterprint", () => {
         closedBeforePrint.forEach((d) => (d.open = false));
         closedBeforePrint = [];
+        if (prevFichaTab) {
+          FICHA_TAB = prevFichaTab;
+          prevFichaTab = null;
+          draw();
+        }
       });
       $("prt").onclick = () => window.print();
 
