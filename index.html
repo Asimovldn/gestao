@@ -1091,24 +1091,6 @@
         cursor: pointer;
         flex-shrink: 0;
       }
-      .lu-dots {
-        display: inline-flex;
-        gap: 6px;
-        align-items: center;
-      }
-      .lu-dot {
-        width: 16px;
-        height: 16px;
-        min-height: 16px;
-        padding: 0;
-        border-radius: 50%;
-        border: 2px solid transparent;
-        cursor: pointer;
-      }
-      .lu-dot.on {
-        border-color: var(--ink);
-        transform: scale(1.16);
-      }
       .xp-bar {
         display: grid;
         grid-template-columns: repeat(14, 1fr);
@@ -1537,7 +1519,6 @@
         const iso = toISO(o.prazo);
         return !!iso && iso < today();
       };
-      const LU_COLORS = ["#7b3fbe", "#0ea5e9", "#ec4899", "#10b981", "#f59e0b", "#6366f1"];
       const LU_ICONS = ["🤖", "⚙️", "💻", "📣", "📊", "🚀", "🎯", "🛠️", "⚡", "🏆"];
       const safeUrl = (u) => {
         if (!u) return "";
@@ -1862,7 +1843,7 @@
       }
 
       function getDatalistOpts(kind) {
-        if (kind === "comps") return names();
+        if (kind === "comps") return treeSkills();
         if (kind === "resps")
           return [
             ...new Map(S.resps.map((r) => [key(r.nome), r.nome])).values(),
@@ -2270,7 +2251,6 @@
           if (c == M && old) {
             if (old.onb) s.onb = old.onb;
             if (old.off) s.off = old.off;
-            if (old.cor) s.cor = old.cor;
             if (old.icone) s.icone = old.icone;
           }
           if (c == "pids" && old?.etapas) s.etapas = old.etapas;
@@ -2308,7 +2288,6 @@
                 saida: s.saida,
                 onb: s.onb,
                 off: s.off,
-                cor: s.cor,
                 icone: s.icone,
                 titulo: s.titulo,
               }));
@@ -3882,13 +3861,65 @@
         "resolucao de problemas",
         "scout da area",
         "trabalho em equipe",
+        "oratoria",
+        "autonomia",
+        "pensamento criativo",
+        "conhecimento steam",
       ]);
+
+      // Padrões canônicos para habilidades escritas em objetivos de P.I.D.
+      const PID_EXTRA_PATTERNS = [
+        ["Oratória", (pc) => /\boratori/.test(pc)],
+        ["Trabalho em equipe", (pc) => /trabalho em equipe|colaborac/.test(pc)],
+        [
+          "Autonomia",
+          (pc) =>
+            /^autonomia\b/.test(pc) && !/autonomia para/.test(pc) ||
+            /autonomia e lideranca|desenvolvimento de autonomia/.test(pc),
+        ],
+        [
+          "Pensamento criativo",
+          (pc) => /pensamento criativo|\bcriatividade\b/.test(pc),
+        ],
+        [
+          "Planejamento de projetos",
+          (pc) => /planejamentos? de projetos/.test(pc),
+        ],
+        [
+          "Diagramação do portfólio",
+          (pc) => /diagramacao do porti?folio/.test(pc),
+        ],
+        [
+          "Pilotagem (Drive Team)",
+          (pc) => /\bpiloto\b|pilotagem|driveteam|drive team/.test(pc),
+        ],
+        ["Scout de arena", (pc) => /\bscout de arena\b/.test(pc)],
+        ["Conhecimento STEAM", (pc) => /\bsteam\b/.test(pc)],
+      ];
+
+      const cleanPidSkillTitle = (raw) => {
+        let s = (raw || "")
+          .trim()
+          .replace(/[.!;:,]+$/g, "")
+          .replace(
+            /^(aprender a |aprender |melhorar as habilidades de |melhorar a |melhorar o |melhorar |aprimorar conhecimentos sobre |aprimorar as habilidades de |aprimorar habilidades de |aprimorar a |aprimorar o |aprimorar |desenvolver habilidades relacionadas a |desenvolver o |desenvolver a |desenvolver |desenvolvimento de |expandir conhecimentos? na area |expandir conhecimentos? em |expandir |estudar |treinar |praticar |ser mais |ser um |ser )/i,
+            "",
+          )
+          .trim();
+        return s ? s[0].toUpperCase() + s.slice(1) : "";
+      };
 
       const pidFoco = (o) => {
         if (o?.foco) return o.foco;
         const t = norm((o?.comp || "") + " " + (o?.evid || ""));
         if (
-          /\b(cad|3d|mecan|montag|robo|kronos|biobuzz|asfalto|moros|usinag|impress)/.test(
+          /\b(scout de arena|piloto|pilotagem|driveteam|escolha de alianc)/.test(
+            t,
+          )
+        )
+          return "Arena & Estratégia";
+        if (
+          /\b(cad|3d|mecan|montag|robos?|kronos|biobuzz|asfalto|moros|usinag|impress)/.test(
             t,
           )
         )
@@ -3905,10 +3936,9 @@
           )
         )
           return areas().find((a) => /comunica|market/i.test(a)) || "Comunicação";
-        if (/\b(scout|piloto|driveteam|arena|alianc)/.test(t))
-          return "Arena & Estratégia";
+        if (/\b(arena|alianc)/.test(t)) return "Arena & Estratégia";
         if (
-          /\b(lideranc|capita|gestao|portfoli|portifoli|documenta|planejamento de projetos|think|sustain)/.test(
+          /\b(lideranc|capita|gestao|portfoli|portifoli|documenta|planejamentos? de projetos|think|sustain)/.test(
             t,
           )
         )
@@ -3927,63 +3957,132 @@
         return "#6366f1";
       };
 
+      const pidMatchesCore = (p, compName) => {
+        const pc = norm(p?.comp || ""),
+          pe = norm(p?.evid || ""),
+          cn = norm(compName || "");
+        if (!pc || !cn) return false;
+        if (pc === cn) return true;
+        for (const [label, fn] of PID_EXTRA_PATTERNS) {
+          if (norm(label) === cn) return fn(pc);
+        }
+        if (cn === "scout da area") return /\bscout da area\b/.test(pc);
+        if (cn === "autonomia")
+          return (
+            (/^autonomia\b/.test(pc) && !/autonomia para/.test(pc)) ||
+            /autonomia e lideranca|desenvolvimento de autonomia/.test(pc)
+          );
+        if (cn === "proatividade") return /proativ/.test(pc);
+        if (cn === "innovate") return /\binnovate\b|premio.*inovac/.test(pc);
+        if (cn === "cad" && (/\bcad\b|modelagem/.test(pc))) return true;
+        if (
+          cn === "construcao do robo" &&
+          /\brobos?\b|mecan|componentes/.test(pc)
+        )
+          return true;
+        if (cn === "comunicacao" && /\bcomunicac/.test(pc)) return true;
+        if (
+          cn === "documentacao" &&
+          /documentac|caderno de engenharia/.test(pc + " " + pe)
+        )
+          return true;
+        if (cn === "lideranca" && /lideranc/.test(pc)) return true;
+        if (
+          cn === "diagramacao de postagens" &&
+          (/diagramacao e design|diagramacao de postagens/.test(pc) ||
+            /postagens.*identidade visual/.test(pe))
+        )
+          return true;
+        if (cn === "design" && /\bdesign\b/.test(pc)) return true;
+        if (cn === "control" && /premio de controle|\bcontrol\b/.test(pc))
+          return true;
+        if (cn === "think" && /\bthink\b/.test(pc)) return true;
+        if (cn === "organizacao" && /\borganizac/.test(pc)) return true;
+        if (
+          cn === "projetos sociais" &&
+          /crianc|sociais|levar a robotica/.test(pc)
+        )
+          return true;
+        if (cn.length >= 4 && pc.includes(cn)) return true;
+        return false;
+      };
+
+      const pidMatchesComp = (p, compName) => {
+        if (pidMatchesCore(p, compName)) return true;
+        const cleaned = cleanPidSkillTitle(p?.comp || "");
+        return !!cleaned && norm(cleaned) === norm(compName || "");
+      };
+
+      // União completa: competências avaliadas/catálogo + todas as habilidades presentes nos P.I.D.s
+      const treeSkills = () => {
+        const base = names();
+        const map = new Map(base.map((n) => [norm(n), n]));
+        S.pids.forEach((p) => {
+          if (!p?.comp || !nm(p.membro)) return;
+          const pc = norm(p.comp);
+          let matchedAny = base.some((c) => pidMatchesCore(p, c));
+          for (const [label, fn] of PID_EXTRA_PATTERNS) {
+            if (fn(pc)) {
+              if (!map.has(norm(label))) map.set(norm(label), label);
+              matchedAny = true;
+            }
+          }
+          if (!matchedAny) {
+            const cleaned = cleanPidSkillTitle(p.comp);
+            if (cleaned && !map.has(norm(cleaned))) {
+              map.set(norm(cleaned), cleaned);
+            }
+          }
+        });
+        return [...map.values()].sort((a, b) =>
+          a.localeCompare(b, "pt-BR", { sensitivity: "base" }),
+        );
+      };
+
       const classifySkillTier = (c) => {
         const nc = norm(c);
         if (APEX_SET.has(nc)) return { tier: "apex", area: "Liderança" };
         if (AWARD_SET.has(nc) || compEixo(c) === "Core Values e Comunicação")
           return { tier: "ftc", area: "Pilares FIRST" };
         const ct = catOf(c);
+        if (TRANS_SET.has(nc) && !ct?.area)
+          return { tier: "trans", area: "Transversal" };
         const recs = S.comps.filter(
           (x) => nm(x.membro) && x.comp.toLowerCase() === c.toLowerCase(),
         );
         const areaCounts = {};
         recs.forEach((x) => {
-          const a = S[M].find((m) => m.id === x.membro)?.area;
+          const a = x.area || S[M].find((m) => m.id === x.membro)?.area;
           if (a) areaCounts[a] = (areaCounts[a] || 0) + 1;
         });
         const as = Object.keys(areaCounts).sort(
           (a, b) => areaCounts[b] - areaCounts[a],
         );
-        if (!ct?.area && (TRANS_SET.has(nc) || as.length >= 3))
+        if (!ct?.area && as.length >= 3)
           return { tier: "trans", area: "Transversal" };
-        return { tier: "spec", area: ct?.area || as[0] || "Geral" };
-      };
+        if (ct?.area || as[0])
+          return { tier: "spec", area: ct?.area || as[0] };
 
-      const pidMatchesComp = (p, compName) => {
-        const pc = norm(p?.comp || ""),
-           pe = norm(p?.evid || ""),
-          cn = norm(compName || "");
-        if (!pc || !cn) return false;
-        if (pc === cn || pc.includes(cn)) return true;
-        if (cn === "cad" && /\bcad\b|modelagem/.test(pc)) return true;
-        if (
-          cn === "construcao do robo" &&
-          /robo|mecan|componentes/.test(pc)
-        )
-          return true;
-        if (cn === "comunicacao" && /comunicac|oratori/.test(pc)) return true;
-        if (
-          cn === "documentacao" &&
-          /documentac|portfoli|portifoli|caderno/.test(pc + " " + pe)
-        )
-          return true;
-        if (cn === "lideranca" && /lideranc/.test(pc)) return true;
-        if (cn === "proatividade" && /proativ|autonom/.test(pc)) return true;
-        if (
-          cn === "diagramacao de postagens" &&
-          /diagramac|postag|identidade visual/.test(pc + " " + pe)
-        )
-          return true;
-        if (cn === "control" && /controle|control\b/.test(pc)) return true;
-        if (cn === "think" && /\bthink\b/.test(pc)) return true;
-        if (cn === "innovate" && /criativ|inovad/.test(pc)) return true;
-        if (cn === "scout da area" && /\bscout\b/.test(pc)) return true;
-        if (
-          cn === "projetos sociais" &&
-          /crianc|sociais|projetos novos/.test(pc)
-        )
-          return true;
-        return false;
+        // Habilidade originada de P.I.D. (ainda sem registro direto em S.comps)
+        const linkedPids = S.pids.filter(
+          (p) => nm(p.membro) && pidMatchesComp(p, c),
+        );
+        if (linkedPids.length) {
+          const focos = linkedPids.map((p) => p.foco || pidFoco(p));
+          const f0 = focos[0] || "";
+          if (f0 === "Transversal")
+            return { tier: "trans", area: "Transversal" };
+          if (f0 === "Prêmios FTC")
+            return { tier: "ftc", area: "Pilares FIRST" };
+          if (f0 === "Liderança & Gestão") {
+            const gArea = areas().find((a) => /gest/i.test(a)) || "Gestão";
+            return { tier: "spec", area: gArea };
+          }
+          if (f0) return { tier: "spec", area: f0 };
+          const memArea = S[M].find((m) => m.id === linkedPids[0].membro)?.area;
+          if (memArea) return { tier: "spec", area: memArea };
+        }
+        return { tier: "spec", area: "Geral" };
       };
 
       async function togglePidStep(pid, idx) {
@@ -4037,33 +4136,50 @@
           .filter((c) => c.membro === pid.membro)
           .sort((a, b) => a.comp.localeCompare(b.comp, "pt-BR"));
         const matched = myComps.find((c) => pidMatchesComp(pid, c.comp));
+        const extraPidSkills = treeSkills().filter(
+          (sk) =>
+            pidMatchesComp(pid, sk) &&
+            !myComps.some((c) => norm(c.comp) === norm(sk)),
+        );
         const compSel = h(
           "select",
           {},
           h("option", { value: "" }, "— Não alterar competência agora —"),
           myComps.map((c) =>
+            h("option", { value: c.id }, `${c.comp} (atual: ${c.estado})`),
+          ),
+          extraPidSkills.map((sk) =>
             h(
               "option",
-              { value: c.id },
-              `${c.comp} (atual: ${c.estado})`,
+              { value: "new:" + sk },
+              `+ Registrar “${sk}” na matriz de competências`,
             ),
           ),
         );
         if (matched) compSel.value = matched.id;
+        else if (extraPidSkills[0]) compSel.value = "new:" + extraPidSkills[0];
         const nextEst = (e) =>
           e === "A" ? "E" : e === "E" ? "I" : e === "I" ? "M" : "M";
         const estSel = h(
           "select",
           {},
-          ["E", "I", "M"].map((v) => h("option", { value: v }, `Subir para ${v}`)),
+          ["E", "I", "M"].map((v) =>
+            h("option", { value: v }, `Definir como ${v}`),
+          ),
         );
         if (matched && isSkill(matched)) estSel.value = nextEst(matched.estado);
+        else estSel.value = "I";
         compSel.onchange = () => {
           const found = myComps.find((c) => c.id === compSel.value);
           if (found && isSkill(found)) estSel.value = nextEst(found.estado);
+          else if (compSel.value.startsWith("new:")) estSel.value = "I";
         };
         const msg = h("p", { className: "bad" });
-        const saveBtn = h("button", { className: "pri" }, "✓ Confirmar conclusão");
+        const saveBtn = h(
+          "button",
+          { className: "pri" },
+          "✓ Confirmar conclusão",
+        );
         const f = h(
           "form",
           {},
@@ -4079,7 +4195,7 @@
               ),
               h("label", {}, "Resultado alcançado", resInp),
               h("label", {}, "Link da evidência / entrega (opcional)", linkInp),
-              myComps.length > 0 &&
+              (myComps.length > 0 || extraPidSkills.length > 0) &&
                 h(
                   "div",
                   { className: "fgrid", style: "margin-top:8px" },
@@ -4116,21 +4232,36 @@
             );
             await put("pids", { ...vs.at(-1), id: pid.id, v: vs });
             if (compSel.value) {
-              const cObj = S.comps.find((c) => c.id === compSel.value);
-              if (cObj) {
+              if (compSel.value.startsWith("new:")) {
+                const skName = compSel.value.slice(4);
+                const cid = pid.membro + "_" + slug(skName);
                 const cPatch = {
-                  ...bare(cObj),
+                  membro: pid.membro,
+                  comp: skName,
                   estado: estSel.value,
                   status: "Validado",
-                  evid: resInp.value.trim() || cObj.evid || "",
-                  link: linkInp.value.trim() || cObj.link || "",
+                  evid: resInp.value.trim(),
+                  link: linkInp.value.trim(),
                   data: d,
                 };
-                const cvs = [
-                  ...ver(cObj).filter((p) => p.data != d),
-                  cPatch,
-                ].sort((a, b) => (a.data || "").localeCompare(b.data || ""));
-                await put("comps", { ...cvs.at(-1), id: cObj.id, v: cvs });
+                await put("comps", { ...cPatch, id: cid, v: [cPatch] });
+              } else {
+                const cObj = S.comps.find((c) => c.id === compSel.value);
+                if (cObj) {
+                  const cPatch = {
+                    ...bare(cObj),
+                    estado: estSel.value,
+                    status: "Validado",
+                    evid: resInp.value.trim() || cObj.evid || "",
+                    link: linkInp.value.trim() || cObj.link || "",
+                    data: d,
+                  };
+                  const cvs = [
+                    ...ver(cObj).filter((p) => p.data != d),
+                    cPatch,
+                  ].sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+                  await put("comps", { ...cvs.at(-1), id: cObj.id, v: cvs });
+                }
               }
             }
             $("d").close();
@@ -4362,7 +4493,8 @@
         );
       }
 
-      function renderRadarSvg(myComps, cg, acc) {
+      function renderRadarSvg(myComps, cg) {
+        const acc = "var(--pu)";
         const sk = myComps.filter(isSkill);
         const val = (e) => "AEIM".indexOf(e) + 1;
         const avgPct = (arr) =>
@@ -5796,7 +5928,6 @@
                 const doneTotal = S.pids.filter(
                   (p) => p.membro === m.id && p.sit === "Concluído",
                 ).length;
-                const acc = m.cor || "#7b3fbe";
                 const pct = Math.round((actTotal / 3) * 100);
                 return h(
                   "section",
@@ -5865,7 +5996,7 @@
                           title: `Ocupação de foco: ${actTotal} de 3 P.I.D.s ativos`,
                         },
                         h("div", {
-                          style: `width:${pct}%;height:100%;background:${acc};border-radius:99px`,
+                          style: `width:${pct}%;height:100%;background:var(--pu);border-radius:99px`,
                         }),
                       ),
                       !RO &&
@@ -6075,13 +6206,13 @@
           );
           whoSel.value = TREE_WHO;
 
-          const allSkills = names();
+          const allSkills = treeSkills();
           if (!allSkills.length)
             return [
               h(
                 "p",
                 { className: "mut" },
-                "Cadastre competências na matriz ou no catálogo para gerar automaticamente a Skill Tree Inversa até a liderança.",
+                "Cadastre competências ou P.I.D.s para gerar automaticamente a Skill Tree Inversa até a liderança.",
               ),
               h(
                 "button",
@@ -6115,9 +6246,18 @@
             ? S.pids.filter((p) => p.membro === mem.id)
             : S.pids.filter((p) => ativos.some((m) => m.id === p.membro));
 
+          const hasMatrixSkill = (c) =>
+            !!catOf(c) ||
+            S.comps.some(
+              (x) => nm(x.membro) && x.comp.toLowerCase() === c.toLowerCase(),
+            );
+
           const mkNode = (c) => {
             const activePids = memPids.filter(
               (p) => p.sit === "Ativo" && pidMatchesComp(p, c),
+            );
+            const donePids = memPids.filter(
+              (p) => p.sit === "Concluído" && pidMatchesComp(p, c),
             );
             const isSel = TREE_SEL === c;
             if (mem) {
@@ -6129,13 +6269,20 @@
                 "st-node " +
                 (est === "M"
                   ? "m-M"
-                  : est === "I"
+                  : est === "I" || (!est && donePids.length > 0)
                     ? "m-I"
-                    : est === "E"
+                    : est === "E" || (!est && activePids.length > 0)
                       ? "m-E"
                       : "m-A") +
                 (activePids.length ? " in-pid" : "") +
                 (isSel ? " sel" : "");
+              const pillTxt = est
+                ? (activePids.length ? "◎ " : "") + est
+                : activePids.length
+                  ? "◎ P.I.D."
+                  : donePids.length
+                    ? "✓ P.I.D."
+                    : "—";
               return h(
                 "button",
                 {
@@ -6147,13 +6294,10 @@
                   },
                 },
                 h("span", {}, c),
-                h(
-                  "span",
-                  { className: "nd-pill" },
-                  (activePids.length ? "◎ " : "") + (est || "—"),
-                ),
+                h("span", { className: "nd-pill" }, pillTxt),
               );
             } else {
+              const inMat = hasMatrixSkill(c);
               const imCnt = who(c);
               const mCnt = ativos.filter((m) =>
                 S.comps.some(
@@ -6164,13 +6308,46 @@
                 ),
               ).length;
               const meta = compMeta(c);
+              if (!inMat) {
+                const cls =
+                  "st-node " +
+                  (donePids.length >= 2
+                    ? "m-I"
+                    : donePids.length === 1 || activePids.length > 0
+                      ? "m-E"
+                      : "m-none") +
+                  (activePids.length ? " in-pid" : "") +
+                  (isSel ? " sel" : "");
+                const pillTxt =
+                  donePids.length && activePids.length
+                    ? `✓${donePids.length} · ◎${activePids.length}`
+                    : activePids.length
+                      ? `◎${activePids.length} P.I.D.`
+                      : donePids.length
+                        ? `✓${donePids.length} P.I.D.`
+                        : "P.I.D.";
+                return h(
+                  "button",
+                  {
+                    type: "button",
+                    className: cls,
+                    title: `Habilidade mapeada via P.I.D. (${activePids.length} ativo(s), ${donePids.length} concluído(s))`,
+                    onclick: () => {
+                      TREE_SEL = c;
+                      draw();
+                    },
+                  },
+                  h("span", {}, c),
+                  h("span", { className: "nd-pill" }, pillTxt),
+                );
+              }
               const cls =
                 "st-node " +
                 (mCnt >= 2
                   ? "m-M"
                   : imCnt >= meta
                     ? "m-I"
-                    : imCnt === 1
+                    : imCnt === 1 || donePids.length > 0
                       ? "m-E"
                       : "m-none") +
                 (activePids.length ? " in-pid" : "") +
@@ -6532,36 +6709,61 @@
               );
             } else {
               const actPids = linkedPids.filter((p) => p.sit === "Ativo");
+              const donePids = linkedPids.filter((p) => p.sit === "Concluído");
+              const inMat = hasMatrixSkill(c);
               inspector = h(
                 "div",
                 { className: "st-panel" },
                 h("small", { className: "mut" }, tierLabels[cl.tier]),
-                h("h3", { style: "margin:4px 0 6px;color:var(--ink);font-size:17px" }, c),
                 h(
-                  "p",
-                  { className: "mut", style: "font-size:13px" },
-                  `Cobertura atual: ${who(c)} de ${compMeta(c)} pessoas em I/M.`,
+                  "h3",
+                  { style: "margin:4px 0 6px;color:var(--ink);font-size:17px" },
+                  c,
                 ),
-                h("h3", {}, `Multiplicadores em M (${mentorsM.length})`),
-                h(
-                  "p",
-                  { style: "font-size:13px;margin:2px 0 8px" },
-                  mentorsM.length
-                    ? mentorsM.map((m) => m.nome).join(", ")
-                    : "Ninguém em M ainda — prioridade formar multiplicador!",
-                ),
-                h("h3", {}, `Independentes em I (${indepI.length})`),
-                h(
-                  "p",
-                  { style: "font-size:13px;margin:2px 0 8px" },
-                  indepI.length ? indepI.map((m) => m.nome).join(", ") : "—",
-                ),
-                h("h3", {}, `Aprendendo A/E ou ★ (${learnAE.length})`),
-                h(
-                  "p",
-                  { className: "mut", style: "font-size:13px;margin:2px 0 8px" },
-                  learnAE.length ? learnAE.map((m) => m.nome).join(", ") : "—",
-                ),
+                inMat
+                  ? [
+                      h(
+                        "p",
+                        { className: "mut", style: "font-size:13px" },
+                        `Cobertura na matriz: ${who(c)} de ${compMeta(c)} pessoas em I/M.`,
+                      ),
+                      h("h3", {}, `Multiplicadores em M (${mentorsM.length})`),
+                      h(
+                        "p",
+                        { style: "font-size:13px;margin:2px 0 8px" },
+                        mentorsM.length
+                          ? mentorsM.map((m) => m.nome).join(", ")
+                          : "Ninguém em M ainda — prioridade formar multiplicador!",
+                      ),
+                      h("h3", {}, `Independentes em I (${indepI.length})`),
+                      h(
+                        "p",
+                        { style: "font-size:13px;margin:2px 0 8px" },
+                        indepI.length
+                          ? indepI.map((m) => m.nome).join(", ")
+                          : "—",
+                      ),
+                      h(
+                        "h3",
+                        {},
+                        `Aprendendo A/E ou ★ (${learnAE.length})`,
+                      ),
+                      h(
+                        "p",
+                        {
+                          className: "mut",
+                          style: "font-size:13px;margin:2px 0 8px",
+                        },
+                        learnAE.length
+                          ? learnAE.map((m) => m.nome).join(", ")
+                          : "—",
+                      ),
+                    ]
+                  : h(
+                      "div",
+                      { className: "note-box" },
+                      "Habilidade mapeada automaticamente a partir dos P.I.D.s da equipe. Você já pode avaliá-la na escala A–M para qualquer integrante.",
+                    ),
                 actPids.length > 0 && [
                   h("h3", {}, `◎ Em P.I.D. ativo agora (${actPids.length})`),
                   actPids.map((p) =>
@@ -6574,27 +6776,59 @@
                     ),
                   ),
                 ],
+                donePids.length > 0 && [
+                  h("h3", {}, `✓ Concluídos via P.I.D. (${donePids.length})`),
+                  donePids.map((p) =>
+                    item(
+                      "pids",
+                      p,
+                      `${nm(p.membro)}: ${p.comp}`,
+                      p.res || "Concluído",
+                      false,
+                    ),
+                  ),
+                ],
                 !RO &&
                   h(
-                    "button",
-                    {
-                      type: "button",
-                      className: "pri",
-                      style: "width:100%;margin-top:8px",
-                      onclick: () =>
-                        form("pids", null, {
-                          comp: c,
-                          foco:
-                            cl.tier === "spec"
-                              ? cl.area
-                              : cl.tier === "ftc"
-                                ? "Prêmios FTC"
-                                : "Transversal",
-                          mentor: sugMentor,
-                          sit: "Ativo",
-                        }),
-                    },
-                    "⚡ Criar P.I.D. para esta competência",
+                    "div",
+                    { style: "display:flex;flex-direction:column;gap:6px;margin-top:8px" },
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "pri",
+                        style: "width:100%",
+                        onclick: () =>
+                          form("pids", null, {
+                            comp: c,
+                            foco:
+                              cl.tier === "spec"
+                                ? cl.area
+                                : cl.tier === "ftc"
+                                  ? "Prêmios FTC"
+                                  : "Transversal",
+                            mentor: sugMentor,
+                            sit: "Ativo",
+                          }),
+                      },
+                      "⚡ Criar P.I.D. para esta habilidade",
+                    ),
+                    !inMat &&
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "sm",
+                          style: "width:100%",
+                          onclick: () =>
+                            form("comps", null, {
+                              comp: c,
+                              estado: "I",
+                              status: "Validado",
+                            }),
+                        },
+                        "+ Avaliar integrante na matriz (A–M)",
+                      ),
                   ),
               );
             }
@@ -7170,7 +7404,6 @@
         const showOnb = isAtivo(x) && (L.indexOf(x.nivel) <= 1 || !onbDone);
         const showOff =
           nearExit || !isAtivo(x) || Object.values(x.off || {}).some(Boolean);
-        const acc = x.cor || "#7b3fbe";
         const myPids = mine("pids", "membro").sort(
           (a, b) =>
             (a.sit === "Ativo" ? 0 : 1) - (b.sit === "Ativo" ? 0 : 1) ||
@@ -7236,10 +7469,10 @@
               ),
             ),
 
-            // Card estilo Level Up + Radar 5 Eixos
+            // Card estilo Level Up + Radar 5 Eixos (identidade padrão da equipe, sem seletor de cores)
             h(
               "div",
-              { className: "lu-card prof", style: `--acc:${acc}` },
+              { className: "lu-card prof" },
               h(
                 "div",
                 { className: "lu-grid" },
@@ -7248,37 +7481,12 @@
                   {},
                   h(
                     "div",
-                    {
-                      style:
-                        "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px",
-                    },
+                    { style: "margin-bottom:10px" },
                     h(
                       "span",
-                      {
-                        className: "badge",
-                        style: `margin-left:0;border-color:${acc};color:${acc}`,
-                      },
+                      { className: "badge pu", style: "margin-left:0" },
                       x.nivel.toUpperCase() + " • " + x.status.toUpperCase(),
                     ),
-                    !RO &&
-                      h(
-                        "div",
-                        { className: "lu-dots", title: "Personalizar cor da ficha" },
-                        LU_COLORS.map((c) =>
-                          h("button", {
-                            type: "button",
-                            className: "lu-dot" + (acc === c ? " on" : ""),
-                            style: `background:${c}`,
-                            onclick: async () => {
-                              await put(M, {
-                                ...x,
-                                cor: c,
-                                v: ver(x).map((p) => ({ ...p, cor: c })),
-                              });
-                            },
-                          }),
-                        ),
-                      ),
                   ),
                   h(
                     "div",
@@ -7287,14 +7495,14 @@
                       "div",
                       {
                         className: "lu-av",
-                        title: RO ? x.nome : "Clique para trocar o ícone da ficha",
+                        title: RO
+                          ? x.nome
+                          : "Clique para trocar o ícone da ficha",
                         onclick: async () => {
                           if (RO) return;
                           const idx = LU_ICONS.indexOf(x.icone);
                           const nextIc =
-                            idx + 1 >= LU_ICONS.length
-                              ? ""
-                              : LU_ICONS[idx + 1];
+                            idx + 1 >= LU_ICONS.length ? "" : LU_ICONS[idx + 1];
                           await put(M, {
                             ...x,
                             icone: nextIc,
@@ -7354,7 +7562,10 @@
                       ),
                       h(
                         "p",
-                        { className: "mut", style: "margin:4px 0 0;font-size:13.5px" },
+                        {
+                          className: "mut",
+                          style: "margin:4px 0 0;font-size:13.5px",
+                        },
                         [
                           x.area || "Sem área principal",
                           x.sec && "Secundárias: " + x.sec,
@@ -7389,7 +7600,7 @@
                           "display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);gap:8px;flex-wrap:wrap",
                       },
                       h("span", {}, sg.faltaTxt),
-                      h("b", { style: `color:${acc}` }, `${sg.xpPct}%`),
+                      h("b", { style: "color:var(--pu)" }, `${sg.xpPct}%`),
                     ),
                   ),
                   // Indicador compacto de slots P.I.D. integrado ao Hero Card
@@ -7418,7 +7629,7 @@
                         },
                         [0, 1, 2].map((idx) =>
                           h("span", {
-                            style: `width:22px;height:7px;border-radius:99px;background:${idx < actPidsCnt ? acc : "var(--line)"}`,
+                            style: `width:22px;height:7px;border-radius:99px;background:${idx < actPidsCnt ? "var(--pu)" : "var(--line)"}`,
                           }),
                         ),
                       ),
@@ -7458,7 +7669,7 @@
                     ),
                 ),
                 // Coluna direita: Radar Pentagonal SVG
-                renderRadarSvg(myComps, cg, acc),
+                renderRadarSvg(myComps, cg),
               ),
               h(
                 "div",
