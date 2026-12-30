@@ -899,6 +899,267 @@
         align-items: center;
         gap: 8px;
       }
+      /* Level Up & Ebb P.I.D. + Inverse Skill Tree */
+      .lu-card {
+        --acc: var(--pu);
+        background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 13%, var(--card)) 0%, var(--card) 68%);
+        border: 1px solid color-mix(in srgb, var(--acc) 38%, var(--line));
+        border-radius: 14px;
+        padding: 16px;
+        margin: 10px 0 16px;
+      }
+      .lu-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 16px;
+        align-items: center;
+      }
+      @media (max-width: 720px) {
+        .lu-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .lu-av {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        border: 2px solid var(--acc);
+        background: color-mix(in srgb, var(--acc) 18%, var(--card));
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        font-weight: 800;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .lu-dots {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .lu-dot {
+        width: 15px;
+        height: 15px;
+        min-height: 15px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+      .lu-dot.on {
+        border-color: var(--ink);
+        transform: scale(1.15);
+      }
+      .xp-bar {
+        display: grid;
+        grid-template-columns: repeat(14, 1fr);
+        gap: 4px;
+        margin: 8px 0 4px;
+      }
+      .xp-bar i {
+        height: 9px;
+        border-radius: 2px;
+        background: var(--line);
+      }
+      .xp-bar i.on {
+        background: var(--acc);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--acc) 55%, transparent);
+      }
+      .ebb-bat {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin: 10px 0;
+        flex-wrap: wrap;
+      }
+      .ebb-pct {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--acc, var(--pu));
+        line-height: 1;
+      }
+      .ebb-shell {
+        flex: 1;
+        min-width: 160px;
+        padding: 4px;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg);
+      }
+      .ebb-fill {
+        height: 22px;
+        border-radius: 8px;
+        background: var(--acc, var(--pu));
+        transition: width 0.25s ease;
+        min-width: 6px;
+      }
+      .q-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+        gap: 10px;
+      }
+      .q-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--qcol, var(--pu));
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .q-card.done {
+        opacity: 0.86;
+        border-left-color: var(--ok);
+      }
+      .q-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        font-size: 13px;
+        padding: 3px 4px;
+        border-radius: 5px;
+        cursor: pointer;
+        color: var(--ink);
+        margin: 0;
+      }
+      .q-step:hover {
+        background: var(--bg);
+      }
+      .q-step input {
+        width: auto;
+        margin: 3px 0 0;
+      }
+      .q-step.done span {
+        text-decoration: line-through;
+        color: var(--mut);
+      }
+      .q-add {
+        display: flex;
+        gap: 5px;
+        margin-top: 4px;
+      }
+      .q-add input {
+        margin: 0;
+        padding: 4px 8px;
+        font-size: 13px;
+      }
+      /* Inverse Convergent Skill Tree */
+      .st-wrap {
+        display: grid;
+        grid-template-columns: 1fr 310px;
+        gap: 14px;
+        align-items: start;
+      }
+      @media (max-width: 820px) {
+        .st-wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+      .st-pyramid {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .st-tier {
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: color-mix(in srgb, var(--bg) 55%, var(--card));
+        position: relative;
+      }
+      .st-tier-hd {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--mut);
+        margin-bottom: 8px;
+      }
+      .st-nodes {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+      }
+      .st-arrow {
+        text-align: center;
+        color: var(--pu);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1;
+        padding: 2px 0;
+        letter-spacing: 0.06em;
+      }
+      .st-node {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: 10px;
+        border: 1.5px solid var(--line);
+        background: var(--card);
+        font-size: 13px;
+        cursor: pointer;
+        min-height: 34px;
+        white-space: normal;
+        text-align: left;
+      }
+      .st-node.m-M {
+        border-color: var(--pu);
+        background: var(--pu);
+        color: var(--card);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--pu) 40%, transparent);
+      }
+      .st-node.m-I {
+        border-color: var(--pu);
+        background: var(--soft);
+        color: var(--ink);
+      }
+      .st-node.m-E {
+        border-color: color-mix(in srgb, var(--pu) 50%, var(--line));
+        background: color-mix(in srgb, var(--pu) 12%, var(--card));
+      }
+      .st-node.m-A,
+      .st-node.m-none {
+        opacity: 0.72;
+      }
+      .st-node.in-pid {
+        border-style: dashed;
+        border-width: 2px;
+        border-color: var(--warn);
+        opacity: 1;
+      }
+      .st-node.sel {
+        outline: 2.5px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .st-node.apex {
+        padding: 9px 18px;
+        font-weight: 800;
+        font-size: 14.5px;
+        border-width: 2px;
+      }
+      .st-panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        position: sticky;
+        top: 12px;
+      }
       .only-print {
         display: none;
       }
@@ -1064,7 +1325,20 @@
         toastT = setTimeout(() => el.classList.remove("on"), 2400);
       };
       const isISO = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+      const toISO = (s) => {
+        const v = (s || "").trim();
+        if (isISO(v)) return v;
+        const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+      };
       const fmtDate = (s) => (isISO(s) ? br(s) : s || "sem data");
+      const isLatePid = (o) => {
+        if (o?.sit !== "Ativo") return false;
+        const iso = toISO(o.prazo);
+        return !!iso && iso < today();
+      };
+      const LU_COLORS = ["#7b3fbe", "#0ea5e9", "#ec4899", "#10b981", "#f59e0b", "#6366f1"];
+      const LU_ICONS = ["🤖", "⚙️", "💻", "📣", "📊", "🚀", "🎯", "🛠️", "⚡", "🏆"];
       const safeUrl = (u) => {
         if (!u) return "";
         const s = u.trim();
@@ -1120,6 +1394,7 @@
           [
             ["nome", "Nome completo", "text", 1, 1],
             ["apelido", "Apelido / nome curto"],
+            ["titulo", "Título / foco atual (ex.: Piloto · CAD)"],
             ["ativo", "Situação na equipe", SITS_MEM, 1],
             ["area", "Área principal", areas],
             ["papelComp", "Papel em competição (Arena/Pit)", "dl:papeis"],
@@ -1170,10 +1445,11 @@
           "P.I.D.",
           [
             ["membro", "Integrante", "ref", 1],
-            ["comp", "Competência a desenvolver", "dl:comps", 1],
+            ["comp", "Objetivo / competência a desenvolver", "dl:comps", 1, 1],
+            ["foco", "Foco / área deste objetivo (pode ser outra área)", "dl:focos"],
             ["alvo", "Nível alvo", L],
-            ["mentor", "Mentor responsável", "dl:mentores"],
-            ["prazo", "Prazo", "date"],
+            ["mentor", "Mentor(es) responsável(is)", "dl:mentores"],
+            ["prazo", "Prazo (DD/MM/AAAA ou temporada ex.: 26/27)", "dl:prazos"],
             ["sit", "Situação", ["Ativo", "Concluído", "Não concluído"], 1],
             ["evid", "Evidência esperada", "long", 1, 1],
             ["link", "Link da entrega / evidência", "text", 0, 1],
@@ -1392,6 +1668,26 @@
             ...new Map(S.resps.map((r) => [key(r.nome), r.nome])).values(),
           ].sort((a, b) => a.localeCompare(b, "pt-BR"));
         if (kind === "papeis") return PAPEIS_COMP;
+        if (kind === "focos")
+          return [
+            ...new Set([
+              ...areas(),
+              "Liderança & Gestão",
+              "Transversal",
+              "Arena & Estratégia",
+              "Prêmios FTC",
+            ]),
+          ];
+        if (kind === "prazos") {
+          const y = new Date().getFullYear();
+          return [
+            `31/01/${y + 1}`,
+            `30/06/${y + 1}`,
+            `31/12/${y + 1}`,
+            `${String(y).slice(2)}/${String(y + 1).slice(2)}`,
+            "Início da próxima temporada",
+          ];
+        }
         if (kind === "pids")
           return S.pids
             .filter((p) => p.sit === "Ativo")
@@ -1774,7 +2070,10 @@
           if (c == M && old) {
             if (old.onb) s.onb = old.onb;
             if (old.off) s.off = old.off;
+            if (old.cor) s.cor = old.cor;
+            if (old.icone) s.icone = old.icone;
           }
+          if (c == "pids" && old?.etapas) s.etapas = old.etapas;
           let id = conf
             ? "equipe"
             : c == "cat"
@@ -1809,7 +2108,12 @@
                 saida: s.saida,
                 onb: s.onb,
                 off: s.off,
+                cor: s.cor,
+                icone: s.icone,
+                titulo: s.titulo,
               }));
+            if (c == "pids" && s.etapas)
+              vs = vs.map((p) => ({ ...p, etapas: s.etapas }));
             const cur = vs[vs.length - 1];
             if (
               c == "pids" &&
@@ -2058,6 +2362,21 @@
           };
         });
 
+      const mentorMatchesMember = (mentorStr, m) => {
+        if (!mentorStr || !m) return false;
+        const mt = norm(mentorStr);
+        const mtWords = mt.split(/[^a-z0-9]+/).filter(Boolean);
+        const full = norm(m.nome || "");
+        if (full && mt.includes(full)) return true;
+        const first = full.split(/\s+/)[0];
+        if (first && first.length >= 4 && mtWords.includes(first)) return true;
+        const aps = (m.apelido || "")
+          .split(/[\/,]+/)
+          .map((x) => norm(x.trim()))
+          .filter((x) => x.length >= 3);
+        return aps.some((a) => mtWords.includes(a));
+      };
+
       const cargaMembro = (id) => {
         const m = S[M].find((x) => x.id === id) || {};
         const ra = S.resps.filter((o) => !isResolvida(o));
@@ -2066,10 +2385,8 @@
         const pids = S.pids.filter(
           (o) => o.membro === id && o.sit === "Ativo",
         ).length;
-        const mNames = [m.nome, m.apelido].filter(Boolean).map(norm);
         const ment = S.pids.filter(
-          (o) =>
-            o.sit === "Ativo" && o.mentor && mNames.includes(norm(o.mentor)),
+          (o) => o.sit === "Ativo" && mentorMatchesMember(o.mentor, m),
         ).length;
         const ens = S.logs.filter((o) => o.de === id).length;
         const apr = S.logs.filter((o) => o.para === id).length;
@@ -2093,36 +2410,81 @@
           med = tot ? pts / tot : 0;
         const im = cnt.I + cnt.M,
           eim = cnt.E + im;
-        const hasSoft =
-          sk.some(
-            (x) => "IM".includes(x.estado) && compEixo(x.comp) !== "Técnica",
-          ) ||
-          (memberId && S.logs.some((g) => g.de === memberId));
+        const lidRec = sk.find((x) => norm(x.comp) === "lideranca");
+        const lidEst = lidRec?.estado || "";
+        const big = tot >= 8;
+        const needM5 = big ? Math.ceil(tot * 0.6) : 4;
+        const needM4 = big ? 3 : 1;
+        const needIM3 = big ? Math.ceil(tot * 0.35) : 2;
         let idx = 0,
           motivo = "Menos de 2 competências avaliadas ou todas em A";
-        if (cnt.M >= 2 && im >= 5) {
+        if (
+          (big && cnt.M >= needM5 && med >= 3.3 && (!lidEst || lidEst === "M")) ||
+          (!big && cnt.M >= 4 && im >= 6)
+        ) {
           idx = 5;
-          motivo =
-            `${cnt.M} em M e ${im} em I/M` +
-            (hasSoft
-              ? " (com evidência de mentoria/gestão)"
-              : " (validar liderança e Core Values)");
-        } else if (cnt.M >= 1 && im >= 3) {
+          motivo = `${cnt.M}/${tot} em M (média ${med.toFixed(1).replace(".", ",")}) e liderança multiplicadora`;
+        } else if (
+          (big && cnt.M >= needM4 && med >= 2.55) ||
+          (!big && cnt.M >= 1 && im >= 4)
+        ) {
           idx = 4;
-          motivo =
-            `${cnt.M} em M e ${im} em I/M` +
-            (hasSoft
-              ? " (com evidência de mentoria/gestão)"
-              : " (validar liderança e Core Values)");
-        } else if (im >= 2) {
+          motivo = `${cnt.M} em M e ${im} em I/M (média ${med.toFixed(1).replace(".", ",")})`;
+        } else if (
+          (big && ((im >= needIM3 && med >= 2.05) || cnt.M >= 2)) ||
+          (!big && im >= 2 && med >= 2.0)
+        ) {
           idx = 3;
-          motivo = `${im} competências em I ou M (autonomia)`;
-        } else if (eim >= 2 && med >= 2) {
+          motivo = `${im} competências em I ou M com autonomia (média ${med.toFixed(1).replace(".", ",")})`;
+        } else if (eim >= 2 && med >= 1.55) {
           idx = 2;
-          motivo = `${eim} em E/I/M com média ≥ 2,0`;
-        } else if (tot >= 2 || med >= 1.5) {
+          motivo = `${eim} em E/I/M em execução prática (média ${med.toFixed(1).replace(".", ",")})`;
+        } else if (tot >= 2 || med >= 1.25) {
           idx = 1;
-          motivo = `${tot} competências avaliadas (média ≥ 1,5)`;
+          motivo = `${tot} competências iniciadas`;
+        }
+        // Progresso real até o próximo nível (para barra de blocos Level Up)
+        let xpPct = 100,
+          faltaTxt = "Ápice da trilha atingido (L5 Captain)";
+        const m0 = S[M].find((x) => x.id === memberId);
+        const baseIdx = m0 ? Math.max(0, L.indexOf(m0.nivel)) : idx;
+        if (baseIdx < 5) {
+          const nextIdx = baseIdx + 1;
+          if (nextIdx === 1) {
+            xpPct = Math.min(100, Math.round((tot / 2) * 100));
+            faltaTxt = `Registrar ≥ 2 competências práticas para ${L[1]}`;
+          } else if (nextIdx === 2) {
+            xpPct = Math.min(100, Math.round(((eim / 2) * 50) + (Math.min(med, 1.55) / 1.55) * 50));
+            faltaTxt = `Chegar a ≥ 2 competências em E/I/M (média ≥ 1,6) para ${L[2]}`;
+          } else if (nextIdx === 3) {
+            const p1 = Math.min(1, im / Math.max(1, needIM3));
+            const p2 = Math.min(1, Math.max(0, (med - 1.5) / (2.05 - 1.5)));
+            xpPct = Math.round((p1 * 0.6 + p2 * 0.4) * 100);
+            const fIM = Math.max(0, needIM3 - im);
+            faltaTxt = fIM > 0
+              ? `Faltam +${fIM} competência(s) em I (autonomia) para ${L[3]}`
+              : `Elevar média para ≥ 2,05 (atual ${med.toFixed(2).replace(".", ",")}) para ${L[3]}`;
+          } else if (nextIdx === 4) {
+            const p1 = Math.min(1, cnt.M / Math.max(1, needM4));
+            const p2 = Math.min(1, Math.max(0, (med - 2.0) / (2.55 - 2.0)));
+            xpPct = Math.round((p1 * 0.65 + p2 * 0.35) * 100);
+            const fM = Math.max(0, needM4 - cnt.M);
+            faltaTxt = fM > 0
+              ? `Ensinar (M) em +${fM} competência(s) (atual ${cnt.M}/${needM4}) rumo a ${L[4]}`
+              : `Consolidar média ≥ 2,55 (atual ${med.toFixed(2).replace(".", ",")}) rumo a ${L[4]}`;
+          } else if (nextIdx === 5) {
+            const p1 = Math.min(1, cnt.M / Math.max(1, needM5));
+            const p2 = Math.min(1, Math.max(0, (med - 2.55) / (3.3 - 2.55)));
+            const p3 = lidEst === "M" ? 1 : lidEst === "I" ? 0.5 : 0.2;
+            xpPct = Math.round((p1 * 0.5 + p2 * 0.3 + p3 * 0.2) * 100);
+            const parts = [];
+            if (cnt.M < needM5) parts.push(`+${needM5 - cnt.M} em M (${cnt.M}/${needM5})`);
+            if (lidEst !== "M") parts.push(`Liderança em M (hoje ${lidEst || "—"})`);
+            if (med < 3.3) parts.push(`média ≥ 3,3`);
+            faltaTxt = parts.length
+              ? `Para ${L[5]}: ${parts.join(" • ")}`
+              : `Critérios técnicos de ${L[5]} atingidos (validar capitania e sucessão)`;
+          }
         }
         return {
           idx,
@@ -2133,6 +2495,8 @@
           cnt,
           tot,
           motivo,
+          xpPct,
+          faltaTxt,
         };
       };
 
@@ -2492,7 +2856,11 @@
         MEM_FLT = "Ativos",
         INC_INAT = false,
         COMP_ORD = "area",
-        SHOW_ENC = false;
+        SHOW_ENC = false,
+        PID_VIEW = "membro",
+        PID_FOCO = "",
+        TREE_WHO = "",
+        TREE_SEL = "";
       const go = (t, fromHash = false) => {
         tab = t;
         BUSCA = "";
@@ -3172,7 +3540,7 @@
             h(
               "p",
               { style: "margin:4px 0 0" },
-              "• L0 Recruit: < 2 competências ou todas em A • L1 Trainee: ≥ 2 competências (média ≥ 1,5) • L2 Operator: ≥ 2 em E/I/M (média ≥ 2,0) • L3 Specialist: ≥ 2 em I ou M • L4 Lead: ≥ 1 em M e ≥ 3 em I/M • L5 Captain: ≥ 2 em M e ≥ 5 em I/M (L4 e L5 verificam também evidências de mentoria/gestão/Core Values).",
+              "• L0 Recruit: < 2 competências ou início em A • L1 Trainee: ≥ 2 iniciadas • L2 Operator: ≥ 2 em E/I/M (média ≥ 1,55) • L3 Specialist: ≥ 35% das competências em I/M (média ≥ 2,05) • L4 Lead: ensina (M) em ≥ 3 competências (média ≥ 2,55) • L5 Captain: ensina (M) em ≥ 60% das competências (média ≥ 3,3) com Liderança em M.",
             ),
           ),
           h(
@@ -3289,6 +3657,568 @@
         }
         importing = false;
         draw();
+      }
+
+      // Helpers de P.I.D. (estilo Quest / Ebb) e Skill Tree Inversa (Trilha até L5)
+      const AWARD_SET = new Set([
+        "connect",
+        "sustain",
+        "think",
+        "innovate",
+        "control",
+        "design",
+        "reach",
+        "motivate",
+        "inspire",
+      ]);
+      const APEX_SET = new Set(["lideranca", "capitania", "capitao geral"]);
+      const TRANS_SET = new Set([
+        "comunicacao",
+        "documentacao",
+        "organizacao",
+        "proatividade",
+        "resolucao de problemas",
+        "scout da area",
+        "trabalho em equipe",
+      ]);
+
+      const pidFoco = (o) => {
+        if (o?.foco) return o.foco;
+        const t = norm((o?.comp || "") + " " + (o?.evid || ""));
+        if (
+          /\b(cad|3d|mecan|montag|robo|kronos|biobuzz|asfalto|moros|usinag|impress)/.test(
+            t,
+          )
+        )
+          return "Engenharia";
+        if (
+          /\b(autonom|teleop|program|sensor|java|codigo|receptor|automac|premio de controle|control award)/.test(
+            t,
+          )
+        )
+          return "Programação";
+        if (
+          /\b(oratori|postag|design|identidade visual|midia|video|alcance|crianc|marketing|parceir|patrocin)/.test(
+            t,
+          )
+        )
+          return areas().find((a) => /comunica|market/i.test(a)) || "Comunicação";
+        if (/\b(scout|piloto|driveteam|arena|alianc)/.test(t))
+          return "Arena & Estratégia";
+        if (
+          /\b(lideranc|capita|gestao|portfoli|portifoli|documenta|planejamento de projetos|think|sustain)/.test(
+            t,
+          )
+        )
+          return "Liderança & Gestão";
+        return "Transversal";
+      };
+
+      const focoCol = (f) => {
+        const n = norm(f || "");
+        if (n.includes("engenh")) return "#f97316";
+        if (n.includes("program")) return "#0ea5e9";
+        if (n.includes("comunica") || n.includes("market")) return "#ec4899";
+        if (n.includes("arena") || n.includes("estrateg")) return "#10b981";
+        if (n.includes("lideran") || n.includes("gest")) return "#7b3fbe";
+        if (n.includes("premio") || n.includes("ftc")) return "#eab308";
+        return "#6366f1";
+      };
+
+      const classifySkillTier = (c) => {
+        const nc = norm(c);
+        if (APEX_SET.has(nc)) return { tier: "apex", area: "Liderança" };
+        if (AWARD_SET.has(nc) || compEixo(c) === "Core Values e Comunicação")
+          return { tier: "ftc", area: "Pilares FIRST" };
+        const ct = catOf(c);
+        const recs = S.comps.filter(
+          (x) => nm(x.membro) && x.comp.toLowerCase() === c.toLowerCase(),
+        );
+        const areaCounts = {};
+        recs.forEach((x) => {
+          const a = S[M].find((m) => m.id === x.membro)?.area;
+          if (a) areaCounts[a] = (areaCounts[a] || 0) + 1;
+        });
+        const as = Object.keys(areaCounts).sort(
+          (a, b) => areaCounts[b] - areaCounts[a],
+        );
+        if (!ct?.area && (TRANS_SET.has(nc) || as.length >= 3))
+          return { tier: "trans", area: "Transversal" };
+        return { tier: "spec", area: ct?.area || as[0] || "Geral" };
+      };
+
+      const pidMatchesComp = (p, compName) => {
+        const pc = norm(p?.comp || ""),
+           pe = norm(p?.evid || ""),
+          cn = norm(compName || "");
+        if (!pc || !cn) return false;
+        if (pc === cn || pc.includes(cn)) return true;
+        if (cn === "cad" && /\bcad\b|modelagem/.test(pc)) return true;
+        if (
+          cn === "construcao do robo" &&
+          /robo|mecan|componentes/.test(pc)
+        )
+          return true;
+        if (cn === "comunicacao" && /comunicac|oratori/.test(pc)) return true;
+        if (
+          cn === "documentacao" &&
+          /documentac|portfoli|portifoli|caderno/.test(pc + " " + pe)
+        )
+          return true;
+        if (cn === "lideranca" && /lideranc/.test(pc)) return true;
+        if (cn === "proatividade" && /proativ|autonom/.test(pc)) return true;
+        if (
+          cn === "diagramacao de postagens" &&
+          /diagramac|postag|identidade visual/.test(pc + " " + pe)
+        )
+          return true;
+        if (cn === "control" && /controle|control\b/.test(pc)) return true;
+        if (cn === "think" && /\bthink\b/.test(pc)) return true;
+        if (cn === "innovate" && /criativ|inovad/.test(pc)) return true;
+        if (cn === "scout da area" && /\bscout\b/.test(pc)) return true;
+        if (
+          cn === "projetos sociais" &&
+          /crianc|sociais|projetos novos/.test(pc)
+        )
+          return true;
+        return false;
+      };
+
+      async function togglePidStep(pid, idx) {
+        if (RO) return;
+        const etapas = (pid.etapas || []).map((s, i) =>
+          i === idx ? { ...s, ok: !s.ok } : s,
+        );
+        await put("pids", {
+          ...pid,
+          etapas,
+          v: ver(pid).map((p) => ({ ...p, etapas })),
+        });
+      }
+
+      async function addPidStep(pid, text) {
+        const t = (text || "").trim();
+        if (RO || !t) return;
+        const etapas = [...(pid.etapas || []), { t, ok: false }];
+        await put("pids", {
+          ...pid,
+          etapas,
+          v: ver(pid).map((p) => ({ ...p, etapas })),
+        });
+      }
+
+      async function removePidStep(pid, idx) {
+        if (RO) return;
+        const etapas = (pid.etapas || []).filter((_, i) => i !== idx);
+        await put("pids", {
+          ...pid,
+          etapas,
+          v: ver(pid).map((p) => ({ ...p, etapas })),
+        });
+      }
+
+      function concluirPidModal(pid) {
+        if (RO) return;
+        const resInp = h("textarea", {
+          rows: 3,
+          required: true,
+          value: pid.res || "",
+          placeholder:
+            "Descreva o que foi entregue/conquistado na prática (evidência para os juízes)…",
+        });
+        const linkInp = h("input", {
+          type: "text",
+          value: pid.link || "",
+          placeholder: "https://… (opcional: Drive, GitHub, CAD, Portfólio)",
+        });
+        const myComps = S.comps
+          .filter((c) => c.membro === pid.membro)
+          .sort((a, b) => a.comp.localeCompare(b.comp, "pt-BR"));
+        const matched = myComps.find((c) => pidMatchesComp(pid, c.comp));
+        const compSel = h(
+          "select",
+          {},
+          h("option", { value: "" }, "— Não alterar competência agora —"),
+          myComps.map((c) =>
+            h(
+              "option",
+              { value: c.id },
+              `${c.comp} (atual: ${c.estado})`,
+            ),
+          ),
+        );
+        if (matched) compSel.value = matched.id;
+        const nextEst = (e) =>
+          e === "A" ? "E" : e === "E" ? "I" : e === "I" ? "M" : "M";
+        const estSel = h(
+          "select",
+          {},
+          ["E", "I", "M"].map((v) => h("option", { value: v }, `Subir para ${v}`)),
+        );
+        if (matched && isSkill(matched)) estSel.value = nextEst(matched.estado);
+        compSel.onchange = () => {
+          const found = myComps.find((c) => c.id === compSel.value);
+          if (found && isSkill(found)) estSel.value = nextEst(found.estado);
+        };
+        const msg = h("p", { className: "bad" });
+        const saveBtn = h("button", { className: "pri" }, "✓ Confirmar conclusão");
+        const f = h(
+          "form",
+          {},
+          ...openDlg(
+            `Concluir P.I.D. — ${nm(pid.membro)}`,
+            [
+              h(
+                "div",
+                { className: "note-box" },
+                h("b", {}, pid.comp),
+                h("br"),
+                "Evidência esperada: " + (pid.evid || "—"),
+              ),
+              h("label", {}, "Resultado alcançado", resInp),
+              h("label", {}, "Link da evidência / entrega (opcional)", linkInp),
+              myComps.length > 0 &&
+                h(
+                  "div",
+                  { className: "fgrid", style: "margin-top:8px" },
+                  h("label", {}, "Evoluir competência vinculada?", compSel),
+                  h("label", {}, "Novo estado (Validado)", estSel),
+                ),
+              msg,
+            ],
+            [
+              saveBtn,
+              h(
+                "button",
+                { type: "button", onclick: () => $("d").close() },
+                "Cancelar",
+              ),
+            ],
+          ),
+        );
+        f.onsubmit = async (e) => {
+          e.preventDefault();
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Salvando…";
+          try {
+            const d = today();
+            const patch = {
+              ...bare(pid),
+              sit: "Concluído",
+              res: resInp.value.trim(),
+              link: linkInp.value.trim(),
+              data: d,
+            };
+            const vs = [...ver(pid).filter((p) => p.data != d), patch].sort(
+              (a, b) => (a.data || "").localeCompare(b.data || ""),
+            );
+            await put("pids", { ...vs.at(-1), id: pid.id, v: vs });
+            if (compSel.value) {
+              const cObj = S.comps.find((c) => c.id === compSel.value);
+              if (cObj) {
+                const cPatch = {
+                  ...bare(cObj),
+                  estado: estSel.value,
+                  status: "Validado",
+                  evid: resInp.value.trim() || cObj.evid || "",
+                  link: linkInp.value.trim() || cObj.link || "",
+                  data: d,
+                };
+                const cvs = [
+                  ...ver(cObj).filter((p) => p.data != d),
+                  cPatch,
+                ].sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+                await put("comps", { ...cvs.at(-1), id: cObj.id, v: cvs });
+              }
+            }
+            $("d").close();
+            toast("P.I.D. concluído ✓");
+          } catch (err) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "✓ Confirmar conclusão";
+            msg.textContent = "Não foi possível salvar.";
+          }
+        };
+        showDlg(f);
+      }
+
+      function renderPidCard(o, showMember = false) {
+        const foco = pidFoco(o),
+          col = focoCol(foco),
+          late = isLatePid(o),
+          steps = o.etapas || [],
+          doneSteps = steps.filter((s) => s.ok).length;
+        const stepInp = h("input", {
+          type: "text",
+          placeholder: "Adicionar subtarefa / marco rápido…",
+        });
+        const cardEl = h(
+          "div",
+          {
+            className: "q-card f" + (o.sit === "Concluído" ? " done" : ""),
+            style: `--qcol:${col}`,
+            "data-q": [
+              nm(o.membro),
+              o.comp,
+              foco,
+              o.mentor,
+              o.sit,
+              o.evid,
+              o.alvo,
+            ]
+              .filter(Boolean)
+              .join(" "),
+          },
+          h(
+            "div",
+            {},
+            h(
+              "div",
+              {
+                style:
+                  "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px",
+              },
+              h(
+                "span",
+                {
+                  className: "badge",
+                  style: `margin-left:0;border-color:${col};color:${col}`,
+                },
+                foco,
+              ),
+              h(
+                "span",
+                {},
+                o.alvo &&
+                  h(
+                    "span",
+                    { className: "badge pu", style: "margin-left:0" },
+                    "→ " + o.alvo.slice(0, 2),
+                  ),
+                h(
+                  "span",
+                  {
+                    className:
+                      "badge " +
+                      (o.sit === "Concluído"
+                        ? "ok"
+                        : late
+                          ? "bad"
+                          : ""),
+                  },
+                  o.sit === "Concluído"
+                    ? "✓ Concluído"
+                    : late
+                      ? "⚠ Prazo " + fmtDate(o.prazo)
+                      : o.prazo
+                        ? "Prazo " + fmtDate(o.prazo)
+                        : o.sit,
+                ),
+              ),
+            ),
+            h(
+              "div",
+              { style: "font-weight:700;font-size:15px;margin-top:4px" },
+              showMember ? `${nm(o.membro)} — ${o.comp}` : o.comp,
+              extLink(o.link, "🔗"),
+            ),
+            o.mentor &&
+              h(
+                "small",
+                { className: "mut" },
+                "Mentor(es): " + o.mentor,
+              ),
+            o.evid &&
+              h(
+                "p",
+                {
+                  className: "mut",
+                  style: "margin:6px 0 0;font-size:13px",
+                },
+                "Evidência: " + o.evid,
+              ),
+            o.res &&
+              h(
+                "p",
+                {
+                  style:
+                    "margin:6px 0 0;font-size:13px;color:var(--ok)",
+                },
+                "✓ Resultado: " + o.res,
+              ),
+            steps.length > 0 &&
+              h(
+                "div",
+                { style: "margin-top:8px" },
+                h(
+                  "small",
+                  { className: "mut", style: "margin-bottom:4px" },
+                  `Marcos: ${doneSteps}/${steps.length}`,
+                ),
+                steps.map((st, idx) =>
+                  h(
+                    "div",
+                    {
+                      style:
+                        "display:flex;align-items:center;justify-content:space-between;gap:4px",
+                    },
+                    h(
+                      "label",
+                      {
+                        className: "q-step" + (st.ok ? " done" : ""),
+                        style: "flex:1",
+                      },
+                      h("input", {
+                        type: "checkbox",
+                        checked: !!st.ok,
+                        disabled: RO,
+                        onchange: () => togglePidStep(o, idx),
+                      }),
+                      h("span", {}, st.t),
+                    ),
+                    !RO &&
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "sm",
+                          style:
+                            "border:0;background:transparent;padding:0 5px;min-height:22px;color:var(--mut)",
+                          title: "Remover etapa",
+                          onclick: () => removePidStep(o, idx),
+                        },
+                        "×",
+                      ),
+                  ),
+                ),
+              ),
+            !RO &&
+              o.sit === "Ativo" &&
+              h(
+                "form",
+                {
+                  className: "q-add",
+                  onsubmit: (e) => {
+                    e.preventDefault();
+                    addPidStep(o, stepInp.value);
+                  },
+                },
+                stepInp,
+                h("button", { className: "sm", type: "submit" }, "+ Etapa"),
+              ),
+          ),
+          h(
+            "div",
+            {
+              style:
+                "display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;border-top:1px solid var(--line)",
+            },
+            h("small", { className: "mut" }, br(o.data)),
+            h(
+              "div",
+              { style: "display:flex;gap:6px" },
+              !RO &&
+                o.sit === "Ativo" &&
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "sm pri",
+                    onclick: () => concluirPidModal(o),
+                  },
+                  "✓ Concluir",
+                ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "sm",
+                  onclick: () => form("pids", o),
+                },
+                RO ? "Ver" : "Editar",
+              ),
+            ),
+          ),
+        );
+        return cardEl;
+      }
+
+      function renderRadarSvg(myComps, cg, acc) {
+        const sk = myComps.filter(isSkill);
+        const val = (e) => "AEIM".indexOf(e) + 1;
+        const avgPct = (arr) =>
+          arr.length
+            ? Math.round(
+                (arr.reduce((t, x) => t + val(x.estado), 0) /
+                  (arr.length * 4)) *
+                  100,
+              )
+            : 15;
+        const spec = sk.filter((x) => classifySkillTier(x.comp).tier === "spec");
+        const trans = sk.filter(
+          (x) => classifySkillTier(x.comp).tier === "trans",
+        );
+        const ftc = sk.filter((x) => classifySkillTier(x.comp).tier === "ftc");
+        const mRatio = sk.length
+          ? Math.min(
+              100,
+              Math.round(
+                (sk.filter((x) => x.estado === "M").length /
+                  Math.max(1, Math.ceil(sk.length * 0.55))) *
+                  100,
+              ),
+            )
+          : 10;
+        const lidRec = sk.find((x) => norm(x.comp) === "lideranca");
+        const lidBase = lidRec && isSkill(lidRec) ? val(lidRec.estado) * 20 : 15;
+        const lidScore = Math.min(
+          100,
+          lidBase + Math.min(20, (cg.tit + cg.ment + cg.ens) * 6),
+        );
+        const axes = [
+          ["ESP", "Especialidade", avgPct(spec)],
+          ["TRA", "Transversal", avgPct(trans)],
+          ["FTC", "Pilares FIRST", avgPct(ftc)],
+          ["ENS", "Ensina (M)", Math.max(12, mRatio)],
+          ["LID", "Liderança", Math.max(12, lidScore)],
+        ];
+        const cx = 115,
+          cy = 102,
+          rMax = 66;
+        const pt = (i, sc) => {
+          const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+          return [
+            (cx + rMax * sc * Math.cos(a)).toFixed(1),
+            (cy + rMax * sc * Math.sin(a)).toFixed(1),
+          ];
+        };
+        const rings = [0.33, 0.66, 1]
+          .map(
+            (sc) =>
+              `<polygon points="${axes.map((_, i) => pt(i, sc).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1"/>`,
+          )
+          .join("");
+        const spokes = axes
+          .map((_, i) => {
+            const [x, y] = pt(i, 1);
+            return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+          })
+          .join("");
+        const polyPts = axes
+          .map(([, , v], i) => pt(i, Math.max(0.12, v / 100)).join(","))
+          .join(" ");
+        const labels = axes
+          .map(([sh, , v], i) => {
+            const [lx, ly] = pt(i, 1.28);
+            const [dx, dy] = pt(i, Math.max(0.12, v / 100));
+            return `<circle cx="${dx}" cy="${dy}" r="3.5" fill="${acc}"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="var(--mut)" font-size="11" font-weight="700">${sh} ${v}</text>`;
+          })
+          .join("");
+        const wrap = h("div", {
+          style: "display:flex;align-items:center;justify-content:center",
+        });
+        wrap.innerHTML = `<svg viewBox="0 0 230 205" style="width:100%;max-width:225px">${rings}${spokes}<polygon points="${polyPts}" fill="${acc}" fill-opacity="0.22" stroke="${acc}" stroke-width="2"/>${labels}</svg>`;
+        return wrap;
       }
 
       const views = {
@@ -4555,51 +5485,949 @@
         },
 
         "P.I.D."() {
-          const order = ["Ativo", "Concluído", "Não concluído"];
-          const box = groups(
-            by(
-              [...S.pids].sort(
+          const ms = S.membros
+            .filter((m) => INC_INAT || isAtivo(m))
+            .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+          const msIds = new Set(ms.map((m) => m.id));
+          const allPids = S.pids.filter((p) => msIds.has(p.membro));
+          const focos = [
+            ...new Set(allPids.map((p) => pidFoco(p)).filter(Boolean)),
+          ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+          const filtered = allPids.filter(
+            (p) => !PID_FOCO || pidFoco(p) === PID_FOCO,
+          );
+          const vwSel = h(
+            "select",
+            {
+              ariaLabel: "Agrupamento de P.I.D.",
+              onchange: (e) => {
+                PID_VIEW = e.target.value;
+                draw();
+              },
+            },
+            h("option", { value: "membro" }, "Por integrante (capacidade 0/3 a 3/3)"),
+            h("option", { value: "sit" }, "Por situação (Ativos / Concluídos)"),
+            h("option", { value: "foco" }, "Por área / foco do objetivo"),
+          );
+          vwSel.value = PID_VIEW;
+          const fcSel = h(
+            "select",
+            {
+              ariaLabel: "Filtrar por foco",
+              onchange: (e) => {
+                PID_FOCO = e.target.value;
+                draw();
+              },
+            },
+            h("option", { value: "" }, "Todos os focos / áreas"),
+            focos.map((f) => h("option", { value: f }, f)),
+          );
+          fcSel.value = PID_FOCO;
+          const inatCount = S.membros.filter((m) => !isAtivo(m)).length;
+
+          const ativosCnt = allPids.filter((p) => p.sit === "Ativo").length;
+          const concCnt = allPids.filter((p) => p.sit === "Concluído").length;
+          const lateCnt = allPids.filter(isLatePid).length;
+          const semPid = S.membros
+            .filter(isAtivo)
+            .filter(
+              (m) => !S.pids.some((p) => p.membro === m.id && p.sit === "Ativo"),
+            );
+
+          let box;
+          if (PID_VIEW === "membro") {
+            const memCards = ms
+              .map((m) => {
+                const mp = filtered
+                  .filter((p) => p.membro === m.id)
+                  .sort(
+                    (a, b) =>
+                      (a.sit === "Ativo" ? 0 : 1) -
+                        (b.sit === "Ativo" ? 0 : 1) ||
+                      (toISO(a.prazo) || "9").localeCompare(
+                        toISO(b.prazo) || "9",
+                      ),
+                  );
+                if (PID_FOCO && !mp.length) return null;
+                const actTotal = S.pids.filter(
+                  (p) => p.membro === m.id && p.sit === "Ativo",
+                ).length;
+                const doneTotal = S.pids.filter(
+                  (p) => p.membro === m.id && p.sit === "Concluído",
+                ).length;
+                const acc = m.cor || "#7b3fbe";
+                const pct = Math.round((actTotal / 3) * 100);
+                return h(
+                  "section",
+                  {
+                    style:
+                      "background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px",
+                  },
+                  h(
+                    "div",
+                    {
+                      className: "f",
+                      "data-q": [
+                        m.nome,
+                        m.apelido,
+                        m.area,
+                        m.nivel,
+                        ...mp.map(
+                          (p) =>
+                            `${p.comp} ${pidFoco(p)} ${p.mentor || ""} ${p.evid || ""}`,
+                        ),
+                      ].join(" "),
+                      style:
+                        "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:" +
+                        (mp.length ? "10px" : "0"),
+                    },
+                    h(
+                      "div",
+                      { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap" },
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "sm",
+                          style: "font-weight:700;font-size:15px",
+                          onclick: () => ficha(m),
+                        },
+                        (m.icone ? m.icone + " " : "") + m.nome,
+                      ),
+                      h("span", { className: "badge" }, m.area || "Sem área"),
+                      h("span", { className: "badge pu" }, m.nivel.slice(0, 2)),
+                      h(
+                        "span",
+                        {
+                          className:
+                            "badge " + (actTotal === 0 ? "warn" : "ok"),
+                        },
+                        `${actTotal}/3 ativos` +
+                          (doneTotal ? ` • ${doneTotal} concluído(s)` : ""),
+                      ),
+                    ),
+                    h(
+                      "div",
+                      { style: "display:flex;align-items:center;gap:8px" },
+                      h(
+                        "div",
+                        {
+                          style:
+                            "width:84px;height:10px;border-radius:6px;background:var(--line);overflow:hidden",
+                          title: `Ocupação de foco: ${actTotal} de 3 P.I.D.s ativos`,
+                        },
+                        h("div", {
+                          style: `width:${pct}%;height:100%;background:${acc}`,
+                        }),
+                      ),
+                      !RO &&
+                        actTotal < 3 &&
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            className: "sm pri",
+                            onclick: () =>
+                              form("pids", null, {
+                                membro: m.id,
+                                sit: "Ativo",
+                                alvo:
+                                  L[Math.min(5, L.indexOf(m.nivel) + 1)] || "",
+                              }),
+                          },
+                          "+ Novo P.I.D.",
+                        ),
+                    ),
+                  ),
+                  mp.length > 0
+                    ? h(
+                        "div",
+                        { className: "q-grid" },
+                        mp.map((o) => renderPidCard(o, false)),
+                      )
+                    : h(
+                        "p",
+                        { className: "mut", style: "margin:6px 0 0;font-size:13px" },
+                        "Nenhum P.I.D. registrado ainda para este integrante.",
+                      ),
+                );
+              })
+              .filter(Boolean);
+            box = h("div", {}, memCards);
+          } else if (PID_VIEW === "foco") {
+            const entries = by(filtered, (o) => pidFoco(o))
+              .sort((a, b) => a[0].localeCompare(b[0], "pt-BR"))
+              .map(([k, l]) => [
+                k,
+                l.map((o) => renderPidCard(o, true)),
+              ]);
+            box = h(
+              "div",
+              {},
+              entries.map(([t, els]) =>
+                h(
+                  "section",
+                  {},
+                  h("h2", {}, `${t} (${els.length})`),
+                  h("div", { className: "q-grid" }, els),
+                ),
+              ),
+            );
+          } else {
+            const order = ["Ativo", "Concluído", "Não concluído"];
+            const entries = by(
+              [...filtered].sort(
                 (a, b) =>
                   order.indexOf(a.sit) - order.indexOf(b.sit) ||
-                  (a.prazo || "9").localeCompare(b.prazo || "9"),
+                  (toISO(a.prazo) || "9").localeCompare(toISO(b.prazo) || "9"),
               ),
               (o) => o.sit || "Sem situação",
-            ).map(([k, l]) => [
-              k,
-              l.map((o) => {
-                const late =
-                  o.sit === "Ativo" && isISO(o.prazo) && o.prazo < today();
-                const el = item(
-                  "pids",
-                  o,
-                  nm(o.membro) + ": " + o.comp,
-                  [
-                    o.alvo && "Alvo " + o.alvo,
-                    o.prazo &&
-                      (late ? "⚠ Atrasado: " : "Prazo ") + fmtDate(o.prazo),
-                    o.mentor && "Mentor " + o.mentor,
-                  ]
-                    .filter(Boolean)
-                    .join(" • "),
-                  late,
-                  extLink(o.link),
-                );
-                el.classList.add("f");
-                el.dataset.q = [nm(o.membro), o.comp, o.mentor, o.sit].join(
-                  " ",
-                );
-                return el;
-              }),
-            ]),
+            ).map(([k, l]) => [k, l.map((o) => renderPidCard(o, true))]);
+            box = h(
+              "div",
+              {},
+              entries.map(([t, els]) =>
+                h(
+                  "section",
+                  {},
+                  h("h2", {}, `${t} (${els.length})`),
+                  h("div", { className: "q-grid" }, els),
+                ),
+              ),
+            );
+          }
+
+          return [
+            h(
+              "div",
+              { className: "note-box", style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px" },
+              h(
+                "span",
+                {},
+                h("b", {}, `${ativosCnt} P.I.D.s ativos`),
+                ` • ${concCnt} concluídos` +
+                  (lateCnt ? ` • ⚠ ${lateCnt} com prazo vencido` : "") +
+                  (semPid.length
+                    ? ` • ${semPid.length} ativo(s) sem P.I.D.: ${semPid.map((m) => m.apelido || m.nome.split(" ")[0]).join(", ")}`
+                    : " • todos os integrantes ativos possuem P.I.D."),
+              ),
+              h(
+                "span",
+                { className: "mut", style: "font-size:12.5px" },
+                "Cada objetivo pode ser de qualquer área/foco (independente da área principal da pessoa).",
+              ),
+            ),
+            h(
+              "div",
+              { className: "tools" },
+              finder(box, "Buscar por pessoa, objetivo, foco ou mentor"),
+              vwSel,
+              fcSel,
+              inatCount > 0 &&
+                h(
+                  "label",
+                  { className: "chk" },
+                  h("input", {
+                    type: "checkbox",
+                    checked: INC_INAT,
+                    onchange: (e) => {
+                      INC_INAT = e.target.checked;
+                      draw();
+                    },
+                  }),
+                  `Alumni/Inativos (${inatCount})`,
+                ),
+              add("pids", { sit: "Ativo" }, "+ Adicionar P.I.D."),
+            ),
+            box,
+          ];
+        },
+
+        "Trilha L5"() {
+          const ativos = S.membros
+            .filter(isAtivo)
+            .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+          const allMems = [...S.membros].sort((a, b) =>
+            a.nome.localeCompare(b.nome, "pt-BR"),
           );
+          const mem = TREE_WHO ? S.membros.find((m) => m.id === TREE_WHO) : null;
+          if (TREE_WHO && !mem) TREE_WHO = "";
+
+          const whoSel = h(
+            "select",
+            {
+              ariaLabel: "Modo da Skill Tree",
+              onchange: (e) => {
+                TREE_WHO = e.target.value;
+                draw();
+              },
+            },
+            h(
+              "option",
+              { value: "" },
+              `Funil da Equipe (${ativos.length} integrantes ativos → L5)`,
+            ),
+            allMems.map((m) =>
+              h(
+                "option",
+                { value: m.id },
+                `Jornada de ${m.nome} (${m.nivel.slice(0, 2)} • ${m.area || "Sem área"}${isAtivo(m) ? "" : " - " + m.ativo})`,
+              ),
+            ),
+          );
+          whoSel.value = TREE_WHO;
+
+          const allSkills = names();
+          if (!allSkills.length)
+            return [
+              h(
+                "p",
+                { className: "mut" },
+                "Cadastre competências na matriz ou no catálogo para gerar automaticamente a Skill Tree Inversa até a liderança.",
+              ),
+              h(
+                "button",
+                { className: "pri", onclick: () => go("Competências") },
+                "Ir para Competências",
+              ),
+            ];
+
+          const apexSkills = [],
+            ftcSkills = [],
+            transSkills = [],
+            specMap = new Map();
+          allSkills.forEach((c) => {
+            const cl = classifySkillTier(c);
+            if (cl.tier === "apex") apexSkills.push(c);
+            else if (cl.tier === "ftc") ftcSkills.push(c);
+            else if (cl.tier === "trans") transSkills.push(c);
+            else {
+              specMap.set(cl.area, [...(specMap.get(cl.area) || []), c]);
+            }
+          });
+
+          if (!TREE_SEL || (TREE_SEL !== "__L5__" && !allSkills.includes(TREE_SEL)))
+            TREE_SEL = "__L5__";
+
+          const memComps = mem
+            ? S.comps.filter((c) => c.membro === mem.id)
+            : [];
+          const memSg = mem ? sugNivel(memComps, mem.id) : null;
+          const memPids = mem
+            ? S.pids.filter((p) => p.membro === mem.id)
+            : S.pids.filter((p) => ativos.some((m) => m.id === p.membro));
+
+          const mkNode = (c) => {
+            const activePids = memPids.filter(
+              (p) => p.sit === "Ativo" && pidMatchesComp(p, c),
+            );
+            const isSel = TREE_SEL === c;
+            if (mem) {
+              const rec = memComps.find(
+                (x) => x.comp.toLowerCase() === c.toLowerCase(),
+              );
+              const est = rec?.estado || "";
+              const cls =
+                "st-node " +
+                (est === "M"
+                  ? "m-M"
+                  : est === "I"
+                    ? "m-I"
+                    : est === "E"
+                      ? "m-E"
+                      : "m-A") +
+                (activePids.length ? " in-pid" : "") +
+                (isSel ? " sel" : "");
+              return h(
+                "button",
+                {
+                  type: "button",
+                  className: cls,
+                  onclick: () => {
+                    TREE_SEL = c;
+                    draw();
+                  },
+                },
+                h("span", {}, c),
+                h(
+                  "b",
+                  { style: "font-size:12px;opacity:.9" },
+                  (activePids.length ? "◎ " : "") + (est || "—"),
+                ),
+              );
+            } else {
+              const imCnt = who(c);
+              const mCnt = ativos.filter((m) =>
+                S.comps.some(
+                  (x) =>
+                    x.membro === m.id &&
+                    x.comp.toLowerCase() === c.toLowerCase() &&
+                    x.estado === "M",
+                ),
+              ).length;
+              const meta = compMeta(c);
+              const cls =
+                "st-node " +
+                (mCnt >= 2 ? "m-M" : imCnt >= meta ? "m-I" : imCnt === 1 ? "m-E" : "m-none") +
+                (activePids.length ? " in-pid" : "") +
+                (isSel ? " sel" : "");
+              return h(
+                "button",
+                {
+                  type: "button",
+                  className: cls,
+                  onclick: () => {
+                    TREE_SEL = c;
+                    draw();
+                  },
+                },
+                h("span", {}, c),
+                h(
+                  "small",
+                  {
+                    style:
+                      "font-weight:700;color:" +
+                      (mCnt >= 2
+                        ? "inherit"
+                        : imCnt < meta
+                          ? "var(--bad)"
+                          : "var(--pu)"),
+                  },
+                  `${imCnt} I/M` +
+                    (mCnt ? ` (${mCnt}M)` : "") +
+                    (activePids.length ? ` • ◎${activePids.length}` : ""),
+                ),
+              );
+            }
+          };
+
+          // Nó central/topo L5 Captain
+          const l5ReadyMems = ativos.filter(
+            (m) =>
+              L.indexOf(m.nivel) >= 5 ||
+              sugNivel(
+                S.comps.filter((c) => c.membro === m.id),
+                m.id,
+              ).idx >= 5,
+          );
+          const l4ReadyMems = ativos.filter(
+            (m) =>
+              L.indexOf(m.nivel) === 4 ||
+              sugNivel(
+                S.comps.filter((c) => c.membro === m.id),
+                m.id,
+              ).idx === 4,
+          );
+          const crownUnlocked = mem
+            ? L.indexOf(mem.nivel) >= 5 || memSg.idx >= 5
+            : l5ReadyMems.length >= 1;
+          const crownBtn = h(
+            "button",
+            {
+              type: "button",
+              className:
+                "st-node apex " +
+                (crownUnlocked ? "m-M" : "m-I") +
+                (TREE_SEL === "__L5__" ? " sel" : ""),
+              onclick: () => {
+                TREE_SEL = "__L5__";
+                draw();
+              },
+            },
+            "👑 L5 Captain — Liderança da Equipe",
+            h(
+              "span",
+              { className: "badge", style: "background:var(--card);color:var(--ink)" },
+              mem
+                ? `${memSg.xpPct}% do próximo passo`
+                : `${l5ReadyMems.length} L5 • ${l4ReadyMems.length} L4 na base`,
+            ),
+          );
+
+          // Painel lateral de inspeção e ação rápida
+          let inspector;
+          if (TREE_SEL === "__L5__") {
+            inspector = h(
+              "div",
+              { className: "st-panel" },
+              h("small", { className: "mut" }, "ÁPICE CONVERGENTE"),
+              h("h3", { style: "margin:4px 0 8px;color:var(--ink);font-size:17px" }, "👑 L5 Captain — Liderança Geral"),
+              h(
+                "p",
+                { className: "mut", style: "font-size:13px" },
+                "Todas as áreas da equipe convergem para cá: o integrante domina sua especialidade (I), sustenta a base transversal, multiplica conhecimento ensinando (≥ 60% das competências em M, com Liderança em M) e prepara sucessores via P.I.D.",
+              ),
+              mem
+                ? [
+                    h(
+                      "div",
+                      { className: "note-box" },
+                      h("b", {}, `${mem.nome}: `),
+                      `Oficial ${mem.nivel} • Sugerido ${memSg.nivel}`,
+                      h("br"),
+                      `Multiplicação atual: ${memSg.cnt.M}/${memSg.tot} em M • Média ${memSg.med.toFixed(2).replace(".", ",")}`,
+                      h("br"),
+                      h("span", { style: "color:var(--pu);font-weight:600" }, memSg.faltaTxt),
+                    ),
+                    !RO &&
+                      S.pids.filter((p) => p.membro === mem.id && p.sit === "Ativo").length < 3 &&
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "pri",
+                          style: "width:100%;margin-top:6px",
+                          onclick: () =>
+                            form("pids", null, {
+                              membro: mem.id,
+                              comp: "Desenvolvimento de liderança e sucessão",
+                              foco: "Liderança & Gestão",
+                              alvo: L[Math.min(5, L.indexOf(mem.nivel) + 1)],
+                              sit: "Ativo",
+                            }),
+                        },
+                        "⚡ Criar P.I.D. rumo à Liderança",
+                      ),
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "sm",
+                        style: "width:100%;margin-top:6px",
+                        onclick: () => ficha(mem),
+                      },
+                      "Abrir ficha completa de " + (mem.apelido || mem.nome.split(" ")[0]),
+                    ),
+                  ]
+                : [
+                    h("h3", {}, `Capitães L5 ativos (${l5ReadyMems.length})`),
+                    l5ReadyMems.length
+                      ? l5ReadyMems.map((m) =>
+                          h(
+                            "button",
+                            {
+                              type: "button",
+                              className: "row",
+                              onclick: () => {
+                                TREE_WHO = m.id;
+                                draw();
+                              },
+                            },
+                            m.nome,
+                            h(
+                              "small",
+                              {},
+                              `${m.area} • ${m.nivel}` +
+                                (stays(m.id)
+                                  ? ` • fica após ${br(prox())}`
+                                  : ` • sai em ${br(m.saida)}`),
+                            ),
+                          ),
+                        )
+                      : h("p", { className: "mut" }, "Nenhum L5 ativo no momento."),
+                    h("h3", {}, `Pipeline imediato — L4 Leads (${l4ReadyMems.length})`),
+                    l4ReadyMems.length
+                      ? l4ReadyMems.map((m) => {
+                          const sg = sugNivel(
+                            S.comps.filter((c) => c.membro === m.id),
+                            m.id,
+                          );
+                          return h(
+                            "button",
+                            {
+                              type: "button",
+                              className: "row",
+                              onclick: () => {
+                                TREE_WHO = m.id;
+                                draw();
+                              },
+                            },
+                            m.nome + (stays(m.id) ? " ✓ fica" : ""),
+                            h(
+                              "small",
+                              {},
+                              `${m.area} • ${sg.cnt.M}/${sg.tot} em M • ${sg.faltaTxt}`,
+                            ),
+                          );
+                        })
+                      : h("p", { className: "mut" }, "Nenhum L4 ativo no momento."),
+                  ],
+            );
+          } else {
+            const c = TREE_SEL;
+            const cl = classifySkillTier(c);
+            const tierLabels = {
+              apex: "Ápice · Liderança (L5)",
+              ftc: "Convergência · Pilares FIRST & Multiplicação (L4)",
+              trans: "Tronco · Autonomia Transversal (L3)",
+              spec: `Raiz de Especialidade · ${cl.area} (L1 → L3)`,
+            };
+            const mentorsM = ativos.filter((m) =>
+              S.comps.some(
+                (x) =>
+                  x.membro === m.id &&
+                  x.comp.toLowerCase() === c.toLowerCase() &&
+                  x.estado === "M",
+              ),
+            );
+            const indepI = ativos.filter((m) =>
+              S.comps.some(
+                (x) =>
+                  x.membro === m.id &&
+                  x.comp.toLowerCase() === c.toLowerCase() &&
+                  x.estado === "I",
+              ),
+            );
+            const learnAE = ativos.filter((m) =>
+              S.comps.some(
+                (x) =>
+                  x.membro === m.id &&
+                  x.comp.toLowerCase() === c.toLowerCase() &&
+                  ("AE".includes(x.estado) || x.estado === "★"),
+              ),
+            );
+            const linkedPids = memPids.filter((p) => pidMatchesComp(p, c));
+            const sugMentor = mentorsM[0]?.nome || "";
+
+            if (mem) {
+              const rec = memComps.find(
+                (x) => x.comp.toLowerCase() === c.toLowerCase(),
+              );
+              const actCnt = S.pids.filter(
+                (p) => p.membro === mem.id && p.sit === "Ativo",
+              ).length;
+              inspector = h(
+                "div",
+                { className: "st-panel" },
+                h("small", { className: "mut" }, tierLabels[cl.tier]),
+                h("h3", { style: "margin:4px 0 6px;color:var(--ink);font-size:17px" }, c),
+                h(
+                  "p",
+                  { style: "margin:4px 0 8px" },
+                  "Estado atual de ",
+                  h("b", {}, mem.apelido || mem.nome.split(" ")[0]),
+                  ": ",
+                  h(
+                    "span",
+                    { className: "badge pu" },
+                    rec ? `${rec.estado} (${rec.status})` : "Não avaliada",
+                  ),
+                ),
+                rec?.evid &&
+                  h("p", { className: "mut", style: "font-size:13px" }, "Evidência: " + rec.evid),
+                !RO &&
+                  h(
+                    "div",
+                    { style: "margin:8px 0" },
+                    h("small", { className: "mut", style: "display:block;margin-bottom:4px" }, "Atualizar estado rápido:"),
+                    h(
+                      "div",
+                      { style: "display:flex;gap:5px;flex-wrap:wrap" },
+                      ["★", "A", "E", "I", "M"].map((st) =>
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            className:
+                              "sm" + (rec?.estado === st ? " pri" : ""),
+                            onclick: async () => {
+                              const d = today();
+                              const id = mem.id + "_" + slug(c);
+                              const base = rec || {
+                                membro: mem.id,
+                                comp: c,
+                              };
+                              const patch = {
+                                ...bare(base),
+                                membro: mem.id,
+                                comp: c,
+                                estado: st,
+                                status: "Validado",
+                                data: d,
+                              };
+                              const vs = [
+                                ...(rec ? ver(rec).filter((p) => p.data != d) : []),
+                                patch,
+                              ].sort((a, b) =>
+                                (a.data || "").localeCompare(b.data || ""),
+                              );
+                              await put("comps", { ...vs.at(-1), id, v: vs });
+                              toast(`${c} → ${st} ✓`);
+                            },
+                          },
+                          st,
+                        ),
+                      ),
+                      rec &&
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            className: "sm",
+                            onclick: () => form("comps", rec),
+                          },
+                          "Detalhes",
+                        ),
+                    ),
+                  ),
+                mentorsM.filter((m) => m.id !== mem.id).length > 0 &&
+                  h(
+                    "p",
+                    { className: "mut", style: "font-size:12.5px" },
+                    "Podem mentorar (M): " +
+                      mentorsM
+                        .filter((m) => m.id !== mem.id)
+                        .map((m) => m.apelido || m.nome.split(" ")[0])
+                        .join(", "),
+                  ),
+                linkedPids.length > 0 && [
+                  h("h3", {}, `P.I.D.s vinculados (${linkedPids.length})`),
+                  linkedPids.map((p) =>
+                    item(
+                      "pids",
+                      p,
+                      p.comp,
+                      `${p.sit}${p.prazo ? " • Prazo " + fmtDate(p.prazo) : ""}`,
+                      isLatePid(p),
+                    ),
+                  ),
+                ],
+                !RO &&
+                  rec?.estado !== "M" &&
+                  (actCnt < 3
+                    ? h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "pri",
+                          style: "width:100%;margin-top:8px",
+                          onclick: () =>
+                            form("pids", null, {
+                              membro: mem.id,
+                              comp: c,
+                              foco:
+                                cl.tier === "spec"
+                                  ? cl.area
+                                  : cl.tier === "ftc"
+                                    ? "Prêmios FTC"
+                                    : cl.tier === "apex"
+                                      ? "Liderança & Gestão"
+                                      : "Transversal",
+                              alvo: L[Math.min(5, L.indexOf(mem.nivel) + 1)],
+                              mentor:
+                                mentorsM.find((m) => m.id !== mem.id)?.nome ||
+                                "",
+                              sit: "Ativo",
+                            }),
+                        },
+                        `⚡ Criar P.I.D. de ${c}`,
+                      )
+                    : h(
+                        "p",
+                        { className: "mut", style: "font-size:12.5px;margin-top:8px" },
+                        "Este integrante já possui 3 P.I.D.s ativos (conclua um para abrir espaço).",
+                      )),
+              );
+            } else {
+              const actPids = linkedPids.filter((p) => p.sit === "Ativo");
+              inspector = h(
+                "div",
+                { className: "st-panel" },
+                h("small", { className: "mut" }, tierLabels[cl.tier]),
+                h("h3", { style: "margin:4px 0 6px;color:var(--ink);font-size:17px" }, c),
+                h(
+                  "p",
+                  { className: "mut", style: "font-size:13px" },
+                  `Cobertura atual: ${who(c)} de ${compMeta(c)} pessoas em I/M.`,
+                ),
+                h("h3", {}, `Multiplicadores em M (${mentorsM.length})`),
+                h(
+                  "p",
+                  { style: "font-size:13px;margin:2px 0 8px" },
+                  mentorsM.length
+                    ? mentorsM.map((m) => m.nome).join(", ")
+                    : "Ninguém em M ainda — prioridade formar multiplicador!",
+                ),
+                h("h3", {}, `Independentes em I (${indepI.length})`),
+                h(
+                  "p",
+                  { style: "font-size:13px;margin:2px 0 8px" },
+                  indepI.length ? indepI.map((m) => m.nome).join(", ") : "—",
+                ),
+                h("h3", {}, `Aprendendo A/E ou ★ (${learnAE.length})`),
+                h(
+                  "p",
+                  { className: "mut", style: "font-size:13px;margin:2px 0 8px" },
+                  learnAE.length ? learnAE.map((m) => m.nome).join(", ") : "—",
+                ),
+                actPids.length > 0 && [
+                  h("h3", {}, `◎ Em P.I.D. ativo agora (${actPids.length})`),
+                  actPids.map((p) =>
+                    item(
+                      "pids",
+                      p,
+                      `${nm(p.membro)}: ${p.comp}`,
+                      p.mentor ? "Mentor: " + p.mentor : "Sem mentor",
+                      isLatePid(p),
+                    ),
+                  ),
+                ],
+                !RO &&
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "pri",
+                      style: "width:100%;margin-top:8px",
+                      onclick: () =>
+                        form("pids", null, {
+                          comp: c,
+                          foco:
+                            cl.tier === "spec"
+                              ? cl.area
+                              : cl.tier === "ftc"
+                                ? "Prêmios FTC"
+                                : "Transversal",
+                          mentor: sugMentor,
+                          sit: "Ativo",
+                        }),
+                    },
+                    "⚡ Criar P.I.D. para esta competência",
+                  ),
+              );
+            }
+          }
+
+          const areaOrder = [...areas(), "Geral"];
+          const specEntries = [...specMap.entries()].sort((a, b) => {
+            if (mem && a[0] === mem.area) return -1;
+            if (mem && b[0] === mem.area) return 1;
+            const ia = areaOrder.indexOf(a[0]),
+              ib = areaOrder.indexOf(b[0]);
+            return (
+              (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) ||
+              a[0].localeCompare(b[0], "pt-BR")
+            );
+          });
+
           return [
             h(
               "div",
               { className: "tools" },
-              finder(box, "Buscar por pessoa, competência ou mentor"),
-              add("pids"),
+              whoSel,
+              mem &&
+                h(
+                  "button",
+                  { onclick: () => ficha(mem) },
+                  "Abrir ficha de " + (mem.apelido || mem.nome.split(" ")[0]),
+                ),
+              !RO && add("pids", mem ? { membro: mem.id, sit: "Ativo" } : { sit: "Ativo" }, "+ Novo P.I.D."),
             ),
-            box,
+            h(
+              "p",
+              { className: "mut", style: "margin:0 0 10px" },
+              "Skill Tree Inversa (de baixo para cima): qualquer integrante começa nas raízes práticas de área, consolida a base transversal (L3), expande para visão FIRST + ensino M (L4) e converge até a Liderança da Equipe (L5). Borda tracejada laranja (◎) = em P.I.D. ativo.",
+            ),
+            h(
+              "div",
+              { className: "st-wrap" },
+              h(
+                "div",
+                { className: "st-pyramid" },
+                // Tier 1 (Top Apex): L5 Captain
+                h(
+                  "div",
+                  { className: "st-tier", style: "border-style:solid;border-color:var(--pu)" },
+                  h(
+                    "div",
+                    { className: "st-tier-hd" },
+                    h("span", {}, "4. Núcleo Convergente · Capitania (L5)"),
+                    h("span", {}, "Ensina ≥ 60% (M) + Sucessão"),
+                  ),
+                  h(
+                    "div",
+                    { className: "st-nodes" },
+                    crownBtn,
+                    apexSkills.map(mkNode),
+                  ),
+                ),
+                h("div", { className: "st-arrow" }, "▲ converge para liderança geral ▲"),
+                // Tier 2: L4 Lead (FIRST Pillars & Multiplication M)
+                ftcSkills.length > 0 && [
+                  h(
+                    "div",
+                    { className: "st-tier" },
+                    h(
+                      "div",
+                      { className: "st-tier-hd" },
+                      h("span", {}, "3. Visão Sistêmica FIRST & Multiplicação (L4 Lead)"),
+                      h("span", {}, "≥ 3 competências em M + Pilares FTC"),
+                    ),
+                    h("div", { className: "st-nodes" }, ftcSkills.map(mkNode)),
+                  ),
+                  h("div", { className: "st-arrow" }, "▲ visão além da própria área ▲"),
+                ],
+                // Tier 3: L3 Specialist (Transversal Autonomy)
+                transSkills.length > 0 && [
+                  h(
+                    "div",
+                    { className: "st-tier" },
+                    h(
+                      "div",
+                      { className: "st-tier-hd" },
+                      h("span", {}, "2. Tronco Operacional · Autonomia Transversal (L3 Specialist)"),
+                      h("span", {}, "Execução independente (I) em equipe"),
+                    ),
+                    h("div", { className: "st-nodes" }, transSkills.map(mkNode)),
+                  ),
+                  h("div", { className: "st-arrow" }, "▲ base comum de todas as áreas ▲"),
+                ],
+                // Tier 4 (Base Roots): Area Specialties
+                h(
+                  "div",
+                  { className: "st-tier" },
+                  h(
+                    "div",
+                    { className: "st-tier-hd" },
+                    h("span", {}, "1. Raízes por Área · Domínio Técnico Inicial (L0/L1 → L3)"),
+                    h("span", {}, "Entradas especializadas"),
+                  ),
+                  h(
+                    "div",
+                    { className: "grid", style: "margin-top:4px" },
+                    specEntries.map(([aName, skills]) =>
+                      h(
+                        "div",
+                        {
+                          className: "k",
+                          style:
+                            "padding:9px 10px" +
+                            (mem && mem.area === aName
+                              ? ";border-color:var(--pu)"
+                              : ""),
+                        },
+                        h(
+                          "small",
+                          {
+                            style:
+                              "font-weight:700;color:" +
+                              focoCol(aName) +
+                              ";margin-bottom:6px",
+                          },
+                          aName + (mem && mem.area === aName ? " ★ área principal" : ""),
+                        ),
+                        h(
+                          "div",
+                          { className: "st-nodes", style: "justify-content:flex-start" },
+                          skills.map(mkNode),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              inspector,
+            ),
           ];
         },
 
@@ -4891,9 +6719,7 @@
           (f) => !f.resolvida && f.risco,
         ).length;
         const gapZeros = S.cat.filter((c) => who(c.nome) === 0).length;
-        const latePids = S.pids.filter(
-          (p) => p.sit === "Ativo" && isISO(p.prazo) && p.prazo < today(),
-        ).length;
+        const latePids = S.pids.filter(isLatePid).length;
         const navBadge = (k) =>
           k === "Sucessão"
             ? openRisks
@@ -4993,6 +6819,21 @@
         const showOnb = isAtivo(x) && (L.indexOf(x.nivel) <= 1 || !onbDone);
         const showOff =
           nearExit || !isAtivo(x) || Object.values(x.off || {}).some(Boolean);
+        const acc = x.cor || "#7b3fbe";
+        const myPids = mine("pids", "membro").sort(
+          (a, b) =>
+            (a.sit === "Ativo" ? 0 : 1) - (b.sit === "Ativo" ? 0 : 1) ||
+            (toISO(a.prazo) || "9").localeCompare(toISO(b.prazo) || "9"),
+        );
+        const actPidsCnt = myPids.filter((p) => p.sit === "Ativo").length;
+        const donePidsCnt = myPids.filter((p) => p.sit === "Concluído").length;
+        const filledBlocks = Math.round((sg.xpPct / 100) * 14);
+        const initials = (x.nome || "?")
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0])
+          .join("")
+          .toUpperCase();
 
         $("m").replaceChildren(
           h(
@@ -5006,115 +6847,210 @@
                 { onclick: () => go("Fichas") },
                 "← Voltar para Fichas",
               ),
-              !RO &&
+              h(
+                "div",
+                { className: "top-act" },
                 h(
-                  "div",
-                  { className: "top-act" },
+                  "button",
+                  {
+                    className: "sm",
+                    onclick: () => {
+                      TREE_WHO = x.id;
+                      go("Trilha L5");
+                    },
+                  },
+                  "🌳 Ver na Trilha L5 →",
+                ),
+                !RO &&
                   x.status === "Estimado" &&
-                    h(
-                      "button",
-                      {
-                        className: "sm pri",
-                        onclick: () =>
-                          quickValidate(
-                            M,
-                            x,
-                            localStorage.getItem("ftc_eval") || "",
-                          ),
-                      },
-                      "Validar nível ✓",
-                    ),
+                  h(
+                    "button",
+                    {
+                      className: "sm pri",
+                      onclick: () =>
+                        quickValidate(
+                          M,
+                          x,
+                          localStorage.getItem("ftc_eval") || "",
+                        ),
+                    },
+                    "Validar nível ✓",
+                  ),
+                !RO &&
                   h(
                     "button",
                     { onclick: () => form(M, x) },
                     "Editar ficha e nível",
                   ),
-                ),
+              ),
             ),
 
+            // Card estilo Level Up + Radar 5 Eixos
             h(
               "div",
-              { className: "prof" },
+              { className: "lu-card prof", style: `--acc:${acc}` },
               h(
                 "div",
-                { className: "prof-top" },
+                { className: "lu-grid" },
                 h(
                   "div",
                   {},
                   h(
-                    "h2",
-                    { style: "margin:0" },
-                    x.nome,
-                    x.apelido &&
-                      h(
-                        "span",
-                        {
-                          className: "mut",
-                          style: "display:inline;font-weight:400",
-                        },
-                        ` (${x.apelido})`,
-                      ),
+                    "div",
+                    {
+                      style:
+                        "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px",
+                    },
                     h(
                       "span",
                       {
-                        className:
-                          "badge " +
-                          (isAtivo(x) ? "ok" : isAlumni(x) ? "pu" : ""),
+                        className: "badge",
+                        style: `margin-left:0;border-color:${acc};color:${acc}`,
                       },
-                      x.ativo || "Ativo",
+                      x.nivel.toUpperCase() + " • " + x.status.toUpperCase(),
                     ),
-                    papeisDoMembro(x.id).map((p) =>
-                      h("span", { className: "badge pu" }, "🎮 " + p),
-                    ),
-                    cg.sobrecarga &&
+                    !RO &&
                       h(
-                        "span",
-                        { className: "badge warn" },
-                        "⚠ Alta concentração",
-                      ),
-                    stale &&
-                      h(
-                        "span",
-                        { className: "badge warn" },
-                        `⏳ ${diasDesde(x.data)}d sem revisão`,
+                        "div",
+                        { className: "lu-dots", title: "Personalizar cor da ficha" },
+                        LU_COLORS.map((c) =>
+                          h("button", {
+                            type: "button",
+                            className: "lu-dot" + (acc === c ? " on" : ""),
+                            style: `background:${c}`,
+                            onclick: async () => {
+                              await put(M, {
+                                ...x,
+                                cor: c,
+                                v: ver(x).map((p) => ({ ...p, cor: c })),
+                              });
+                            },
+                          }),
+                        ),
                       ),
                   ),
                   h(
-                    "p",
-                    { className: "mut", style: "margin:4px 0 0" },
-                    [
-                      x.area || "Sem área principal",
-                      x.sec && "Secundárias: " + x.sec,
-                      x.serie,
-                      x.disp && x.disp + "h/semana",
-                    ]
-                      .filter(Boolean)
-                      .join(" • "),
+                    "div",
+                    { style: "display:flex;align-items:center;gap:12px" },
+                    h(
+                      "div",
+                      {
+                        className: "lu-av",
+                        title: RO ? x.nome : "Clique para trocar o ícone da ficha",
+                        onclick: async () => {
+                          if (RO) return;
+                          const idx = LU_ICONS.indexOf(x.icone);
+                          const nextIc =
+                            idx + 1 >= LU_ICONS.length
+                              ? ""
+                              : LU_ICONS[idx + 1];
+                          await put(M, {
+                            ...x,
+                            icone: nextIc,
+                            v: ver(x).map((p) => ({ ...p, icone: nextIc })),
+                          });
+                        },
+                      },
+                      x.icone || initials,
+                    ),
+                    h(
+                      "div",
+                      { style: "min-width:0;flex:1" },
+                      h(
+                        "h2",
+                        { style: "margin:0" },
+                        x.nome,
+                        x.apelido &&
+                          h(
+                            "span",
+                            {
+                              className: "mut",
+                              style: "display:inline;font-weight:400",
+                            },
+                            ` (${x.apelido})`,
+                          ),
+                      ),
+                      h(
+                        "div",
+                        { style: "margin-top:3px" },
+                        h(
+                          "span",
+                          {
+                            className:
+                              "badge " +
+                              (isAtivo(x) ? "ok" : isAlumni(x) ? "pu" : ""),
+                            style: "margin-left:0",
+                          },
+                          x.ativo || "Ativo",
+                        ),
+                        x.titulo &&
+                          h("span", { className: "badge pu" }, x.titulo),
+                        papeisDoMembro(x.id).map((p) =>
+                          h("span", { className: "badge pu" }, "🎮 " + p),
+                        ),
+                        cg.sobrecarga &&
+                          h(
+                            "span",
+                            { className: "badge warn" },
+                            "⚠ Alta concentração",
+                          ),
+                        stale &&
+                          h(
+                            "span",
+                            { className: "badge warn" },
+                            `⏳ ${diasDesde(x.data)}d sem revisão`,
+                          ),
+                      ),
+                      h(
+                        "p",
+                        { className: "mut", style: "margin:4px 0 0;font-size:13.5px" },
+                        [
+                          x.area || "Sem área principal",
+                          x.sec && "Secundárias: " + x.sec,
+                          x.serie,
+                          x.disp && x.disp + "h/semana",
+                          x.avaliador && "Avaliado por " + x.avaliador,
+                          x.data && "em " + br(x.data),
+                        ]
+                          .filter(Boolean)
+                          .join(" • "),
+                      ),
+                    ),
                   ),
-                ),
-                h(
-                  "div",
-                  { style: "text-align:right" },
-                  h("b", { style: "font-size:18px;color:var(--pu)" }, x.nivel),
+                  // Barra de progresso em blocos até o próximo nível
                   h(
-                    "small",
-                    { className: "mut" },
-                    x.status +
-                      (x.avaliador ? " por " + x.avaliador : "") +
-                      (x.data ? " em " + br(x.data) : ""),
+                    "div",
+                    { style: "margin-top:10px" },
+                    h(
+                      "div",
+                      { className: "xp-bar", title: `${sg.xpPct}% do próximo degrau` },
+                      Array.from({ length: 14 }, (_, i) =>
+                        h("i", { className: i < filledBlocks ? "on" : "" }),
+                      ),
+                    ),
+                    h(
+                      "div",
+                      {
+                        style:
+                          "display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);gap:8px;flex-wrap:wrap",
+                      },
+                      h("span", {}, sg.faltaTxt),
+                      h("b", { style: `color:${acc}` }, `${sg.xpPct}%`),
+                    ),
                   ),
+                  x.just &&
+                    h(
+                      "p",
+                      {
+                        className: "mut",
+                        style: "margin:8px 0 0;font-size:13.5px",
+                      },
+                      "“" + x.just + "”",
+                    ),
                 ),
+                // Coluna direita: Radar Pentagonal SVG
+                renderRadarSvg(myComps, cg, acc),
               ),
-              ladder(x.nivel),
-              x.just &&
-                h(
-                  "p",
-                  {
-                    className: "mut",
-                    style: "margin:8px 0 0;font-size:13.5px",
-                  },
-                  "“" + x.just + "”",
-                ),
               h(
                 "div",
                 { className: "prof-meta" },
@@ -5124,7 +7060,7 @@
                   h("small", {}, "Entrada / Temporadas"),
                   [
                     x.entrada || "Não informada",
-                    x.temporadas && `(${x.temporadas})`,
+                    x.temporadas && `(${x.temporadas} temp.)`,
                   ]
                     .filter(Boolean)
                     .join(" "),
@@ -5175,6 +7111,68 @@
                 OFF_ITEMS,
                 nearExit,
               ),
+
+            // Seção P.I.D. com Bateria Ebb + Quests interativas logo no topo da Ficha!
+            h(
+              "h2",
+              {},
+              `P.I.D. — Plano Individual de Desenvolvimento (${actPidsCnt}/3 ativos • ${donePidsCnt} concluídos)`,
+            ),
+            h(
+              "div",
+              { className: "ebb-bat", style: `--acc:${acc}` },
+              h(
+                "div",
+                {},
+                h(
+                  "span",
+                  { className: "ebb-pct" },
+                  `${Math.round((actPidsCnt / 3) * 100)}%`,
+                ),
+                h(
+                  "small",
+                  { className: "mut" },
+                  actPidsCnt >= 3
+                    ? "Foco cheio (3/3 ativos)"
+                    : `${3 - actPidsCnt} slot(s) livre(s)`,
+                ),
+              ),
+              h(
+                "div",
+                { className: "ebb-shell" },
+                h("div", {
+                  className: "ebb-fill",
+                  style: `width:${Math.max(4, Math.round((actPidsCnt / 3) * 100))}%`,
+                }),
+              ),
+              !RO &&
+                actPidsCnt < 3 &&
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "pri",
+                    onclick: () =>
+                      form("pids", null, {
+                        membro: x.id,
+                        sit: "Ativo",
+                        alvo: L[Math.min(5, L.indexOf(x.nivel) + 1)] || "",
+                      }),
+                  },
+                  "+ Novo P.I.D.",
+                ),
+            ),
+            myPids.length > 0
+              ? h(
+                  "div",
+                  { className: "q-grid" },
+                  myPids.map((o) => renderPidCard(o, false)),
+                )
+              : h(
+                  "p",
+                  { className: "mut" },
+                  "Nenhum P.I.D. registrado ainda. Clique em “+ Novo P.I.D.” ou escolha um passo na Trilha L5.",
+                ),
 
             h(
               "h2",
@@ -5243,29 +7241,6 @@
                     "Lançar situação inicial",
                   ),
               ),
-
-            h("h2", {}, `P.I.D. (${mine("pids", "membro").length})`),
-            grid(mine("pids", "membro"), (o) => {
-              const late =
-                o.sit === "Ativo" && isISO(o.prazo) && o.prazo < today();
-              return item(
-                "pids",
-                o,
-                o.comp,
-                [
-                  o.sit,
-                  o.alvo && "Alvo " + o.alvo,
-                  o.prazo &&
-                    (late ? "⚠ Atrasado: " : "Prazo ") + fmtDate(o.prazo),
-                  o.mentor && "Mentor " + o.mentor,
-                ]
-                  .filter(Boolean)
-                  .join(" • "),
-                late,
-                extLink(o.link),
-              );
-            }),
-            !RO && h("p", {}, add("pids", { membro: x.id })),
 
             h("h2", {}, `Responsabilidades (${myResps.length})`),
             grid(myResps, (o) => {
