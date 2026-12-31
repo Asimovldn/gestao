@@ -3318,6 +3318,7 @@
         CRONO_GANTT_MODE = "semanas",
         CRONO_AREA = "",
         CRONO_FLT = "todas",
+        CRONO_RESP = "",
         CRONO_OPEN_W = "";
       const go = (t, fromHash = false) => {
         tab = t;
@@ -5193,6 +5194,216 @@
         return { tot, done, pct };
       };
 
+      const isReplanTask = (t) =>
+        !!(t?.replan || /^\[replanejad[oa]\]\s*/i.test(t?.t || ""));
+      const cleanTaskText = (t) =>
+        (t?.t || "").replace(/^\[replanejad[oa]\]\s*/i, "");
+
+      // Classificação automática ou manual dos Quality Gates (Marcos, Freeze Gates, Simulações, Competição)
+      const MARCO_TYPES = [
+        ["", "Sem marco especial"],
+        ["marco", "◆ Marco de Projeto (Stage-Gate)"],
+        ["freeze", "❄️ Congelamento (Freeze Gate inegociável)"],
+        ["sim", "🎤 Simulação / Juiz Simulado / Scrimmage"],
+        ["comp", "🏆 Competição Oficial"],
+      ];
+      const gateKindOf = (w) => {
+        if (w?.marcoTipo) return w.marcoTipo;
+        const txt = norm(
+          (w?.semana || "") +
+            " " +
+            (w?.criterios || []).map((c) => c.t).join(" "),
+        );
+        if (/\b(nacional|regional|worlds|campeonato oficial)\b/.test(txt))
+          return "comp";
+        if (/\b(congelamento|travar o robo|robo travado)\b/.test(txt))
+          return "freeze";
+        if (/\b(simulacao de torneio|juiz simulado)\b/.test(txt)) return "sim";
+        if (w?.marco || /\bmarco\s*\d/.test(txt)) return "marco";
+        return "";
+      };
+      const gateKindLabel = (kind) =>
+        kind === "freeze"
+          ? ["❄️ CONGELAMENTO", "pu"]
+          : kind === "sim"
+            ? ["🎤 SIMULAÇÃO / JUIZ", "ok"]
+            : kind === "comp"
+              ? ["🏆 COMPETIÇÃO", "warn"]
+              : kind === "marco"
+                ? ["◆ MARCO", "warn"]
+                : null;
+
+      // Replanejamento em 1 clique (Rollover) das pendências para a semana seguinte
+      async function rolloverWeekTasks(w) {
+        if (RO) return 0;
+        const wks = sortedCrono();
+        const curIdx = wks.findIndex((x) => x.id === w.id);
+        const nextW = curIdx >= 0 ? wks[curIdx + 1] : null;
+        if (!nextW) {
+          toast("Crie a próxima semana antes de replanejar.");
+          return 0;
+        }
+        const cols = getCronoCols();
+        const nextTarefas = { ...(nextW.tarefas || {}) };
+        let moved = 0;
+        cols.forEach((c) => {
+          const openTasks = (w.tarefas?.[c.id] || []).filter((t) => !t.ok);
+          if (openTasks.length) {
+            const existingTxts = new Set(
+              (nextTarefas[c.id] || []).map((t) => norm(cleanTaskText(t))),
+            );
+            const toAdd = openTasks
+              .filter((t) => !existingTxts.has(norm(cleanTaskText(t))))
+              .map((t) => ({
+                id: uid(),
+                t: `[Replanejado] ${cleanTaskText(t)}`,
+                replan: true,
+                fromSem: (w.semana || "").split(" - ")[0],
+                ok: false,
+                resp: t.resp || "",
+              }));
+            nextTarefas[c.id] = [...(nextTarefas[c.id] || []), ...toAdd];
+            moved += toAdd.length;
+          }
+        });
+        if (moved > 0) {
+          await put("crono", { ...nextW, tarefas: nextTarefas });
+          const note = `Replanejadas ${moved} tarefa(s) p/ ${nextW.semana}.`;
+          const acaoTxt = (w.acao || "").includes("Replanejadas")
+            ? w.acao
+            : [w.acao, note].filter(Boolean).join(" ");
+          await put("crono", { ...w, acao: acaoTxt });
+          toast(`↷ ${moved} pendência(s) copiada(s) para ${nextW.semana} ✓`);
+        } else {
+          toast("Todas as pendências já constam na próxima semana.");
+        }
+        return moved;
+      }
+
+      // Seletor rápido em 1 clique para definir @Responsável focal em tarefas críticas/replanejadas
+      function quickRespModal(w, colId, taskObj) {
+        if (RO) return;
+        const colObj = getCronoCols().find((c) => c.id === colId);
+        const colNameNorm = norm(colObj?.nome || "");
+        const ativos = S.membros
+          .filter(isAtivo)
+          .sort((a, b) => {
+            const aMatch =
+              colNameNorm && norm(a.area || "").includes(colNameNorm.slice(0, 5))
+                ? 0
+                : 1;
+            const bMatch =
+              colNameNorm && norm(b.area || "").includes(colNameNorm.slice(0, 5))
+                ? 0
+                : 1;
+            return aMatch - bMatch || a.nome.localeCompare(b.nome, "pt-BR");
+          });
+        const setOwner = async (val) => {
+          await put("crono", {
+            ...w,
+            tarefas: {
+              ...(w.tarefas || {}),
+              [colId]: (w.tarefas?.[colId] || []).map((t) =>
+                t.id === taskObj.id ? { ...t, resp: val } : t,
+              ),
+            },
+          });
+          $("d").close();
+          toast(val ? `Dono focal: @${val} ✓` : "Responsável removido");
+        };
+        showDlg(
+          ...openDlg(
+            "Definir @Responsável focal",
+            [
+              h(
+                "div",
+                { className: "note-box", style: "margin-top:0" },
+                h("b", {}, cleanTaskText(taskObj)),
+                h("br"),
+                h(
+                  "small",
+                  {},
+                  `${w.semana} • ${colObj?.nome || colId} — Boa prática: atribua dono focal em entregas críticas, marcos ou tarefas replanejadas.`,
+                ),
+              ),
+              ativos.length
+                ? h(
+                    "div",
+                    { className: "chips", style: "margin-top:10px" },
+                    ativos.map((m) => {
+                      const tag = m.apelido || m.nome.split(" ")[0];
+                      const isCur = taskObj.resp === tag;
+                      return h(
+                        "button",
+                        {
+                          type: "button",
+                          className: isCur ? "pri" : "",
+                          onclick: () => setOwner(tag),
+                        },
+                        `@${tag}`,
+                        h(
+                          "small",
+                          {
+                            style:
+                              "display:inline;margin-left:6px;opacity:0.8;font-weight:400",
+                          },
+                          m.area || "",
+                        ),
+                      );
+                    }),
+                  )
+                : h(
+                    "p",
+                    { className: "mut" },
+                    "Cadastre integrantes ativos na aba Fichas para atribuir donos focais.",
+                  ),
+            ],
+            [
+              taskObj.resp &&
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "bad",
+                    onclick: () => setOwner(""),
+                  },
+                  "Remover @dono",
+                ),
+              h("span", { className: "sp" }),
+              h(
+                "button",
+                { type: "button", onclick: () => $("d").close() },
+                "Fechar",
+              ),
+            ],
+          ),
+        );
+      }
+
+      // Gera Log de Sessão pré-preenchido com as entregas concluídas e aprendizados da semana
+      function cronoToLogModal(w) {
+        if (RO) return;
+        const cols = getCronoCols();
+        const doneLines = [];
+        cols.forEach((c) => {
+          const okT = (w.tarefas?.[c.id] || []).filter((t) => t.ok);
+          if (okT.length) {
+            doneLines.push(
+              `[${c.nome}] ` + okT.map((t) => cleanTaskText(t)).join("; "),
+            );
+          }
+        });
+        form("logs", null, {
+          data: isCurrentWeek(w) ? today() : cronoEndOf(w) <= today() ? cronoEndOf(w) : today(),
+          feito:
+            doneLines.length > 0
+              ? `${w.semana}: ${doneLines.join(" | ")}`
+              : `Entregas da semana ${w.semana}`,
+          aprendido: w.acao || "",
+          travou: [w.causa, w.motivo].filter(Boolean).join(" — "),
+        });
+      }
+
       async function toggleCronoTask(w, colId, taskId, isCrit = false) {
         if (RO) return;
         if (isCrit) {
@@ -5380,10 +5591,12 @@
           if (isISO(iniInp.value) && (!fimInp.value || fimInp.value < iniInp.value))
             fimInp.value = addDaysISO(iniInp.value, 6);
         };
-        const marcoChk = h("input", {
-          type: "checkbox",
-          checked: !!old?.marco,
-        });
+        const marcoSel = h(
+          "select",
+          {},
+          MARCO_TYPES.map(([k, lbl]) => h("option", { value: k }, lbl)),
+        );
+        marcoSel.value = old ? gateKindOf(old) : "";
         const saveBtn = h("button", { className: "pri" }, "Salvar semana");
         let sureDel = false;
         const delBtn =
@@ -5416,14 +5629,19 @@
               h(
                 "div",
                 { className: "fgrid" },
-                h("label", { className: "full" }, "Título da Semana / Sprint", semInp),
+                h(
+                  "label",
+                  { className: "full" },
+                  "Título da Semana / Sprint",
+                  semInp,
+                ),
                 h("label", {}, "Data de início", iniInp),
                 h("label", {}, "Data de término", fimInp),
                 h(
                   "label",
-                  { className: "chk full", style: "margin-top:6px" },
-                  marcoChk,
-                  "◆ Destacar como Marco / Congelamento / Competição (Stage-Gate)",
+                  { className: "full" },
+                  "Tipo de Quality Gate / Marco (boa prática FTC)",
+                  marcoSel,
                 ),
               ),
             ],
@@ -5443,6 +5661,7 @@
           e.preventDefault();
           saveBtn.disabled = true;
           const id = old?.id || "w_" + Date.now().toString(36);
+          const mTipo = marcoSel.value;
           await put("crono", {
             ...(old || {
               ordem: wks.length + 1,
@@ -5457,7 +5676,8 @@
             semana: semInp.value.trim(),
             inicio: iniInp.value,
             fim: fimInp.value || addDaysISO(iniInp.value, 6),
-            marco: marcoChk.checked,
+            marco: !!mTipo,
+            marcoTipo: mTipo,
           });
           $("d").close();
           toast("Semana salva ✓");
@@ -5831,10 +6051,23 @@
         return h(
           "div",
           {},
-          list.map((t) =>
-            h(
+          list.map((t) => {
+            const repl = !isCrit && isReplanTask(t);
+            const dispTxt = isCrit ? t.t : cleanTaskText(t);
+            const matchResp =
+              !CRONO_RESP ||
+              (CRONO_RESP === "__sem_dono__"
+                ? repl && !t.resp && !t.ok
+                : t.resp === CRONO_RESP);
+            return h(
               "div",
-              { className: "cr-task" + (t.ok ? " done" : "") },
+              {
+                className: "cr-task" + (t.ok ? " done" : ""),
+                style:
+                  CRONO_RESP && !isCrit && !matchResp
+                    ? "opacity:0.32"
+                    : undefined,
+              },
               h("input", {
                 type: "checkbox",
                 checked: !!t.ok,
@@ -5848,17 +6081,73 @@
                   onclick: () =>
                     !RO && toggleCronoTask(w, colId, t.id, isCrit),
                 },
-                t.t,
-                t.resp &&
+                repl &&
                   h(
                     "span",
                     {
+                      className: "badge warn",
+                      style:
+                        "margin:0 5px 0 0;font-size:10px;padding:1px 6px",
+                      title: t.fromSem
+                        ? `Replanejada da semana ${t.fromSem}`
+                        : "Tarefa replanejada de semana anterior",
+                    },
+                    "↷ Replanejada",
+                  ),
+                dispTxt,
+                !isCrit &&
+                  t.resp &&
+                  h(
+                    "button",
+                    {
+                      type: "button",
                       className: "badge pu",
-                      style: "font-size:10.5px;padding:1px 6px",
+                      style:
+                        "font-size:10.5px;padding:1px 7px;min-height:0;border:0;cursor:pointer",
+                      title: "Clique para alterar @Responsável focal",
+                      onclick: (e) => {
+                        e.stopPropagation();
+                        quickRespModal(w, colId, t);
+                      },
                     },
                     "@" + t.resp,
                   ),
+                !isCrit &&
+                  !RO &&
+                  repl &&
+                  !t.resp &&
+                  !t.ok &&
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "badge bad",
+                      style:
+                        "font-size:10px;padding:1px 7px;min-height:0;border:0;cursor:pointer",
+                      title:
+                        "Boa prática: defina um @Responsável focal para esta pendência replanejada",
+                      onclick: (e) => {
+                        e.stopPropagation();
+                        quickRespModal(w, colId, t);
+                      },
+                    },
+                    "⚠ +@dono",
+                  ),
               ),
+              !RO &&
+                !isCrit &&
+                !t.resp &&
+                !repl &&
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "cr-edit",
+                    title: "Atribuir @Responsável focal",
+                    onclick: () => quickRespModal(w, colId, t),
+                  },
+                  "@",
+                ),
               !RO &&
                 h(
                   "button",
@@ -5870,8 +6159,8 @@
                   },
                   "✎",
                 ),
-            ),
-          ),
+            );
+          }),
           addForm,
           !RO &&
             h(
@@ -6391,6 +6680,31 @@
                   h("b", { className: "warn" }, String(cicloTotal)),
                   "alertas de 1:1, onboarding ou saída próxima",
                 ),
+              (() => {
+                const tdNow = today();
+                const crDelayed = S.crono.filter((w) => {
+                  const en = cronoEndOf(w);
+                  const st = cronoWeekStats(w);
+                  return (
+                    (w.gate === "Não atingido" && !w.acao) ||
+                    (isISO(en) && en < tdNow && st.done < st.tot)
+                  );
+                }).length;
+                return (
+                  crDelayed > 0 &&
+                  h(
+                    "button",
+                    {
+                      onclick: () => {
+                        CRONO_FLT = "pend";
+                        go("Cronograma");
+                      },
+                    },
+                    h("b", { className: "warn" }, String(crDelayed)),
+                    "semanas do cronograma c/ pendências ou gate sem plano",
+                  )
+                );
+              })(),
             ),
             risk,
             sobreBox,
@@ -6555,7 +6869,96 @@
             );
           });
 
+          // Coleta de @Responsáveis focais e replanejadas sem dono
+          const respCounts = new Map();
+          let replanSemDono = 0;
+          allWks.forEach((w) => {
+            cols.forEach((c) => {
+              (w.tarefas?.[c.id] || []).forEach((t) => {
+                if (t.resp)
+                  respCounts.set(
+                    t.resp,
+                    (respCounts.get(t.resp) || 0) + (t.ok ? 0 : 1),
+                  );
+                else if (!t.ok && isReplanTask(t)) replanSemDono++;
+              });
+            });
+          });
+          if (
+            CRONO_RESP &&
+            CRONO_RESP !== "__sem_dono__" &&
+            !respCounts.has(CRONO_RESP)
+          )
+            CRONO_RESP = "";
+
+          // Próximo Quality Gate / Freeze Gate (prontidão acumulada e diagnóstico de ritmo)
+          const gateWeeks = allWks.filter((w) => !!gateKindOf(w));
+          const nextGateW =
+            gateWeeks.find((w) => cronoEndOf(w) >= td) || gateWeeks.at(-1);
+          let nextGateInfo = null;
+          if (nextGateW) {
+            const gIdx = allWks.findIndex((w) => w.id === nextGateW.id);
+            const sliceUpTo = allWks.slice(0, gIdx + 1);
+            let gTot = 0,
+              gDone = 0;
+            sliceUpTo.forEach((w) => {
+              const st = cronoWeekStats(w, CRONO_AREA);
+              gTot += st.tot;
+              gDone += st.done;
+            });
+            const gPct = gTot ? Math.round((gDone / gTot) * 100) : 0;
+            const dLeft = diasAte(cronoEndOf(nextGateW));
+            const startSeason = allWks[0]?.inicio || td;
+            const totDays = Math.max(
+              1,
+              (new Date(cronoEndOf(nextGateW) + "T12:00:00") -
+                new Date(startSeason + "T12:00:00")) /
+                864e5,
+            );
+            const elapDays = Math.max(
+              0,
+              Math.min(
+                totDays,
+                (new Date(td + "T12:00:00") -
+                  new Date(startSeason + "T12:00:00")) /
+                  864e5,
+              ),
+            );
+            const timePct = Math.round((elapDays / totDays) * 100);
+            const paceDiff = gPct - timePct;
+            const paceStatus =
+              dLeft != null && dLeft < 0
+                ? gPct === 100 || nextGateW.gate === "Atingido"
+                  ? ["🟢 Gate superado", "ok"]
+                  : ["🔴 Gate vencido c/ pendências", "bad"]
+                : paceDiff >= -8
+                  ? ["🟢 No ritmo para o Gate", "ok"]
+                  : paceDiff >= -22
+                    ? ["🟡 Atenção ao ritmo p/ não comprimir testes", "warn"]
+                    : ["🔴 Risco ao Congelamento — replanejar/priorizar", "bad"];
+            nextGateInfo = {
+              w: nextGateW,
+              gTot,
+              gDone,
+              gPct,
+              dLeft,
+              timePct,
+              paceStatus,
+              kind: gateKindOf(nextGateW),
+            };
+          }
+
           const wks = allWks.filter((w) => {
+            if (CRONO_RESP) {
+              const hasResp = visCols.some((c) =>
+                (w.tarefas?.[c.id] || []).some((t) =>
+                  CRONO_RESP === "__sem_dono__"
+                    ? isReplanTask(t) && !t.resp && !t.ok
+                    : t.resp === CRONO_RESP,
+                ),
+              );
+              if (!hasResp) return false;
+            }
             if (CRONO_FLT === "atual") {
               const en = cronoEndOf(w);
               return !isISO(en) || en >= td || isCurrentWeek(w);
@@ -6568,7 +6971,7 @@
                 st.done < st.tot
               );
             }
-            if (CRONO_FLT === "marcos") return !!w.marco;
+            if (CRONO_FLT === "marcos") return !!gateKindOf(w);
             return true;
           });
 
@@ -6615,9 +7018,40 @@
             h("option", { value: "todas" }, `Todas as semanas (${allWks.length})`),
             h("option", { value: "atual" }, "Semana atual e próximas"),
             h("option", { value: "pend" }, "Com tarefas pendentes / gate não atingido"),
-            h("option", { value: "marcos" }, "Apenas Marcos (Stage-Gates)"),
+            h("option", { value: "marcos" }, `Quality Gates & Marcos (${gateWeeks.length})`),
           );
           fltSel.value = CRONO_FLT;
+
+          const respSel =
+            respCounts.size > 0 || replanSemDono > 0
+              ? h(
+                  "select",
+                  {
+                    ariaLabel: "Filtrar por responsável focal",
+                    onchange: (e) => {
+                      CRONO_RESP = e.target.value;
+                      draw();
+                    },
+                  },
+                  h("option", { value: "" }, "Todos os @responsáveis"),
+                  replanSemDono > 0 &&
+                    h(
+                      "option",
+                      { value: "__sem_dono__" },
+                      `⚠ Replanejadas sem @dono (${replanSemDono})`,
+                    ),
+                  [...respCounts.entries()]
+                    .sort((a, b) => a[0].localeCompare(b[0], "pt-BR"))
+                    .map(([rName, openN]) =>
+                      h(
+                        "option",
+                        { value: rName },
+                        `@${rName} (${openN} aberta${openN === 1 ? "" : "s"})`,
+                      ),
+                    ),
+                )
+              : null;
+          if (respSel) respSel.value = CRONO_RESP;
 
           let contentBox;
           if (CRONO_VIEW === "tabela") {
@@ -6771,15 +7205,20 @@
                           },
                           "📍 SEMANA ATUAL",
                         ),
-                      w.marco &&
-                        h(
-                          "span",
-                          {
-                            className: "badge warn",
-                            style: "margin:0;font-size:11px",
-                          },
-                          "◆ MARCO",
-                        ),
+                      (() => {
+                        const kl = gateKindLabel(gateKindOf(w));
+                        return (
+                          kl &&
+                          h(
+                            "span",
+                            {
+                              className: "badge " + kl[1],
+                              style: "margin:0;font-size:10.5px",
+                            },
+                            kl[0],
+                          )
+                        );
+                      })(),
                     ),
                     h(
                       "div",
@@ -6810,19 +7249,41 @@
                         "div",
                         {
                           style:
-                            "display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;color:var(--mut)",
+                            "display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;color:var(--mut);gap:4px;flex-wrap:wrap",
                         },
                         h("span", {}, `${st.done}/${st.tot} (${st.pct}%)`),
                         !RO &&
                           h(
-                            "button",
+                            "span",
                             {
-                              type: "button",
-                              className: "sm ghost cr-cell-actions",
-                              style: "padding:1px 6px;min-height:22px;font-size:11.5px",
-                              onclick: () => cronoWeekModal(w),
+                              className: "cr-cell-actions",
+                              style: "display:inline-flex;gap:2px",
                             },
-                            "✎ Editar",
+                            st.done > 0 &&
+                              h(
+                                "button",
+                                {
+                                  type: "button",
+                                  className: "sm ghost",
+                                  style:
+                                    "padding:1px 5px;min-height:22px;font-size:11.5px",
+                                  title:
+                                    "Gerar Log de Sessão com as entregas concluídas desta semana",
+                                  onclick: () => cronoToLogModal(w),
+                                },
+                                "📓 Log",
+                              ),
+                            h(
+                              "button",
+                              {
+                                type: "button",
+                                className: "sm ghost",
+                                style:
+                                  "padding:1px 5px;min-height:22px;font-size:11.5px",
+                                onclick: () => cronoWeekModal(w),
+                              },
+                              "✎ Editar",
+                            ),
                           ),
                       ),
                     ),
@@ -6831,7 +7292,7 @@
                   visCols.map((c) =>
                     h("td", { className: "col-area" }, renderCronoTaskCell(w, c.id, false)),
                   ),
-                  // Coluna Final: Critérios de Saída + Gate + Motivos
+                  // Coluna Final: Critérios de Saída + Gate + Motivos + Rollover 1-clique
                   h(
                     "td",
                     { className: "col-gate" },
@@ -6865,6 +7326,24 @@
                                 : "📝 Motivo / Plano",
                         ),
                       ),
+                      !RO &&
+                        st.done < st.tot &&
+                        (w.gate === "Não atingido" ||
+                          w.gate === "Parcial" ||
+                          (isISO(endD) && endD < td)) &&
+                        allWks.findIndex((x) => x.id === w.id) <
+                          allWks.length - 1 &&
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            className: "sm",
+                            style:
+                              "width:100%;margin-top:7px;font-size:12px;min-height:28px;border-style:dashed",
+                            onclick: () => rolloverWeekTasks(w),
+                          },
+                          `↷ Replanejar ${st.tot - st.done} pendência(s) p/ próxima semana`,
+                        ),
                       (w.causa || w.motivo || w.acao) &&
                         h(
                           "div",
@@ -6901,6 +7380,314 @@
               "div",
               { className: "crono-wrap" },
               h("table", { className: "crono-tb" }, thead, tbody),
+            );
+          } else if (CRONO_VIEW === "riscos") {
+            // ================= VISÃO 3: QUALITY GATES & LIÇÕES APRENDIDAS (THINK / SUSTAIN AWARD) =================
+            const desvios = allWks.filter(
+              (w) =>
+                w.gate === "Não atingido" ||
+                w.gate === "Parcial" ||
+                w.causa ||
+                w.motivo ||
+                w.acao,
+            );
+            const causaCounts = new Map();
+            desvios.forEach((w) => {
+              const k = w.causa || (w.motivo ? "Não categorizada" : "");
+              if (k) causaCounts.set(k, (causaCounts.get(k) || 0) + 1);
+            });
+            const maxCausa = Math.max(1, ...causaCounts.values());
+
+            contentBox = h(
+              "div",
+              {},
+              // Bloco 1: Quality Gates & Congelamentos Inegociáveis
+              h(
+                "div",
+                { className: "sec-card" },
+                h(
+                  "h2",
+                  { style: "margin-top:0" },
+                  "❄️ Quality Gates, Congelamentos e Marcos da Temporada",
+                ),
+                h(
+                  "p",
+                  { className: "mut", style: "margin-top:0" },
+                  "Prontidão acumulada de todas as entregas previstas até cada portão de qualidade (garantindo que os Congelamentos Mecânico e de Código protejam o tempo de treino de Driver e Juízes Simulados):",
+                ),
+                gateWeeks.length
+                  ? h(
+                      "div",
+                      { className: "q-grid" },
+                      gateWeeks.map((gw) => {
+                        const idx = allWks.findIndex((x) => x.id === gw.id);
+                        let accTot = 0,
+                          accDone = 0;
+                        allWks.slice(0, idx + 1).forEach((sw) => {
+                          const st = cronoWeekStats(sw, CRONO_AREA);
+                          accTot += st.tot;
+                          accDone += st.done;
+                        });
+                        const accPct = accTot
+                          ? Math.round((accDone / accTot) * 100)
+                          : 0;
+                        const dAte = diasAte(cronoEndOf(gw));
+                        const kl = gateKindLabel(gateKindOf(gw)) || [
+                          "◆ MARCO",
+                          "warn",
+                        ];
+                        const colBorder =
+                          gw.gate === "Atingido"
+                            ? "var(--ok)"
+                            : gw.gate === "Não atingido"
+                              ? "var(--bad)"
+                              : kl[1] === "pu"
+                                ? "var(--pu)"
+                                : "var(--warn)";
+                        return h(
+                          "div",
+                          {
+                            className: "q-card f",
+                            style: `--qcol:${colBorder}`,
+                            "data-q": `${gw.semana} ${(gw.criterios || []).map((c) => c.t).join(" ")}`,
+                          },
+                          h(
+                            "div",
+                            {},
+                            h(
+                              "div",
+                              {
+                                style:
+                                  "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px",
+                              },
+                              h(
+                                "span",
+                                {
+                                  className: "badge " + kl[1],
+                                  style: "margin:0",
+                                },
+                                kl[0],
+                              ),
+                              h(
+                                "span",
+                                {
+                                  className:
+                                    "badge " + gateBadgeCls(gw.gate),
+                                  style: "margin:0",
+                                },
+                                gateIcon(gw.gate || "Pendente"),
+                              ),
+                            ),
+                            h(
+                              "div",
+                              { style: "font-weight:700;font-size:15px" },
+                              gw.semana,
+                            ),
+                            h(
+                              "small",
+                              { className: "mut" },
+                              `${br(gw.inicio)} → ${br(cronoEndOf(gw))}` +
+                                (dAte != null
+                                  ? dAte > 0
+                                    ? ` • faltam ${dAte} dia(s)`
+                                    : dAte === 0
+                                      ? " • encerra hoje"
+                                      : ` • encerrado há ${Math.abs(dAte)}d`
+                                  : ""),
+                            ),
+                            h(
+                              "div",
+                              { style: "margin:10px 0 8px" },
+                              h(
+                                "div",
+                                {
+                                  style:
+                                    "display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:3px",
+                                },
+                                h("span", {}, "Prontidão acumulada até o gate"),
+                                h(
+                                  "b",
+                                  { style: "color:var(--ink)" },
+                                  `${accDone}/${accTot} (${accPct}%)`,
+                                ),
+                              ),
+                              h(
+                                "div",
+                                {
+                                  style:
+                                    "height:7px;border-radius:99px;background:var(--line);overflow:hidden",
+                                },
+                                h("div", {
+                                  style: `width:${accPct}%;height:100%;background:${accPct === 100 ? "var(--ok)" : "var(--pu)"}`,
+                                }),
+                              ),
+                            ),
+                            (gw.criterios || []).map((c) =>
+                              h(
+                                "div",
+                                {
+                                  style:
+                                    "font-size:12.5px;margin-top:3px;color:" +
+                                    (c.ok ? "var(--ok)" : "var(--mut)"),
+                                },
+                                (c.ok ? "✓ " : "• ") + c.t,
+                              ),
+                            ),
+                          ),
+                          h(
+                            "div",
+                            {
+                              style:
+                                "display:flex;justify-content:flex-end;gap:6px;padding-top:8px;border-top:1px solid var(--line)",
+                            },
+                            h(
+                              "button",
+                              {
+                                type: "button",
+                                className: "sm",
+                                onclick: () => cronoGateModal(gw),
+                              },
+                              RO ? "Ver gate" : "Avaliar gate",
+                            ),
+                          ),
+                        );
+                      }),
+                    )
+                  : h(
+                      "p",
+                      { className: "mut" },
+                      "Nenhuma semana marcada como Quality Gate / Marco ainda.",
+                    ),
+              ),
+
+              // Bloco 2: Distribuição de Causas-Raiz + Narrativa Desvio -> Reação p/ Think & Sustain Award
+              h(
+                "div",
+                { className: "sec-card" },
+                h(
+                  "h2",
+                  { style: "margin-top:0" },
+                  "🛡️ Gestão de Riscos, Causas-Raiz e Planos de Contorno (Dossiê p/ Juízes)",
+                ),
+                h(
+                  "p",
+                  { className: "mut", style: "margin-top:0" },
+                  "Evidência direta para o Think Award e Sustain Award: demonstra como a equipe mede desvios de cronograma, classifica causas-raiz e executa ações corretivas sem perder os marcos principais.",
+                ),
+                causaCounts.size > 0 &&
+                  h(
+                    "div",
+                    { style: "margin:14px 0 20px" },
+                    h("h3", { style: "margin-top:0" }, "Incidência por categoria de causa-raiz"),
+                    [...causaCounts.entries()]
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([catName, cnt]) =>
+                        row(
+                          catName,
+                          h(
+                            "span",
+                            { className: "track" },
+                            h("i", {
+                              style: `width:${Math.round((cnt / maxCausa) * 100)}%`,
+                            }),
+                          ),
+                          `${cnt} sem.`,
+                        ),
+                      ),
+                  ),
+                desvios.length
+                  ? h(
+                      "div",
+                      { className: "q-grid" },
+                      desvios.map((dw) =>
+                        h(
+                          "div",
+                          {
+                            className: "q-card f",
+                            style: `--qcol:${dw.gate === "Não atingido" ? "var(--bad)" : "var(--warn)"}`,
+                            "data-q": `${dw.semana} ${dw.causa || ""} ${dw.motivo || ""} ${dw.acao || ""}`,
+                          },
+                          h(
+                            "div",
+                            {},
+                            h(
+                              "div",
+                              {
+                                style:
+                                  "display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px",
+                              },
+                              h(
+                                "span",
+                                {
+                                  className:
+                                    "badge " + gateBadgeCls(dw.gate),
+                                  style: "margin:0",
+                                },
+                                gateIcon(dw.gate || "Pendente"),
+                              ),
+                              dw.causa &&
+                                h(
+                                  "span",
+                                  { className: "badge", style: "margin:0" },
+                                  dw.causa,
+                                ),
+                            ),
+                            h("b", { style: "font-size:14.5px" }, dw.semana),
+                            dw.motivo &&
+                              h(
+                                "p",
+                                {
+                                  style: "font-size:13px;margin:8px 0 4px",
+                                },
+                                h("b", {}, "O que ocorreu: "),
+                                dw.motivo,
+                              ),
+                            dw.acao
+                              ? h(
+                                  "p",
+                                  {
+                                    style:
+                                      "font-size:13px;margin:4px 0 0;color:var(--pu)",
+                                  },
+                                  h("b", {}, "Como reagimos: "),
+                                  dw.acao,
+                                )
+                              : !RO &&
+                                h(
+                                  "p",
+                                  {
+                                    className: "bad",
+                                    style: "font-size:12.5px;margin:6px 0 0",
+                                  },
+                                  "⚠ Falta registrar o plano de contorno.",
+                                ),
+                          ),
+                          !RO &&
+                            h(
+                              "div",
+                              {
+                                style:
+                                  "display:flex;justify-content:flex-end;padding-top:8px;border-top:1px solid var(--line)",
+                              },
+                              h(
+                                "button",
+                                {
+                                  type: "button",
+                                  className: "sm",
+                                  onclick: () => cronoGateModal(dw),
+                                },
+                                "Editar registro",
+                              ),
+                            ),
+                        ),
+                      ),
+                    )
+                  : h(
+                      "div",
+                      { className: "note-box" },
+                      "Nenhum desvio ou não-atingimento registrado até o momento. Quando uma semana fechar como “Parcial” ou “Não atingido”, anote a causa-raiz e o plano de contorno na coluna Critérios de Saída para alimentar este relatório automaticamente.",
+                    ),
+              ),
             );
           } else {
             // ================= VISÃO GRÁFICO DE GANTT =================
@@ -7496,12 +8283,83 @@
               ),
             ),
 
-            // Barra de alternância Tabela <-> Gantt + Ações
+            // Banner de Prontidão do Próximo Quality Gate / Congelamento
+            nextGateInfo &&
+              h(
+                "div",
+                {
+                  className: "note-box",
+                  style:
+                    "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px",
+                },
+                h(
+                  "div",
+                  {},
+                  h(
+                    "span",
+                    {
+                      className:
+                        "badge " +
+                        (gateKindLabel(nextGateInfo.kind)?.[1] || "pu"),
+                      style: "margin:0 8px 0 0",
+                    },
+                    gateKindLabel(nextGateInfo.kind)?.[0] || "◆ PRÓXIMO MARCO",
+                  ),
+                  h("b", { style: "color:var(--ink)" }, nextGateInfo.w.semana),
+                  nextGateInfo.dLeft != null &&
+                    h(
+                      "span",
+                      { style: "margin-left:6px" },
+                      nextGateInfo.dLeft > 0
+                        ? `• faltam ${nextGateInfo.dLeft} dia(s)`
+                        : nextGateInfo.dLeft === 0
+                          ? "• encerra hoje"
+                          : `• encerrado há ${Math.abs(nextGateInfo.dLeft)}d`,
+                    ),
+                  ` • Prontidão acumulada até o gate: `,
+                  h(
+                    "b",
+                    { style: "color:var(--pu)" },
+                    `${nextGateInfo.gDone}/${nextGateInfo.gTot} (${nextGateInfo.gPct}%)`,
+                  ),
+                ),
+                h(
+                  "div",
+                  { style: "display:flex;align-items:center;gap:8px" },
+                  h(
+                    "span",
+                    {
+                      className: "badge " + nextGateInfo.paceStatus[1],
+                      style: "margin:0",
+                    },
+                    nextGateInfo.paceStatus[0],
+                  ),
+                  replanSemDono > 0 &&
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "sm",
+                        style: "color:var(--bad)",
+                        onclick: () => {
+                          CRONO_RESP =
+                            CRONO_RESP === "__sem_dono__"
+                              ? ""
+                              : "__sem_dono__";
+                          draw();
+                        },
+                      },
+                      `⚠ ${replanSemDono} replanejada(s) sem @dono`,
+                    ),
+                ),
+              ),
+
+            // Barra de alternância Tabela <-> Gantt <-> Marcos & Riscos + Ações
             h(
               "div",
               {
                 style:
-                  "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0 4px",
+                  "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0 4px",
               },
               h(
                 "div",
@@ -7509,6 +8367,7 @@
                 [
                   ["tabela", "📋 Tabela Editável (Loop / Notion)"],
                   ["gantt", "📊 Gráfico de Gantt"],
+                  ["riscos", "🛡️ Marcos & Lições (Juízes)"],
                 ].map(([k, lbl]) =>
                   h(
                     "button",
@@ -7575,6 +8434,7 @@
               finder(contentBox, "Buscar tarefa, semana, critério ou motivo…"),
               areaSel,
               fltSel,
+              respSel,
             ),
             contentBox,
           ];
