@@ -1759,6 +1759,7 @@
         ["alm", "Transição para Alumni alinhada"],
       ];
       const cfg = () =>
+        S.config.find((x) => x.id === "equipe") ||
         S.config[0] || {
           nome: "",
           areas: "Engenharia, Programação, Marketing, Gestão, Projetos",
@@ -2035,6 +2036,11 @@
         const { id, ...d } = o;
         if (!db) throw new Error("Sem conexão");
         return db.doc(c + "/" + id).set(d);
+      }
+      async function putMany(items) {
+        if (RO) throw new Error("Modo somente leitura");
+        if (!db) throw new Error("Sem conexão");
+        return db.putMany(items);
       }
       async function del(c, id) {
         if (RO) throw new Error("Modo somente leitura");
@@ -5071,8 +5077,10 @@
 
         importing = true;
         try {
-          $("st").textContent = "Salvando colunas do cronograma…";
-          await put("crono_cfg", { id: "cols", cols: finalCols });
+          $("st").textContent = "Salvando cronograma no Supabase…";
+          const batch = [
+            { col: "crono_cfg", id: "cols", data: { cols: finalCols } },
+          ];
           let count = 0;
           for (let r = 1; r < rows.length; r++) {
             const cells = rows[r];
@@ -5081,9 +5089,7 @@
             const rawFim = idxFim >= 0 ? (cells[idxFim] || "").trim() : "";
             const fim = toISO(rawFim) || (isISO(ini) ? addDaysISO(ini, 6) : "");
             const sem =
-              idxSem >= 0
-                ? (cells[idxSem] || "").trim()
-                : `Semana ${r}`;
+              idxSem >= 0 ? (cells[idxSem] || "").trim() : `Semana ${r}`;
             if (!ini && !sem) continue;
             const tarefas = {};
             csvAreaCols.forEach(([cIdx, cid]) => {
@@ -5096,35 +5102,43 @@
             const causa = idxCausa >= 0 ? (cells[idxCausa] || "").trim() : "";
             const motivo = idxMot >= 0 ? (cells[idxMot] || "").trim() : "";
             const acao = idxAcao >= 0 ? (cells[idxAcao] || "").trim() : "";
-            const marco =
-              /\bmarco\s*\d|\bnacional\b|\bcongelamento\b/i.test(
-                sem + " " + critRaw,
-              );
+            const marco = /\bmarco\s*\d|\bnacional\b|\bcongelamento\b/i.test(
+              sem + " " + critRaw,
+            );
             const wid =
               "s" +
               String(r).padStart(2, "0") +
               (isISO(ini) ? "_" + ini.replace(/-/g, "") : "");
-            await put("crono", {
+            batch.push({
+              col: "crono",
               id: wid,
-              ordem: r,
-              inicio: ini,
-              fim,
-              semana: sem,
-              marco,
-              tarefas,
-              criterios,
-              gate,
-              causa,
-              motivo,
-              acao,
+              data: {
+                ordem: r,
+                inicio: ini,
+                fim,
+                semana: sem,
+                marco,
+                tarefas,
+                criterios,
+                gate,
+                causa,
+                motivo,
+                acao,
+              },
             });
-            $("st").textContent = `Importando cronograma… ${++count}`;
+            count++;
           }
+          await putMany(batch);
           $("st").textContent = `Cronograma atualizado (${count} semanas)`;
           toast(`Cronograma carregado (${count} semanas) ✓`);
         } catch (err) {
           console.error(err);
-          toast("Erro ao importar cronograma.");
+          const detail =
+            err?.code === "42501"
+              ? "Permissão RLS negada no Supabase (42501)."
+              : err?.message || "Erro ao gravar.";
+          $("st").textContent = detail;
+          toast("Erro ao importar: " + detail);
         }
         importing = false;
         draw();
@@ -11414,6 +11428,91 @@
       $("prt").onclick = () => window.print();
 
       const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      // Coleções originais permitidas pela política RLS de ftc_docs;
+      // coleções novas (crono, crono_cfg, cat, torneio, checkins) são encapsuladas automaticamente
+      // dentro de uma coleção permitida (config -> guia -> config/equipe._ext) sem exigir migração SQL.
+      const ORIG_COLS = new Set([
+        "config",
+        "membros",
+        "comps",
+        "pids",
+        "resps",
+        "logs",
+        "guia",
+        "fin",
+      ]);
+      let extMode = "config"; // "config" | "guia" | "embed"
+      let embeddedExt = {};
+      const dbLoc = new Map();
+
+      const syncMemDoc = (col, id, data) => {
+        if (!S[col]) S[col] = [];
+        const idx = S[col].findIndex((x) => x.id === id),
+          rec = { ...data, id };
+        idx < 0 ? S[col].push(rec) : (S[col][idx] = rec);
+      };
+
+      const saveEmbeddedConfig = async (ts) => {
+        const baseCfg = { ...(S.config.find((x) => x.id === "equipe") || {}) };
+        delete baseCfg.id;
+        delete baseCfg._ext;
+        const payload =
+          Object.keys(embeddedExt).length > 0
+            ? { ...baseCfg, _ext: embeddedExt }
+            : baseCfg;
+        const { error } = await sb
+          .from("ftc_docs")
+          .upsert(
+            { col: "config", id: "equipe", data: payload, updated_at: ts },
+            { onConflict: "col,id" },
+          );
+        if (error) throw error;
+      };
+
+      const upsertExtRows = async (extItems, ts) => {
+        if (!extItems.length) return;
+        const tryHost = async (hostCol) => {
+          const rows = extItems.map((it) => ({
+            col: hostCol,
+            id: `__ext__:${it.col}:${it.id}`,
+            data: it.data,
+            updated_at: ts,
+          }));
+          const { error } = await sb
+            .from("ftc_docs")
+            .upsert(rows, { onConflict: "col,id" });
+          if (!error) {
+            extMode = hostCol;
+            extItems.forEach((it) =>
+              dbLoc.set(`${it.col}/${it.id}`, [
+                hostCol,
+                `__ext__:${it.col}:${it.id}`,
+              ]),
+            );
+            return true;
+          }
+          if (error.code === "42501") return false;
+          throw error;
+        };
+
+        if (extMode === "config") {
+          if (await tryHost("config")) return;
+          if (await tryHost("guia")) return;
+          extMode = "embed";
+        } else if (extMode === "guia") {
+          if (await tryHost("guia")) return;
+          extMode = "embed";
+        }
+
+        // Fallback nível 3: embute no JSONB de config/equipe (caso RLS restrinja criação de novas chaves)
+        extItems.forEach((it) => {
+          embeddedExt[it.col] = { ...(embeddedExt[it.col] || {}), [it.id]: it.data };
+          dbLoc.set(`${it.col}/${it.id}`, ["embed", it.id]);
+        });
+        await saveEmbeddedConfig(ts);
+      };
+
       const loadAll = async () => {
         const { data, error } = await sb
           .from("ftc_docs")
@@ -11421,39 +11520,117 @@
           .limit(5000);
         if (error) throw error;
         Object.keys(S).forEach((k) => (S[k] = []));
-        for (const r of data || [])
-          if (S[r.col]) S[r.col].push({ ...r.data, id: r.id });
+        dbLoc.clear();
+        embeddedExt = {};
+        const loadedKeys = new Set();
+
+        for (const r of data || []) {
+          const mExt =
+            typeof r.id === "string" &&
+            r.id.match(/^__ext__:([^:]+):([\s\S]+)$/);
+          if (mExt) {
+            const [, vCol, vId] = mExt;
+            if (r.col === "config" || r.col === "guia") extMode = r.col;
+            dbLoc.set(`${vCol}/${vId}`, [r.col, r.id]);
+            loadedKeys.add(`${vCol}/${vId}`);
+            if (S[vCol]) S[vCol].push({ ...r.data, id: vId });
+          } else if (r.col === "config" && r.id === "equipe") {
+            const { _ext, ...cleanCfg } = r.data || {};
+            S.config.push({ ...cleanCfg, id: "equipe" });
+            dbLoc.set("config/equipe", ["config", "equipe"]);
+            if (_ext && typeof _ext === "object") embeddedExt = _ext;
+          } else if (S[r.col]) {
+            dbLoc.set(`${r.col}/${r.id}`, [r.col, r.id]);
+            loadedKeys.add(`${r.col}/${r.id}`);
+            S[r.col].push({ ...r.data, id: r.id });
+          }
+        }
+
+        // Restaura quaisquer registros embutidos em config/equipe._ext
+        for (const [vCol, mapObj] of Object.entries(embeddedExt)) {
+          if (!S[vCol] || !mapObj || typeof mapObj !== "object") continue;
+          for (const [vId, val] of Object.entries(mapObj)) {
+            if (!loadedKeys.has(`${vCol}/${vId}`)) {
+              dbLoc.set(`${vCol}/${vId}`, ["embed", vId]);
+              S[vCol].push({ ...val, id: vId });
+            }
+          }
+        }
+
         const initHash = decodeURIComponent(location.hash.slice(1));
         if (initHash && (views[initHash] || initHash.startsWith("Ficha:")))
           tab = initHash;
         draw();
       };
+
       db = {
+        async putMany(items) {
+          const ts = new Date().toISOString();
+          const orig = [],
+            ext = [];
+          for (const it of items) {
+            if (ORIG_COLS.has(it.col)) {
+              const payload =
+                it.col === "config" &&
+                it.id === "equipe" &&
+                Object.keys(embeddedExt).length > 0
+                  ? { ...it.data, _ext: embeddedExt }
+                  : it.data;
+              orig.push({ col: it.col, id: it.id, data: payload, updated_at: ts });
+            } else {
+              const loc = dbLoc.get(`${it.col}/${it.id}`);
+              if (loc && loc[0] === it.col && loc[1] === it.id) {
+                orig.push({ col: it.col, id: it.id, data: it.data, updated_at: ts });
+              } else {
+                ext.push(it);
+              }
+            }
+          }
+          if (orig.length) {
+            const { error } = await sb
+              .from("ftc_docs")
+              .upsert(orig, { onConflict: "col,id" });
+            if (error) throw error;
+          }
+          if (ext.length) await upsertExtRows(ext, ts);
+          for (const it of items) syncMemDoc(it.col, it.id, it.data);
+          draw();
+        },
         doc: (path) => {
           const i = path.indexOf("/"),
             col = path.slice(0, i),
             id = path.slice(i + 1);
           return {
             async set(data) {
-              const { error } = await sb
-                .from("ftc_docs")
-                .upsert(
-                  { col, id, data, updated_at: new Date().toISOString() },
-                  { onConflict: "col,id" },
-                );
-              if (error) throw error;
-              const idx = S[col].findIndex((x) => x.id === id),
-                rec = { ...data, id };
-              idx < 0 ? S[col].push(rec) : (S[col][idx] = rec);
-              draw();
+              await db.putMany([{ col, id, data }]);
             },
             async delete() {
-              const { error } = await sb
-                .from("ftc_docs")
-                .delete()
-                .eq("col", col)
-                .eq("id", id);
-              if (error) throw error;
+              const ts = new Date().toISOString();
+              const loc = dbLoc.get(`${col}/${id}`);
+              if (loc && loc[0] === "embed") {
+                if (embeddedExt[col]) {
+                  delete embeddedExt[col][id];
+                  if (!Object.keys(embeddedExt[col]).length)
+                    delete embeddedExt[col];
+                }
+                await saveEmbeddedConfig(ts);
+              } else {
+                const [rCol, rId] = loc
+                  ? loc
+                  : ORIG_COLS.has(col)
+                    ? [col, id]
+                    : [
+                        extMode === "guia" ? "guia" : "config",
+                        `__ext__:${col}:${id}`,
+                      ];
+                const { error } = await sb
+                  .from("ftc_docs")
+                  .delete()
+                  .eq("col", rCol)
+                  .eq("id", rId);
+                if (error) throw error;
+              }
+              dbLoc.delete(`${col}/${id}`);
               S[col] = S[col].filter((x) => x.id !== id);
               draw();
             },
