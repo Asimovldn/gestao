@@ -1340,6 +1340,277 @@
         position: sticky;
         top: 16px;
       }
+      /* Cronograma (Tabela Loop/Notion + Gantt Interativo) */
+      .crono-wrap {
+        overflow: auto;
+        max-height: 76vh;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--sh);
+      }
+      table.crono-tb {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+      }
+      .crono-tb th,
+      .crono-tb td {
+        vertical-align: top;
+        white-space: normal;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+      }
+      .crono-tb th:last-child,
+      .crono-tb td:last-child {
+        border-right: 0;
+      }
+      .crono-tb thead th {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--card);
+        box-shadow: 0 1px 0 var(--line);
+        padding: 13px 16px;
+      }
+      .crono-tb thead th:first-child {
+        z-index: 5;
+      }
+      .crono-tb td:first-child,
+      .crono-tb th:first-child {
+        position: sticky;
+        left: 0;
+        min-width: 210px;
+        max-width: 235px;
+        background: var(--card);
+      }
+      .crono-tb td:first-child {
+        z-index: 2;
+      }
+      .crono-tb .col-area {
+        min-width: 235px;
+      }
+      .crono-tb .col-gate {
+        min-width: 265px;
+        background: color-mix(in srgb, var(--elev) 45%, var(--card));
+      }
+      .crono-tb tr.is-now > td {
+        background: color-mix(in srgb, var(--pu) 5%, var(--card));
+      }
+      .crono-tb tr.is-now > td:first-child {
+        background: color-mix(in srgb, var(--pu) 8%, var(--card));
+        box-shadow: inset 4px 0 0 var(--pu);
+      }
+      .crono-tb tr.gate-miss > td.col-gate {
+        background: color-mix(in srgb, var(--bad) 6%, var(--card));
+      }
+      .cr-cell-actions {
+        opacity: 0;
+        transition: opacity 0.14s;
+      }
+      .crono-tb td:hover .cr-cell-actions,
+      .crono-tb td:focus-within .cr-cell-actions,
+      .gantt-det .cr-cell-actions {
+        opacity: 1;
+      }
+      @media (hover: none) {
+        .cr-cell-actions {
+          opacity: 1;
+        }
+      }
+      .cr-task {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 4px 6px;
+        margin: 0 -6px 3px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        transition: background 0.12s;
+      }
+      .cr-task:hover {
+        background: var(--elev);
+      }
+      .cr-task input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        margin: 3px 0 0;
+        flex-shrink: 0;
+        cursor: pointer;
+        accent-color: var(--pu);
+      }
+      .cr-task .cr-txt {
+        flex: 1;
+        color: var(--ink);
+        cursor: pointer;
+        word-break: break-word;
+      }
+      .cr-task.done .cr-txt {
+        text-decoration: line-through;
+        color: var(--mut);
+      }
+      .cr-task .cr-edit {
+        opacity: 0;
+        border: 0;
+        background: transparent;
+        color: var(--mut);
+        padding: 0 5px;
+        min-height: 20px;
+        font-size: 12px;
+      }
+      .cr-task:hover .cr-edit {
+        opacity: 1;
+      }
+      .gate-box {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
+      }
+      .gate-note {
+        margin-top: 8px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        background: var(--elev);
+        border-left: 3px solid var(--warn);
+      }
+      .gate-note.miss {
+        border-left-color: var(--bad);
+        background: color-mix(in srgb, var(--bad) 8%, var(--card));
+      }
+      /* Gantt Timeline */
+      .gantt-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--sh);
+        overflow-x: auto;
+      }
+      .gantt-board {
+        min-width: 860px;
+        padding: 16px 20px 22px;
+      }
+      .gantt-hdr,
+      .gantt-row {
+        display: grid;
+        grid-template-columns: 245px 1fr;
+        gap: 16px;
+        align-items: center;
+      }
+      .gantt-hdr {
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--mut);
+      }
+      .gantt-months {
+        position: relative;
+        display: flex;
+        height: 24px;
+        background: var(--elev);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .gantt-months span {
+        display: flex;
+        align-items: center;
+        padding-left: 8px;
+        border-right: 1px solid var(--line);
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .gantt-row {
+        padding: 9px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+      }
+      .gantt-row.is-now {
+        background: color-mix(in srgb, var(--pu) 6%, transparent);
+        border-radius: 10px;
+        padding-left: 8px;
+        padding-right: 8px;
+        margin: 0 -8px;
+      }
+      .gantt-lbl {
+        min-width: 0;
+      }
+      .gantt-lbl b {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .gantt-lbl small {
+        color: var(--mut);
+        font-size: 12px;
+      }
+      .gantt-track {
+        position: relative;
+        height: 32px;
+        background: color-mix(in srgb, var(--elev) 75%, transparent);
+        border-radius: 8px;
+      }
+      .gantt-today {
+        position: absolute;
+        top: -8px;
+        bottom: -8px;
+        width: 2px;
+        background: var(--bad);
+        z-index: 3;
+        pointer-events: none;
+      }
+      .gantt-bar {
+        position: absolute;
+        top: 3px;
+        bottom: 3px;
+        min-width: 26px;
+        border-radius: 7px;
+        border: 1.5px solid var(--gcol, var(--pu));
+        background: color-mix(in srgb, var(--gcol, var(--pu)) 16%, var(--card));
+        overflow: hidden;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--ink);
+        z-index: 2;
+        transition: transform 0.12s, box-shadow 0.12s;
+      }
+      .gantt-bar:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        z-index: 4;
+      }
+      .gantt-bar.marco {
+        border-width: 2px;
+      }
+      .gantt-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        background: color-mix(in srgb, var(--gcol, var(--pu)) 42%, transparent);
+        pointer-events: none;
+      }
+      .gantt-bar > span {
+        position: relative;
+        z-index: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .gantt-det {
+        margin: 6px 0 12px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: var(--elev);
+        border: 1px solid var(--line);
+      }
       .only-print {
         display: none;
       }
@@ -1359,7 +1630,8 @@
           color: var(--mut);
           margin-bottom: 8px;
         }
-        .wrap.mat {
+        .wrap.mat,
+        .crono-wrap {
           max-height: none;
           overflow: visible;
         }
@@ -1736,8 +2008,8 @@
         ],
       };
 
-      const S = { config: [] };
-      Object.keys(F).forEach((k) => (S[k] = []));
+      const S = { config: [], crono: [], crono_cfg: [] };
+      Object.keys(F).forEach((k) => (S[k] = S[k] || []));
       let db,
         dl,
         tab = "Painel",
@@ -3041,7 +3313,12 @@
         PID_MEM_FLT = "todos",
         FICHA_TAB = "pid",
         TREE_WHO = "",
-        TREE_SEL = "";
+        TREE_SEL = "",
+        CRONO_VIEW = "tabela",
+        CRONO_GANTT_MODE = "semanas",
+        CRONO_AREA = "",
+        CRONO_FLT = "todas",
+        CRONO_OPEN_W = "";
       const go = (t, fromHash = false) => {
         tab = t;
         BUSCA = "";
@@ -4572,6 +4849,1051 @@
         return wrap;
       }
 
+      // ================= CRONOGRAMA DA TEMPORADA (TABELA LOOP/NOTION + GANTT) =================
+      const GATE_STATES = ["Pendente", "Atingido", "Parcial", "Não atingido"];
+      const GATE_CAUSAS = [
+        "",
+        "Peças / Fornecedor",
+        "Tempo / Escopo subestimado",
+        "Falha ou bloqueio técnico",
+        "Disponibilidade / Provas escolares",
+        "Dependência externa / Parceiro",
+        "Mudança de estratégia",
+        "Outro",
+      ];
+      const DEFAULT_CRONO_COLS = [
+        { id: "engenharia", nome: "Engenharia", cor: "#f97316" },
+        { id: "programacao", nome: "Programação", cor: "#0ea5e9" },
+        { id: "outreach", nome: "Outreach", cor: "#ec4899" },
+        { id: "portfolio", nome: "Portfólio", cor: "#7b3fbe" },
+      ];
+      const CRONO_PALETTE = [
+        "#f97316",
+        "#0ea5e9",
+        "#ec4899",
+        "#7b3fbe",
+        "#10b981",
+        "#eab308",
+        "#6366f1",
+        "#14b8a6",
+      ];
+
+      const SEASON_CSV_TEMPLATE = `"Início","Semana","Engenharia","Programação","Outreach","Portfólio","Critérios de Saída"
+"2026-11-16","1 - Avaliação interna e revisão de metas","• Elencar o que funcionou e o que não funcionou no robô. • Revisão de estratégia para o nacional","• Listar falhas de código e do autônomo no regional\n• Definir indicadores de baseline (autônomo, ciclo, endgame)","• Ler o feedback dos juízes sobre o Connect\n• Listar o que a Mentoria já entregou (evidências)","• Mapear lacunas por prêmio (Think, Control, Connect, Sustain)\n• Definir um responsável por prêmio","• Metas por prêmio escritas, cada uma com indicador\n• Líder e backup definidos por frente"
+"2026-11-23","2 - Diagnóstico técnico e baseline","• Rever os vídeos de todas as partidas do regional\n• Classificar falhas: mecânica / código / estratégia / driver\n• Medir baseline: pontos médios e tempo de ciclo","• Medir a taxa de sucesso do autônomo (30 execuções)\n• Registrar as causas das falhas em log","• Extrair 3 lacunas do feedback do Connect\n• Mapear equipes mentoradas e agenda de encontros","• Cruzar feedback dos juízes com o portfólio atual\n• Listar evidências que faltam por prêmio","• Backlog de falhas priorizado\n• Baseline registrado em planilha"
+"2026-11-30","3 - Decisões de design e estratégia","• Escolher no máximo 3 upgrades do robô\n• Esboço/CAD de cada upgrade com hipótese e métrica\n• Definir 2 autônomos (um seguro, um agressivo)\n• Lista de compras de peças.","• Definir a arquitetura do código para os upgrades","• Escrever o plano Connect 2.0 (público, metas, indicadores)\n• Definir como medir impacto (antes/depois)","• Escolher 2–3 histórias de engenharia para o Think\n• Reorganizar o índice do portfólio por prêmio","• Marco 1: 3 upgrades aprovados\n• Plano Connect 2.0 aprovado"
+"2026-12-07","4 - Protótipos e testes medidos","• Construir protótipos rápidos dos upgrades\n• Testar cada um com N repetições e registrar os dados • Descartar o que não atinge a métrica","• Simular a compensação de torreta (Desmos/simulador)\n• Implementar log dos dados de teste","• Agendar a rodada 1 de mentoria\n• Registrar evidências no app de evidências","• Documentar protótipos (dados, fotos, decisões)\n• Começar a escrita da história 1 do Think","• Todo protótipo com dados de teste\n• Rodada 1 de mentoria realizada"
+"2026-12-14","5 - Fechar design e comprar peças","• Fechar o design final dos upgrades\n• Lista de materiais e pedido completo de peças (prazo de importação)\n• Planejar peças reserva dos subsistemas críticos","• Congelar a lista de funções do código v2\n• Preparar tarefas offline para o recesso","• Fechar o relatório da rodada 1 (resultados e lições)\n• Definir o plano de mentoria para jan/fev","• Fechar a história 1 do Think\n• Distribuir tarefas de escrita para o recesso","• Marco 2: pedido de peças feito\n• Plano do recesso com responsável por tarefa"
+"2026-12-21","6 - Recesso: trabalho offline (1)","• CAD e revisão dos desenhos dos upgrades\n• Planejar a ordem de montagem de janeiro","• Escrever e revisar código offline\n• Simular trajetórias do autônomo","• Preparar o roteiro dos encontros de mentoria\n• Planejar o evento de impacto de fevereiro","• Escrever a história 2 do Think\n• Revisar os textos já escritos","• Tarefas offline entregues\n• Peças do pedido rastreadas"
+"2026-12-28","7 - Recesso: trabalho offline (2)","• Checar a chegada das peças\n• Preparar bancada e ferramentas para o retorno","• Fechar o rascunho do autônomo v1\n• Revisão de código entre dois integrantes","• Montar a pesquisa antes/depois das equipes mentoradas\n• Convidar parceiros para o evento de impacto","• Fechar o rascunho da história 2\n• Escrever o resumo (V1) das seções prontas","• Rascunhos de código e portfólio revisados\n• Tudo pronto para a montagem da S8"
+"2027-01-04","8 - Retorno e montagem","• Conferir as peças recebidas contra a lista\n• Montar os upgrades por ordem de prioridade • Robô v2 alpha funcionando","• Testar motores e sensores de cada upgrade\n• Integrar o código offline ao robô","• Retomar os encontros de mentoria\n• Aplicar a pesquisa inicial","• Registrar a montagem (fotos, problemas, soluções)\n• Atualizar o app de evidências","• Robô v2 alpha montado\n• Todos os subsistemas respondem"
+"2027-01-11","9 - Integração","• Ajustar a mecânica dos upgrades com o robô completo\n• Primeiro scrimmage interno\n• Registrar as falhas","• Autônomo v1 rodando\n• Ajuste inicial (PID/feedforward) com dados registrados","• Rodada 2 de mentoria\n• Coletar depoimentos autorizados","• Documentar a integração e as falhas encontradas\n• Revisar a história 1 com dados novos","• Autônomo v1 completo\n• Lista de falhas do scrimmage"
+"2027-01-18","10 - Repetibilidade do autônomo (Marco 3)","• Corrigir as falhas mecânicas do scrimmage\n• Teste de repetição: 30 execuções do autônomo\n• Driver: treino com meta de ciclo","• Calibrar a localização (odometria + visão)\n• Compensação de torreta no robô • Registrar a taxa de sucesso do autônomo","• Montar o mapa da rede de mentoria (quem, onde, resultados) • Rascunho do dossiê Connect","• Registrar os dados de repetibilidade (gráficos antes/depois)\n• Rascunhar o formulário do Control","• Marco 3: robô v2 dirigível\n• Autônomo acima da meta parcial (ex.: 70%)"
+"2027-01-25","11 - Otimização de ciclo","• Reduzir o tempo de ciclo (cronometrar cada etapa)\n• Treino de driver em blocos de 20 min com métricas\n• Scrimmage com outra equipe","• Auxílios ao driver (alinhamento e mira automáticos)\n• Registrar as falhas do TeleOp","• Rodada 3 de mentoria\n• Confirmar data, local e convidados do evento de impacto","• Escrever a história 3 do Think\n• Incluir os dados do scrimmage","• Ciclo médio melhor que o baseline\n• Evento de impacto confirmado"
+"2027-02-01","12 - Congelamento mecânico (Marco 4)","• Congelar o design mecânico (só ajuste fino)\n• Teste de durabilidade (partidas seguidas)\n• Lista de peças reserva por subsistema","• Autônomo acima de 85%\n• Congelar a lista de funções (só otimização)","• Realizar o evento de impacto\n• Registrar presença, resultados e depoimentos","• Atualizar o portfólio com o evento\n• Rascunho completo do Think e do Control","• Marco 4: mecânica congelada\n• Evento de impacto realizado e registrado"
+"2027-02-08","13 - Carnaval: carga leve","• Manutenção leve do robô\n• Planejar a simulação de torneio da S14","• Revisão offline do código\n• Documentar o código (comentários e fluxo)","• Aplicar a pesquisa final nas equipes mentoradas\n• Consolidar os dados de impacto","• Escrever os formulários (Control, Connect, Think, Sustain)\n• Revisar texto e figuras","• Formulários em rascunho completo\n• Dados de impacto consolidados"
+"2027-02-15","14 - Simulação de torneio","• Simular torneio: 10–12 partidas seguidas, com as regras do evento\n• Registrar as falhas por partida\n• Manutenção entre as partidas","• Autônomo acima de 90%\n• Testar bateria e conexão como no evento","• Preparar a apresentação Connect de 3 minutos\n• Rodada 4 de mentoria","• Juiz simulado 1 (Think e Control)\n• Anotar as perguntas difíceis","• No máximo 1 falha mecânica em 12 partidas\n• Feedback do juiz simulado registrado"
+"2027-02-22","15 - Fechar documentos","• Definir a estratégia de aliança e o perfil de parceiro ideal\n• Scouting inicial: vídeos dos regionais\n• Corrigir as falhas da simulação","• Revisar os logs da simulação e corrigir bugs\n• Preparar o scouting com o app de análise de vídeo","• Fechar o dossiê Connect (história, números, depoimentos)\n• Atualizar o Sustain: o que mudou desde o regional","• Portfólio v1 final\n• Formulários revisados por alguém de fora","• Portfólio v1 final fechado\n• Dossiê Connect fechado"
+"2027-03-01","16 - Congelamento de código (Marco 5)","• Treino de driver e de combinações de aliança\n• Scouting dos adversários\n• Checklist de inspeção do robô","• Congelar o código (só correção de bug)\n• Backup do código e da configuração em 2 locais","• Juiz simulado 2 (Connect e Sustain) com avaliadores externos\n• Treinar o pitch","• Enviar materiais dentro dos prazos oficiais\n• Treinar o roteiro de entrevista (cada aluno)","• Marco 5: código congelado\n• Materiais enviados nos prazos"
+"2027-03-08","17 - Robô travado e logística","• Travar o robô\n• Kit de reparo e peças reserva • Checklist de viagem e rotina do pit","• Testar com todas as configurações do evento\n• Documentar o plano B (autônomo reserva)","• Preparar o material do pit (impacto da Mentoria)\n• Ensaiar a conversa informal com os juízes no pit","• Imprimir cópias do portfólio e dos formulários\n• Ensaio final das entrevistas","• Checklist de viagem 100% concluído\n• Todos sabem seu papel no pit"
+"2027-03-15","18 - Nacional (Salvador, 18 a 21/mar)","• Inspeção e testes no pit\n• Checklist antes de cada partida\n• Escolha de alianças com base no scouting","• Verificar autônomo e conexão antes de cada partida\n• Registrar os logs","• Conversar com os juízes no pit\n• Apresentar o impacto da Mentoria","• Entrevistas (ensaiadas)\n• Anotar o feedback de cada interação","• Cumprir todos os checklists\n• Comportamento exemplar (Gracious Professionalism)"`;
+
+      const uid = () => Math.random().toString(36).slice(2, 8);
+      const addDaysISO = (iso, days) => {
+        if (!isISO(iso)) return "";
+        const d = new Date(iso + "T12:00:00");
+        d.setDate(d.getDate() + days);
+        return d.toLocaleDateString("en-CA");
+      };
+      const shortBr = (iso) =>
+        isISO(iso) ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : iso || "";
+      const cronoEndOf = (w) =>
+        isISO(w?.fim) && w.fim >= w.inicio
+          ? w.fim
+          : isISO(w?.inicio)
+            ? addDaysISO(w.inicio, 6)
+            : "";
+      const isCurrentWeek = (w) => {
+        const td = today(),
+          st = w?.inicio || "",
+          en = cronoEndOf(w);
+        return !!(isISO(st) && isISO(en) && st <= td && td <= en);
+      };
+      const getCronoCols = () => {
+        const cfgDoc = S.crono_cfg.find((x) => x.id === "cols");
+        if (cfgDoc?.cols?.length) return cfgDoc.cols;
+        if (S.crono.length) {
+          const seen = new Map();
+          DEFAULT_CRONO_COLS.forEach((c) => seen.set(c.id, c));
+          S.crono.forEach((w) => {
+            Object.keys(w.tarefas || {}).forEach((k) => {
+              if (!seen.has(k))
+                seen.set(k, {
+                  id: k,
+                  nome: k[0].toUpperCase() + k.slice(1),
+                  cor: CRONO_PALETTE[seen.size % CRONO_PALETTE.length],
+                });
+            });
+          });
+          return [...seen.values()];
+        }
+        return DEFAULT_CRONO_COLS;
+      };
+      const sortedCrono = () =>
+        [...S.crono].sort(
+          (a, b) =>
+            (a.inicio || "").localeCompare(b.inicio || "") ||
+            (a.ordem ?? 0) - (b.ordem ?? 0) ||
+            (a.semana || "").localeCompare(b.semana || "", "pt-BR", {
+              numeric: true,
+            }),
+        );
+
+      const parseCsv = (text) => {
+        const s = (text || "").replace(/^\uFEFF/, "");
+        let firstNl = s.indexOf("\n");
+        if (firstNl < 0) firstNl = s.length;
+        const headSample = s.slice(0, firstNl);
+        const sep =
+          headSample.split(";").length > headSample.split(",").length
+            ? ";"
+            : ",";
+        const rows = [];
+        let row = [],
+          cur = "",
+          inQ = false;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (inQ) {
+            if (ch === '"') {
+              if (s[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else inQ = false;
+            } else cur += ch;
+          } else {
+            if (ch === '"') inQ = true;
+            else if (ch === sep) {
+              row.push(cur);
+              cur = "";
+            } else if (ch === "\r") continue;
+            else if (ch === "\n") {
+              row.push(cur);
+              if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+              row = [];
+              cur = "";
+            } else cur += ch;
+          }
+        }
+        row.push(cur);
+        if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+        return rows;
+      };
+
+      const parseBullets = (raw) => {
+        if (!raw) return [];
+        const parts = String(raw)
+          .split(/\s*•\s*|\r?\n/)
+          .map((x) => x.replace(/^[-*]\s+/, "").trim())
+          .filter(Boolean);
+        return parts.map((lineTxt) => {
+          let ok = false,
+            t = lineTxt;
+          if (/^(\[[xX✓]\]|✓)\s*/.test(t)) {
+            ok = true;
+            t = t.replace(/^(\[[xX✓]\]|✓)\s*/, "").trim();
+          } else if (/^\[\s*\]\s*/.test(t)) {
+            t = t.replace(/^\[\s*\]\s*/, "").trim();
+          }
+          return { id: uid(), t, ok };
+        });
+      };
+
+      const colKeySlug = (name) => {
+        const s = slug(name || "");
+        return s === "portifolio" ? "portfolio" : s;
+      };
+
+      async function importCronoCsvText(csvText) {
+        if (RO) return;
+        const rows = parseCsv(csvText);
+        if (rows.length < 2) {
+          toast("CSV vazio ou sem linhas de dados.");
+          return;
+        }
+        const headers = rows[0].map((hStr) => hStr.trim());
+        const normH = headers.map((x) => norm(x));
+        const idxIni = normH.findIndex((x) => x === "inicio" || x === "data");
+        const idxFim = normH.findIndex((x) => x === "fim" || x === "termino");
+        const idxSem = normH.findIndex(
+          (x) => x === "semana" || x === "sprint" || x === "etapa",
+        );
+        const idxCrit = normH.findIndex((x) => x.includes("criterio"));
+        const idxGate = normH.findIndex(
+          (x) => x.includes("status criterio") || x === "gate",
+        );
+        const idxCausa = normH.findIndex((x) => x.includes("causa"));
+        const idxMot = normH.findIndex((x) => x.includes("motivo"));
+        const idxAcao = normH.findIndex(
+          (x) => x.includes("plano") || x.includes("acao"),
+        );
+        const reserved = new Set(
+          [
+            idxIni,
+            idxFim,
+            idxSem,
+            idxCrit,
+            idxGate,
+            idxCausa,
+            idxMot,
+            idxAcao,
+          ].filter((i) => i >= 0),
+        );
+
+        const existingCols = getCronoCols();
+        const colMap = new Map(existingCols.map((c) => [c.id, { ...c }]));
+        const csvAreaCols = [];
+        headers.forEach((hd, idx) => {
+          if (reserved.has(idx) || !hd) return;
+          const cid = colKeySlug(hd) || "col_" + idx;
+          const cleanName = hd === "Portifólio" ? "Portfólio" : hd;
+          if (!colMap.has(cid)) {
+            const guessCol =
+              focoCol(cleanName) !== "#6366f1"
+                ? focoCol(cleanName)
+                : CRONO_PALETTE[colMap.size % CRONO_PALETTE.length];
+            colMap.set(cid, { id: cid, nome: cleanName, cor: guessCol });
+          }
+          csvAreaCols.push([idx, cid]);
+        });
+        const finalCols = [...colMap.values()];
+
+        importing = true;
+        try {
+          $("st").textContent = "Salvando colunas do cronograma…";
+          await put("crono_cfg", { id: "cols", cols: finalCols });
+          let count = 0;
+          for (let r = 1; r < rows.length; r++) {
+            const cells = rows[r];
+            const rawIni = idxIni >= 0 ? (cells[idxIni] || "").trim() : "";
+            const ini = toISO(rawIni) || rawIni;
+            const rawFim = idxFim >= 0 ? (cells[idxFim] || "").trim() : "";
+            const fim = toISO(rawFim) || (isISO(ini) ? addDaysISO(ini, 6) : "");
+            const sem =
+              idxSem >= 0
+                ? (cells[idxSem] || "").trim()
+                : `Semana ${r}`;
+            if (!ini && !sem) continue;
+            const tarefas = {};
+            csvAreaCols.forEach(([cIdx, cid]) => {
+              tarefas[cid] = parseBullets(cells[cIdx] || "");
+            });
+            const critRaw = idxCrit >= 0 ? cells[idxCrit] || "" : "";
+            const criterios = parseBullets(critRaw);
+            const gateRaw = idxGate >= 0 ? (cells[idxGate] || "").trim() : "";
+            const gate = GATE_STATES.includes(gateRaw) ? gateRaw : "Pendente";
+            const causa = idxCausa >= 0 ? (cells[idxCausa] || "").trim() : "";
+            const motivo = idxMot >= 0 ? (cells[idxMot] || "").trim() : "";
+            const acao = idxAcao >= 0 ? (cells[idxAcao] || "").trim() : "";
+            const marco =
+              /\bmarco\s*\d|\bnacional\b|\bcongelamento\b/i.test(
+                sem + " " + critRaw,
+              );
+            const wid =
+              "s" +
+              String(r).padStart(2, "0") +
+              (isISO(ini) ? "_" + ini.replace(/-/g, "") : "");
+            await put("crono", {
+              id: wid,
+              ordem: r,
+              inicio: ini,
+              fim,
+              semana: sem,
+              marco,
+              tarefas,
+              criterios,
+              gate,
+              causa,
+              motivo,
+              acao,
+            });
+            $("st").textContent = `Importando cronograma… ${++count}`;
+          }
+          $("st").textContent = `Cronograma atualizado (${count} semanas)`;
+          toast(`Cronograma carregado (${count} semanas) ✓`);
+        } catch (err) {
+          console.error(err);
+          toast("Erro ao importar cronograma.");
+        }
+        importing = false;
+        draw();
+      }
+
+      function exportCronoCsv() {
+        const cols = getCronoCols();
+        const wks = sortedCrono();
+        const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const fmtList = (arr) =>
+          (arr || [])
+            .map((t) => `• [${t.ok ? "x" : " "}] ${t.t}`)
+            .join("\n");
+        const head = [
+          "Início",
+          "Fim",
+          "Semana",
+          ...cols.map((c) => c.nome),
+          "Critérios de Saída",
+          "Status Critério",
+          "Causa",
+          "Motivo",
+          "Plano de Ação",
+        ];
+        const lines = [
+          head.map(esc).join(","),
+          ...wks.map((w) =>
+            [
+              w.inicio || "",
+              cronoEndOf(w),
+              w.semana || "",
+              ...cols.map((c) => fmtList(w.tarefas?.[c.id])),
+              fmtList(w.criterios),
+              w.gate || "Pendente",
+              w.causa || "",
+              w.motivo || "",
+              w.acao || "",
+            ]
+              .map(esc)
+              .join(","),
+          ),
+        ];
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
+          type: "text/csv;charset=utf-8",
+        });
+        const a = h("a", {
+          href: URL.createObjectURL(blob),
+          download: "cronograma-temporada-ftc.csv",
+        });
+        document.body.append(a);
+        a.click();
+        a.remove();
+      }
+
+      const cronoWeekStats = (w, areaFilter = "") => {
+        const cols = getCronoCols().filter(
+          (c) => !areaFilter || c.id === areaFilter,
+        );
+        let tot = 0,
+          done = 0;
+        cols.forEach((c) => {
+          const list = w.tarefas?.[c.id] || [];
+          tot += list.length;
+          done += list.filter((t) => t.ok).length;
+        });
+        const pct = tot ? Math.round((done / tot) * 100) : 0;
+        return { tot, done, pct };
+      };
+
+      async function toggleCronoTask(w, colId, taskId, isCrit = false) {
+        if (RO) return;
+        if (isCrit) {
+          const criterios = (w.criterios || []).map((t) =>
+            t.id === taskId ? { ...t, ok: !t.ok } : t,
+          );
+          await put("crono", { ...w, criterios });
+        } else {
+          const curList = w.tarefas?.[colId] || [];
+          const nextList = curList.map((t) =>
+            t.id === taskId ? { ...t, ok: !t.ok } : t,
+          );
+          await put("crono", {
+            ...w,
+            tarefas: { ...(w.tarefas || {}), [colId]: nextList },
+          });
+        }
+      }
+
+      async function addCronoTask(w, colId, text, isCrit = false) {
+        const clean = (text || "").trim();
+        if (RO || !clean) return;
+        const itemObj = { id: uid(), t: clean, ok: false };
+        if (isCrit) {
+          await put("crono", {
+            ...w,
+            criterios: [...(w.criterios || []), itemObj],
+          });
+        } else {
+          const cur = w.tarefas?.[colId] || [];
+          await put("crono", {
+            ...w,
+            tarefas: { ...(w.tarefas || {}), [colId]: [...cur, itemObj] },
+          });
+        }
+      }
+
+      function editCronoTaskModal(w, colId, taskObj, isCrit = false) {
+        if (RO) return;
+        const txt = h("textarea", {
+          rows: 3,
+          required: true,
+          value: taskObj.t || "",
+        });
+        const respSel = !isCrit
+          ? h(
+              "select",
+              {},
+              h("option", { value: "" }, "— Sem responsável específico —"),
+              S.membros
+                .filter(isAtivo)
+                .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+                .map((m) =>
+                  h(
+                    "option",
+                    { value: m.apelido || m.nome.split(" ")[0] },
+                    `${m.nome} (${m.area || "Sem área"})`,
+                  ),
+                ),
+            )
+          : null;
+        if (respSel) respSel.value = taskObj.resp || "";
+        const saveBtn = h("button", { className: "pri" }, "Salvar");
+        let confirmDel = false;
+        const delBtn = h(
+          "button",
+          {
+            type: "button",
+            className: "bad",
+            onclick: async () => {
+              if (!confirmDel) {
+                confirmDel = true;
+                delBtn.textContent = "Confirmar exclusão?";
+                return;
+              }
+              delBtn.disabled = true;
+              if (isCrit) {
+                await put("crono", {
+                  ...w,
+                  criterios: (w.criterios || []).filter(
+                    (t) => t.id !== taskObj.id,
+                  ),
+                });
+              } else {
+                await put("crono", {
+                  ...w,
+                  tarefas: {
+                    ...(w.tarefas || {}),
+                    [colId]: (w.tarefas?.[colId] || []).filter(
+                      (t) => t.id !== taskObj.id,
+                    ),
+                  },
+                });
+              }
+              $("d").close();
+              toast("Item removido");
+            },
+          },
+          "Excluir item",
+        );
+        const f = h(
+          "form",
+          {},
+          ...openDlg(
+            isCrit ? "Editar critério de saída" : "Editar tarefa do cronograma",
+            [
+              h("label", {}, isCrit ? "Critério de saída" : "Descrição da tarefa", txt),
+              respSel && h("label", {}, "Responsável focal (opcional)", respSel),
+            ],
+            [
+              saveBtn,
+              h(
+                "button",
+                { type: "button", onclick: () => $("d").close() },
+                "Cancelar",
+              ),
+              h("span", { className: "sp" }),
+              delBtn,
+            ],
+          ),
+        );
+        f.onsubmit = async (e) => {
+          e.preventDefault();
+          const nt = txt.value.trim();
+          if (!nt) return;
+          saveBtn.disabled = true;
+          if (isCrit) {
+            await put("crono", {
+              ...w,
+              criterios: (w.criterios || []).map((t) =>
+                t.id === taskObj.id ? { ...t, t: nt } : t,
+              ),
+            });
+          } else {
+            await put("crono", {
+              ...w,
+              tarefas: {
+                ...(w.tarefas || {}),
+                [colId]: (w.tarefas?.[colId] || []).map((t) =>
+                  t.id === taskObj.id
+                    ? { ...t, t: nt, resp: respSel?.value || "" }
+                    : t,
+                ),
+              },
+            });
+          }
+          $("d").close();
+          toast("Atualizado ✓");
+        };
+        showDlg(f);
+      }
+
+      function cronoWeekModal(old = null) {
+        if (RO) return;
+        const wks = sortedCrono();
+        const last = wks.at(-1);
+        const defIni = old
+          ? old.inicio
+          : last?.inicio
+            ? addDaysISO(cronoEndOf(last), 1)
+            : today();
+        const defFim = old
+          ? cronoEndOf(old)
+          : isISO(defIni)
+            ? addDaysISO(defIni, 6)
+            : "";
+        const semInp = h("input", {
+          type: "text",
+          required: true,
+          value:
+            old?.semana || `${wks.length + 1} - Nova etapa / semana`,
+          placeholder: "Ex.: 19 - Pós-temporada e transição",
+        });
+        const iniInp = h("input", {
+          type: "date",
+          required: true,
+          value: defIni,
+        });
+        const fimInp = h("input", {
+          type: "date",
+          required: true,
+          value: defFim,
+        });
+        iniInp.onchange = () => {
+          if (isISO(iniInp.value) && (!fimInp.value || fimInp.value < iniInp.value))
+            fimInp.value = addDaysISO(iniInp.value, 6);
+        };
+        const marcoChk = h("input", {
+          type: "checkbox",
+          checked: !!old?.marco,
+        });
+        const saveBtn = h("button", { className: "pri" }, "Salvar semana");
+        let sureDel = false;
+        const delBtn =
+          old &&
+          h(
+            "button",
+            {
+              type: "button",
+              className: "bad",
+              onclick: async () => {
+                if (!sureDel) {
+                  sureDel = true;
+                  delBtn.textContent = "Confirmar exclusão?";
+                  return;
+                }
+                delBtn.disabled = true;
+                await del("crono", old.id);
+                $("d").close();
+                toast("Semana excluída");
+              },
+            },
+            "Excluir semana",
+          );
+        const f = h(
+          "form",
+          {},
+          ...openDlg(
+            old ? "Editar semana / linha" : "Nova semana / linha no cronograma",
+            [
+              h(
+                "div",
+                { className: "fgrid" },
+                h("label", { className: "full" }, "Título da Semana / Sprint", semInp),
+                h("label", {}, "Data de início", iniInp),
+                h("label", {}, "Data de término", fimInp),
+                h(
+                  "label",
+                  { className: "chk full", style: "margin-top:6px" },
+                  marcoChk,
+                  "◆ Destacar como Marco / Congelamento / Competição (Stage-Gate)",
+                ),
+              ),
+            ],
+            [
+              saveBtn,
+              h(
+                "button",
+                { type: "button", onclick: () => $("d").close() },
+                "Cancelar",
+              ),
+              h("span", { className: "sp" }),
+              delBtn,
+            ],
+          ),
+        );
+        f.onsubmit = async (e) => {
+          e.preventDefault();
+          saveBtn.disabled = true;
+          const id = old?.id || "w_" + Date.now().toString(36);
+          await put("crono", {
+            ...(old || {
+              ordem: wks.length + 1,
+              tarefas: {},
+              criterios: [],
+              gate: "Pendente",
+              causa: "",
+              motivo: "",
+              acao: "",
+            }),
+            id,
+            semana: semInp.value.trim(),
+            inicio: iniInp.value,
+            fim: fimInp.value || addDaysISO(iniInp.value, 6),
+            marco: marcoChk.checked,
+          });
+          $("d").close();
+          toast("Semana salva ✓");
+        };
+        showDlg(f);
+      }
+
+      function cronoGateModal(w, presetGate = null) {
+        if (RO) {
+          showDlg(
+            ...openDlg(
+              `Critério de Saída — ${w.semana}`,
+              [
+                h("p", {}, h("b", {}, "Status: "), w.gate || "Pendente"),
+                w.causa && h("p", {}, h("b", {}, "Causa principal: "), w.causa),
+                w.motivo && h("p", {}, h("b", {}, "Motivo / diagnóstico: "), w.motivo),
+                w.acao && h("p", {}, h("b", {}, "Plano de ação / contorno: "), w.acao),
+              ],
+              [
+                h("span", { className: "sp" }),
+                h(
+                  "button",
+                  { type: "button", onclick: () => $("d").close() },
+                  "Fechar",
+                ),
+              ],
+            ),
+          );
+          return;
+        }
+        const wks = sortedCrono();
+        const curIdx = wks.findIndex((x) => x.id === w.id);
+        const nextW = curIdx >= 0 ? wks[curIdx + 1] : null;
+        const cols = getCronoCols();
+        const pendCnt = cols.reduce(
+          (acc, c) => acc + (w.tarefas?.[c.id] || []).filter((t) => !t.ok).length,
+          0,
+        );
+
+        const gateSel = h(
+          "select",
+          {},
+          GATE_STATES.map((g) => h("option", { value: g }, g)),
+        );
+        gateSel.value = presetGate || w.gate || "Pendente";
+        const causaSel = h(
+          "select",
+          {},
+          GATE_CAUSAS.map((c) =>
+            h("option", { value: c }, c || "— Selecione se aplicável —"),
+          ),
+        );
+        causaSel.value = w.causa || "";
+        const motInp = h("textarea", {
+          rows: 3,
+          value: w.motivo || "",
+          placeholder:
+            "Por que o critério não foi atingido (ou foi parcial)? Ex.: atraso na entrega dos sensores, tempo de usinagem maior que o previsto…",
+        });
+        const acaoInp = h("textarea", {
+          rows: 2,
+          value: w.acao || "",
+          placeholder:
+            "O que faremos para recuperar / mitigar? Ex.: escopo ajustado para S+1, teste extra agendado quarta-feira…",
+        });
+        const rollChk = h("input", { type: "checkbox", checked: false });
+        const saveBtn = h("button", { className: "pri" }, "Salvar avaliação do critério");
+
+        const f = h(
+          "form",
+          {},
+          ...openDlg(
+            `Avaliar Critério de Saída — ${w.semana}`,
+            [
+              (w.criterios || []).length > 0 &&
+                h(
+                  "div",
+                  { className: "note-box", style: "margin-top:0" },
+                  h("b", {}, "Critérios esperados nesta semana:"),
+                  (w.criterios || []).map((c) =>
+                    h(
+                      "div",
+                      { style: "margin-top:4px" },
+                      (c.ok ? "✓ " : "• ") + c.t,
+                    ),
+                  ),
+                ),
+              h(
+                "div",
+                { className: "fgrid" },
+                h("label", {}, "Resultado do Critério de Saída", gateSel),
+                h("label", {}, "Categoria da causa-raiz (boa prática FTC)", causaSel),
+                h(
+                  "label",
+                  { className: "full" },
+                  "Motivo de não atingir / observações da retrospectiva",
+                  motInp,
+                ),
+                h(
+                  "label",
+                  { className: "full" },
+                  "Plano de contorno / ação corretiva",
+                  acaoInp,
+                ),
+              ),
+              nextW &&
+                pendCnt > 0 &&
+                h(
+                  "label",
+                  {
+                    className: "chk",
+                    style:
+                      "margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--elev);display:flex;white-space:normal",
+                  },
+                  rollChk,
+                  h(
+                    "span",
+                    {},
+                    `↷ Copiar automaticamente as ${pendCnt} tarefa(s) ainda não concluída(s) desta semana para “${nextW.semana}”`,
+                  ),
+                ),
+            ],
+            [
+              saveBtn,
+              h(
+                "button",
+                { type: "button", onclick: () => $("d").close() },
+                "Cancelar",
+              ),
+            ],
+          ),
+        );
+        f.onsubmit = async (e) => {
+          e.preventDefault();
+          saveBtn.disabled = true;
+          let acaoTxt = acaoInp.value.trim();
+          if (rollChk.checked && nextW) {
+            const nextTarefas = { ...(nextW.tarefas || {}) };
+            let moved = 0;
+            cols.forEach((c) => {
+              const openTasks = (w.tarefas?.[c.id] || []).filter((t) => !t.ok);
+              if (openTasks.length) {
+                const existingTxts = new Set(
+                  (nextTarefas[c.id] || []).map((t) => norm(t.t)),
+                );
+                const toAdd = openTasks
+                  .filter((t) => !existingTxts.has(norm(t.t)))
+                  .map((t) => ({
+                    id: uid(),
+                    t: `[Replanejado] ${t.t}`,
+                    ok: false,
+                    resp: t.resp || "",
+                  }));
+                nextTarefas[c.id] = [...(nextTarefas[c.id] || []), ...toAdd];
+                moved += toAdd.length;
+              }
+            });
+            if (moved > 0) {
+              await put("crono", { ...nextW, tarefas: nextTarefas });
+              const note = `Replanejadas ${moved} tarefa(s) p/ ${nextW.semana}.`;
+              if (!acaoTxt.includes("Replanejadas"))
+                acaoTxt = [acaoTxt, note].filter(Boolean).join(" ");
+            }
+          }
+          await put("crono", {
+            ...w,
+            gate: gateSel.value,
+            causa: causaSel.value,
+            motivo: motInp.value.trim(),
+            acao: acaoTxt,
+          });
+          $("d").close();
+          toast("Critério de saída salvo ✓");
+        };
+        showDlg(f);
+      }
+
+      function cronoColsModal() {
+        if (RO) return;
+        let draft = getCronoCols().map((c) => ({ ...c }));
+        const dlId = "dl_crcols_" + uid();
+        const render = () => {
+          const newName = h("input", {
+            type: "text",
+            list: dlId,
+            placeholder: "Nova área / frente (ex.: Gestão, Drive Team, Captação…)",
+          });
+          const newCol = h("input", {
+            type: "color",
+            value: CRONO_PALETTE[draft.length % CRONO_PALETTE.length],
+            style: "width:46px;height:38px;padding:3px;cursor:pointer",
+          });
+          const addColFn = () => {
+            const nmTxt = newName.value.trim();
+            if (!nmTxt) return;
+            let cid = colKeySlug(nmTxt) || "col_" + uid();
+            if (draft.some((c) => c.id === cid)) cid += "_" + uid();
+            draft.push({ id: cid, nome: nmTxt, cor: newCol.value });
+            render();
+          };
+          const saveBtn = h(
+            "button",
+            {
+              type: "button",
+              className: "pri",
+              onclick: async () => {
+                const cleaned = draft
+                  .map((c) => ({ ...c, nome: c.nome.trim() }))
+                  .filter((c) => c.nome);
+                if (!cleaned.length) return;
+                saveBtn.disabled = true;
+                await put("crono_cfg", { id: "cols", cols: cleaned });
+                $("d").close();
+                toast("Colunas atualizadas ✓");
+              },
+            },
+            "Salvar colunas",
+          );
+          const body = [
+            h(
+              "p",
+              { className: "mut", style: "margin-top:0" },
+              "Adicione novas áreas/frentes, renomeie, troque a cor ou altere a ordem das colunas do cronograma:",
+            ),
+            draft.map((c, idx) => {
+              const usedCnt = S.crono.reduce(
+                (acc, w) => acc + (w.tarefas?.[c.id]?.length || 0),
+                0,
+              );
+              return h(
+                "div",
+                {
+                  style:
+                    "display:flex;align-items:center;gap:8px;margin-bottom:8px",
+                },
+                h("input", {
+                  type: "color",
+                  value: c.cor || "#7b3fbe",
+                  style: "width:42px;height:36px;padding:2px;margin:0;flex-shrink:0;cursor:pointer",
+                  onchange: (e) => (c.cor = e.target.value),
+                }),
+                h("input", {
+                  type: "text",
+                  value: c.nome,
+                  style: "margin:0;flex:1",
+                  oninput: (e) => (c.nome = e.target.value),
+                }),
+                h(
+                  "small",
+                  { className: "mut", style: "white-space:nowrap" },
+                  `${usedCnt} tarefa(s)`,
+                ),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "sm",
+                    disabled: idx === 0,
+                    title: "Mover para esquerda",
+                    onclick: () => {
+                      [draft[idx - 1], draft[idx]] = [draft[idx], draft[idx - 1]];
+                      render();
+                    },
+                  },
+                  "↑",
+                ),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "sm",
+                    disabled: idx === draft.length - 1,
+                    title: "Mover para direita",
+                    onclick: () => {
+                      [draft[idx + 1], draft[idx]] = [draft[idx], draft[idx + 1]];
+                      render();
+                    },
+                  },
+                  "↓",
+                ),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "sm ghost",
+                    title: "Remover coluna",
+                    onclick: () => {
+                      draft.splice(idx, 1);
+                      render();
+                    },
+                  },
+                  "✕",
+                ),
+              );
+            }),
+            h(
+              "div",
+              {
+                style:
+                  "display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)",
+              },
+              newCol,
+              newName,
+              h(
+                "button",
+                { type: "button", className: "sm pri", onclick: addColFn },
+                "+ Adicionar área",
+              ),
+            ),
+            h(
+              "datalist",
+              { id: dlId },
+              [
+                ...new Set([
+                  ...areas(),
+                  "Gestão",
+                  "Marketing",
+                  "Drive Team & Arena",
+                  "Captação & Finanças",
+                  "Projetos Sociais",
+                  "CAD & Manufatura",
+                ]),
+              ].map((opt) => h("option", { value: opt })),
+            ),
+          ];
+          showDlg(
+            ...openDlg("Colunas / Áreas do Cronograma", body, [
+              saveBtn,
+              h(
+                "button",
+                { type: "button", onclick: () => $("d").close() },
+                "Cancelar",
+              ),
+            ]),
+          );
+        };
+        render();
+      }
+
+      function renderCronoTaskCell(w, colId, isCrit = false) {
+        const list = isCrit ? w.criterios || [] : w.tarefas?.[colId] || [];
+        const addInp = h("input", {
+          type: "text",
+          placeholder: isCrit ? "Novo critério + Enter…" : "Nova tarefa + Enter…",
+          style: "margin:0;padding:5px 9px;font-size:13px",
+        });
+        const addForm = !RO
+          ? h(
+              "form",
+              {
+                hidden: true,
+                style: "display:flex;gap:5px;margin-top:6px",
+                onsubmit: async (e) => {
+                  e.preventDefault();
+                  const v = addInp.value.trim();
+                  if (!v) return;
+                  addInp.disabled = true;
+                  await addCronoTask(w, colId, v, isCrit);
+                },
+              },
+              addInp,
+              h("button", { type: "submit", className: "sm pri" }, "OK"),
+            )
+          : null;
+        if (addInp) {
+          addInp.onkeydown = (e) => {
+            if (e.key === "Escape") addForm.hidden = true;
+          };
+        }
+
+        return h(
+          "div",
+          {},
+          list.map((t) =>
+            h(
+              "div",
+              { className: "cr-task" + (t.ok ? " done" : "") },
+              h("input", {
+                type: "checkbox",
+                checked: !!t.ok,
+                disabled: RO,
+                onchange: () => toggleCronoTask(w, colId, t.id, isCrit),
+              }),
+              h(
+                "span",
+                {
+                  className: "cr-txt",
+                  onclick: () =>
+                    !RO && toggleCronoTask(w, colId, t.id, isCrit),
+                },
+                t.t,
+                t.resp &&
+                  h(
+                    "span",
+                    {
+                      className: "badge pu",
+                      style: "font-size:10.5px;padding:1px 6px",
+                    },
+                    "@" + t.resp,
+                  ),
+              ),
+              !RO &&
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "cr-edit",
+                    title: "Editar ou excluir",
+                    onclick: () => editCronoTaskModal(w, colId, t, isCrit),
+                  },
+                  "✎",
+                ),
+            ),
+          ),
+          addForm,
+          !RO &&
+            h(
+              "div",
+              { className: "cr-cell-actions", style: "margin-top:4px" },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "sm ghost",
+                  style: "padding:2px 8px;min-height:24px;font-size:12px",
+                  onclick: () => {
+                    addForm.hidden = !addForm.hidden;
+                    if (!addForm.hidden) addInp.focus();
+                  },
+                },
+                isCrit ? "+ Critério" : "+ Tarefa",
+              ),
+            ),
+        );
+      }
+
       const views = {
         Painel() {
           const firsts = S.membros.map((x) => ver(x)[0].data || today()).sort();
@@ -5136,6 +6458,1125 @@
                 ),
               ),
             ),
+          ];
+        },
+
+        Cronograma() {
+          const cols = getCronoCols();
+          const allWks = sortedCrono();
+          const csvFileInp = h("input", {
+            type: "file",
+            accept: ".csv,text/csv",
+            hidden: true,
+            onchange: async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) await importCronoCsvText(await f.text());
+            },
+          });
+
+          if (!allWks.length) {
+            return [
+              csvFileInp,
+              h(
+                "div",
+                { className: "sec-card", style: "text-align:center;padding:36px 24px" },
+                h("h2", { style: "margin-top:0" }, "Cronograma da Temporada"),
+                h(
+                  "p",
+                  { className: "mut", style: "max-width:580px;margin:8px auto 20px" },
+                  "Planeje e acompanhe as entregas semanais por área (estilo Loop / Notion) e em Gráfico de Gantt, com checklist por tarefa, avaliação de Critérios de Saída (Stage-Gates) e registro de causas e planos de contorno.",
+                ),
+                !RO
+                  ? h(
+                      "div",
+                      {
+                        style:
+                          "display:flex;gap:10px;justify-content:center;flex-wrap:wrap",
+                      },
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "pri",
+                          onclick: () => importCronoCsvText(SEASON_CSV_TEMPLATE),
+                        },
+                        "⚡ Carregar Cronograma da Temporada (18 semanas — Nacional)",
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          onclick: () => csvFileInp.click(),
+                        },
+                        "📂 Importar arquivo .CSV (Loop / Notion)",
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          onclick: () => cronoWeekModal(null),
+                        },
+                        "+ Criar do zero",
+                      ),
+                    )
+                  : h("p", { className: "mut" }, "Nenhum cronograma cadastrado."),
+              ),
+            ];
+          }
+
+          if (CRONO_AREA && !cols.some((c) => c.id === CRONO_AREA)) CRONO_AREA = "";
+          const visCols = cols.filter((c) => !CRONO_AREA || c.id === CRONO_AREA);
+          const td = today();
+
+          // KPIs gerais do cronograma
+          let totTasks = 0,
+            doneTasks = 0;
+          allWks.forEach((w) => {
+            const st = cronoWeekStats(w, CRONO_AREA);
+            totTasks += st.tot;
+            doneTasks += st.done;
+          });
+          const overallPct = totTasks ? Math.round((doneTasks / totTasks) * 100) : 0;
+          const evalGates = allWks.filter((w) => w.gate && w.gate !== "Pendente");
+          const okGates = allWks.filter((w) => w.gate === "Atingido").length;
+          const partGates = allWks.filter((w) => w.gate === "Parcial").length;
+          const missGates = allWks.filter((w) => w.gate === "Não atingido").length;
+          const curWeek =
+            allWks.find(isCurrentWeek) ||
+            allWks.find((w) => (w.inicio || "") >= td) ||
+            allWks.at(-1);
+          const overdueWks = allWks.filter((w) => {
+            const en = cronoEndOf(w);
+            const st = cronoWeekStats(w, CRONO_AREA);
+            return (
+              w.gate === "Não atingido" ||
+              (isISO(en) && en < td && (st.done < st.tot || w.gate === "Pendente"))
+            );
+          });
+
+          const wks = allWks.filter((w) => {
+            if (CRONO_FLT === "atual") {
+              const en = cronoEndOf(w);
+              return !isISO(en) || en >= td || isCurrentWeek(w);
+            }
+            if (CRONO_FLT === "pend") {
+              const st = cronoWeekStats(w, CRONO_AREA);
+              return (
+                w.gate === "Não atingido" ||
+                w.gate === "Parcial" ||
+                st.done < st.tot
+              );
+            }
+            if (CRONO_FLT === "marcos") return !!w.marco;
+            return true;
+          });
+
+          const gateBadgeCls = (g) =>
+            g === "Atingido"
+              ? "ok"
+              : g === "Não atingido"
+                ? "bad"
+                : g === "Parcial"
+                  ? "warn"
+                  : "";
+          const gateIcon = (g) =>
+            g === "Atingido"
+              ? "✅ Atingido"
+              : g === "Não atingido"
+                ? "❌ Não atingido"
+                : g === "Parcial"
+                  ? "⚠️ Parcial"
+                  : "⏳ Pendente";
+
+          const areaSel = h(
+            "select",
+            {
+              ariaLabel: "Filtrar por área",
+              onchange: (e) => {
+                CRONO_AREA = e.target.value;
+                draw();
+              },
+            },
+            h("option", { value: "" }, `Todas as áreas (${cols.length} colunas)`),
+            cols.map((c) => h("option", { value: c.id }, c.nome)),
+          );
+          areaSel.value = CRONO_AREA;
+
+          const fltSel = h(
+            "select",
+            {
+              ariaLabel: "Filtrar semanas",
+              onchange: (e) => {
+                CRONO_FLT = e.target.value;
+                draw();
+              },
+            },
+            h("option", { value: "todas" }, `Todas as semanas (${allWks.length})`),
+            h("option", { value: "atual" }, "Semana atual e próximas"),
+            h("option", { value: "pend" }, "Com tarefas pendentes / gate não atingido"),
+            h("option", { value: "marcos" }, "Apenas Marcos (Stage-Gates)"),
+          );
+          fltSel.value = CRONO_FLT;
+
+          let contentBox;
+          if (CRONO_VIEW === "tabela") {
+            const thead = h(
+              "thead",
+              {},
+              h(
+                "tr",
+                {},
+                h("th", {}, "Semana / Período"),
+                visCols.map((c) => {
+                  const colTot = wks.reduce(
+                    (a, w) => a + (w.tarefas?.[c.id]?.length || 0),
+                    0,
+                  );
+                  const colDone = wks.reduce(
+                    (a, w) =>
+                      a + (w.tarefas?.[c.id] || []).filter((t) => t.ok).length,
+                    0,
+                  );
+                  return h(
+                    "th",
+                    {
+                      className: "col-area",
+                      style: `border-top:3px solid ${c.cor || "var(--pu)"}`,
+                    },
+                    h(
+                      "div",
+                      {
+                        style:
+                          "display:flex;justify-content:space-between;align-items:center;gap:6px",
+                      },
+                      h("span", { style: "color:var(--ink)" }, c.nome),
+                      h(
+                        "span",
+                        { className: "badge", style: "margin:0" },
+                        `${colDone}/${colTot}`,
+                      ),
+                    ),
+                  );
+                }),
+                h(
+                  "th",
+                  {
+                    className: "col-gate",
+                    style: "border-top:3px solid var(--ok)",
+                  },
+                  h(
+                    "div",
+                    {
+                      style:
+                        "display:flex;justify-content:space-between;align-items:center;gap:6px",
+                    },
+                    h("span", { style: "color:var(--ink)" }, "Critérios de Saída & Gate"),
+                    !RO &&
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "sm",
+                          style: "padding:2px 8px;min-height:24px;font-size:12px",
+                          title: "Adicionar ou editar colunas de áreas",
+                          onclick: cronoColsModal,
+                        },
+                        "+ Coluna",
+                      ),
+                  ),
+                ),
+              ),
+            );
+
+            const tbody = h(
+              "tbody",
+              {},
+              wks.map((w) => {
+                const now = isCurrentWeek(w);
+                const st = cronoWeekStats(w, CRONO_AREA);
+                const endD = cronoEndOf(w);
+                const qText = [
+                  w.semana,
+                  w.inicio,
+                  w.gate,
+                  w.causa,
+                  w.motivo,
+                  w.acao,
+                  ...visCols.flatMap((c) =>
+                    (w.tarefas?.[c.id] || []).map((t) => `${t.t} ${t.resp || ""}`),
+                  ),
+                  ...(w.criterios || []).map((c) => c.t),
+                ].join(" ");
+
+                const gateSelect = !RO
+                  ? h(
+                      "select",
+                      {
+                        ariaLabel: "Status do critério de saída",
+                        style:
+                          "margin:0;padding:4px 8px;font-size:12.5px;font-weight:700;width:auto;min-width:138px",
+                        onchange: async (e) => {
+                          const nv = e.target.value;
+                          if (
+                            (nv === "Não atingido" || nv === "Parcial") &&
+                            !w.motivo
+                          ) {
+                            cronoGateModal(w, nv);
+                          } else {
+                            await put("crono", { ...w, gate: nv });
+                          }
+                        },
+                      },
+                      GATE_STATES.map((g) =>
+                        h("option", { value: g }, gateIcon(g)),
+                      ),
+                    )
+                  : h(
+                      "span",
+                      {
+                        className: "badge " + gateBadgeCls(w.gate),
+                        style: "margin:0",
+                      },
+                      gateIcon(w.gate || "Pendente"),
+                    );
+                if (!RO) gateSelect.value = w.gate || "Pendente";
+
+                return h(
+                  "tr",
+                  {
+                    id: now ? "crono-now" : undefined,
+                    className:
+                      "f" +
+                      (now ? " is-now" : "") +
+                      (w.gate === "Não atingido" ? " gate-miss" : ""),
+                    "data-q": qText,
+                  },
+                  // Coluna 1: Semana & Datas
+                  h(
+                    "td",
+                    {},
+                    h(
+                      "div",
+                      {
+                        style:
+                          "display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px",
+                      },
+                      now &&
+                        h(
+                          "span",
+                          {
+                            className: "badge pu",
+                            style: "margin:0;font-size:11px",
+                          },
+                          "📍 SEMANA ATUAL",
+                        ),
+                      w.marco &&
+                        h(
+                          "span",
+                          {
+                            className: "badge warn",
+                            style: "margin:0;font-size:11px",
+                          },
+                          "◆ MARCO",
+                        ),
+                    ),
+                    h(
+                      "div",
+                      { style: "font-weight:700;font-size:14px;line-height:1.35" },
+                      w.semana,
+                    ),
+                    h(
+                      "small",
+                      { className: "mut", style: "margin-top:4px" },
+                      isISO(w.inicio)
+                        ? `${shortBr(w.inicio)} → ${shortBr(endD)}`
+                        : w.inicio || "Sem data",
+                    ),
+                    h(
+                      "div",
+                      { style: "margin-top:8px" },
+                      h(
+                        "div",
+                        {
+                          style:
+                            "height:6px;border-radius:99px;background:var(--line);overflow:hidden",
+                        },
+                        h("div", {
+                          style: `width:${st.pct}%;height:100%;background:${st.pct === 100 && st.tot > 0 ? "var(--ok)" : "var(--pu)"}`,
+                        }),
+                      ),
+                      h(
+                        "div",
+                        {
+                          style:
+                            "display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;color:var(--mut)",
+                        },
+                        h("span", {}, `${st.done}/${st.tot} (${st.pct}%)`),
+                        !RO &&
+                          h(
+                            "button",
+                            {
+                              type: "button",
+                              className: "sm ghost cr-cell-actions",
+                              style: "padding:1px 6px;min-height:22px;font-size:11.5px",
+                              onclick: () => cronoWeekModal(w),
+                            },
+                            "✎ Editar",
+                          ),
+                      ),
+                    ),
+                  ),
+                  // Colunas dinâmicas por Área
+                  visCols.map((c) =>
+                    h("td", { className: "col-area" }, renderCronoTaskCell(w, c.id, false)),
+                  ),
+                  // Coluna Final: Critérios de Saída + Gate + Motivos
+                  h(
+                    "td",
+                    { className: "col-gate" },
+                    renderCronoTaskCell(w, "__crit__", true),
+                    h(
+                      "div",
+                      { className: "gate-box" },
+                      h(
+                        "div",
+                        {
+                          style:
+                            "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap",
+                        },
+                        gateSelect,
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            className: "sm",
+                            style: "padding:3px 9px;min-height:27px;font-size:12px",
+                            onclick: () => cronoGateModal(w),
+                          },
+                          w.motivo || w.acao
+                            ? "📝 Editar motivo"
+                            : !RO &&
+                                (w.gate === "Não atingido" ||
+                                  w.gate === "Parcial")
+                              ? "⚠ Anotar motivo"
+                              : RO
+                                ? "Detalhes"
+                                : "📝 Motivo / Plano",
+                        ),
+                      ),
+                      (w.causa || w.motivo || w.acao) &&
+                        h(
+                          "div",
+                          {
+                            className:
+                              "gate-note" +
+                              (w.gate === "Não atingido" ? " miss" : ""),
+                            style: "cursor:pointer",
+                            onclick: () => cronoGateModal(w),
+                          },
+                          w.causa &&
+                            h(
+                              "div",
+                              { style: "font-weight:700;margin-bottom:2px" },
+                              "Causa: " + w.causa,
+                            ),
+                          w.motivo && h("div", {}, "Motivo: " + w.motivo),
+                          w.acao &&
+                            h(
+                              "div",
+                              {
+                                style:
+                                  "margin-top:3px;color:var(--pu);font-weight:600",
+                              },
+                              "↳ Ação: " + w.acao,
+                            ),
+                        ),
+                    ),
+                  ),
+                );
+              }),
+            );
+            contentBox = h(
+              "div",
+              { className: "crono-wrap" },
+              h("table", { className: "crono-tb" }, thead, tbody),
+            );
+          } else {
+            // ================= VISÃO GRÁFICO DE GANTT =================
+            const validDates = allWks.filter((w) => isISO(w.inicio));
+            const minISO = validDates[0]?.inicio || today();
+            const maxISO =
+              validDates
+                .map((w) => cronoEndOf(w))
+                .filter(Boolean)
+                .sort()
+                .at(-1) || addDaysISO(minISO, 30);
+            const t0 = new Date(minISO + "T00:00:00").getTime();
+            const t1 = Math.max(
+              t0 + 864e5,
+              new Date(maxISO + "T23:59:59").getTime(),
+            );
+            const spanMs = t1 - t0;
+            const posOf = (isoStart, isoEnd) => {
+              const sMs = isISO(isoStart)
+                ? new Date(isoStart + "T00:00:00").getTime()
+                : t0;
+              const eMs = isISO(isoEnd)
+                ? new Date(isoEnd + "T23:59:59").getTime()
+                : sMs + 7 * 864e5;
+              const left = Math.max(0, Math.min(98, ((sMs - t0) / spanMs) * 100));
+              const width = Math.max(
+                2.2,
+                Math.min(100 - left, ((eMs - sMs) / spanMs) * 100),
+              );
+              return [left.toFixed(2), width.toFixed(2)];
+            };
+
+            // Faixa de meses no topo do Gantt
+            const months = [];
+            {
+              const cur = new Date(minISO.slice(0, 7) + "-01T12:00:00");
+              const endM = new Date(maxISO + "T12:00:00");
+              const mNames = [
+                "Jan",
+                "Fev",
+                "Mar",
+                "Abr",
+                "Mai",
+                "Jun",
+                "Jul",
+                "Ago",
+                "Set",
+                "Out",
+                "Nov",
+                "Dez",
+              ];
+              while (cur <= endM) {
+                const y = cur.getFullYear(),
+                  mIdx = cur.getMonth();
+                const mStart = Math.max(
+                  t0,
+                  new Date(y, mIdx, 1, 0, 0, 0).getTime(),
+                );
+                const mEnd = Math.min(
+                  t1,
+                  new Date(y, mIdx + 1, 0, 23, 59, 59).getTime(),
+                );
+                if (mEnd > mStart) {
+                  months.push([
+                    `${mNames[mIdx]}/${String(y).slice(2)}`,
+                    (((mEnd - mStart) / spanMs) * 100).toFixed(2),
+                  ]);
+                }
+                cur.setMonth(cur.getMonth() + 1);
+              }
+            }
+            const tdMs = new Date(td + "T12:00:00").getTime();
+            const todayPct =
+              tdMs >= t0 && tdMs <= t1
+                ? (((tdMs - t0) / spanMs) * 100).toFixed(2)
+                : null;
+
+            const renderExpandedWeek = (w) =>
+              h(
+                "div",
+                { className: "gantt-det" },
+                h(
+                  "div",
+                  {
+                    style:
+                      "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px",
+                  },
+                  h(
+                    "div",
+                    {},
+                    h("b", { style: "font-size:15px" }, w.semana),
+                    h(
+                      "span",
+                      { className: "mut", style: "display:inline;margin-left:8px;font-size:13px" },
+                      `${br(w.inicio)} a ${br(cronoEndOf(w))}`,
+                    ),
+                  ),
+                  h(
+                    "div",
+                    { style: "display:flex;gap:8px;align-items:center" },
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "sm",
+                        onclick: () => cronoGateModal(w),
+                      },
+                      `${gateIcon(w.gate || "Pendente")} • Avaliar / Motivo`,
+                    ),
+                    !RO &&
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "sm",
+                          onclick: () => cronoWeekModal(w),
+                        },
+                        "✎ Datas/Título",
+                      ),
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "sm ghost",
+                        onclick: () => {
+                          CRONO_OPEN_W = "";
+                          draw();
+                        },
+                      },
+                      "Fechar ✕",
+                    ),
+                  ),
+                ),
+                h(
+                  "div",
+                  { className: "q-grid" },
+                  visCols.map((c) =>
+                    h(
+                      "div",
+                      {
+                        className: "k",
+                        style: `padding:12px 14px;border-top:3px solid ${c.cor || "var(--pu)"}`,
+                      },
+                      h(
+                        "small",
+                        { style: "font-weight:700;margin-bottom:6px;color:var(--ink)" },
+                        c.nome,
+                      ),
+                      renderCronoTaskCell(w, c.id, false),
+                    ),
+                  ),
+                  h(
+                    "div",
+                    {
+                      className: "k",
+                      style: "padding:12px 14px;border-top:3px solid var(--ok)",
+                    },
+                    h(
+                      "small",
+                      { style: "font-weight:700;margin-bottom:6px;color:var(--ink)" },
+                      "Critérios de Saída",
+                    ),
+                    renderCronoTaskCell(w, "__crit__", true),
+                    (w.causa || w.motivo || w.acao) &&
+                      h(
+                        "div",
+                        {
+                          className:
+                            "gate-note" +
+                            (w.gate === "Não atingido" ? " miss" : ""),
+                        },
+                        w.causa && h("div", {}, h("b", {}, "Causa: "), w.causa),
+                        w.motivo && h("div", {}, "Motivo: " + w.motivo),
+                        w.acao && h("div", {}, "↳ Ação: " + w.acao),
+                      ),
+                  ),
+                ),
+              );
+
+            const ganttHdr = h(
+              "div",
+              { className: "gantt-hdr" },
+              h(
+                "div",
+                {},
+                CRONO_GANTT_MODE === "semanas"
+                  ? "Semana / Sprint (clique na barra p/ abrir)"
+                  : "Raia por Área / Frente",
+              ),
+              h(
+                "div",
+                { className: "gantt-months" },
+                months.map(([mLbl, wPct]) =>
+                  h("span", { style: `width:${wPct}%` }, mLbl),
+                ),
+                todayPct != null &&
+                  h("i", {
+                    className: "gantt-today",
+                    style: `left:${todayPct}%`,
+                    title: `Hoje (${br(td)})`,
+                  }),
+              ),
+            );
+
+            let ganttRows;
+            if (CRONO_GANTT_MODE === "semanas") {
+              ganttRows = wks.map((w) => {
+                const st = cronoWeekStats(w, CRONO_AREA);
+                const now = isCurrentWeek(w);
+                const [left, width] = posOf(w.inicio, cronoEndOf(w));
+                const gCol =
+                  w.gate === "Atingido"
+                    ? "var(--ok)"
+                    : w.gate === "Não atingido"
+                      ? "var(--bad)"
+                      : w.gate === "Parcial"
+                        ? "var(--warn)"
+                        : "var(--pu)";
+                const isOpen = CRONO_OPEN_W === w.id;
+                const qText = [
+                  w.semana,
+                  w.gate,
+                  w.motivo,
+                  ...visCols.flatMap((c) =>
+                    (w.tarefas?.[c.id] || []).map((t) => t.t),
+                  ),
+                ].join(" ");
+                return h(
+                  "div",
+                  { className: "f", "data-q": qText },
+                  h(
+                    "div",
+                    {
+                      id: now ? "crono-now" : undefined,
+                      className: "gantt-row" + (now ? " is-now" : ""),
+                    },
+                    h(
+                      "div",
+                      {
+                        className: "gantt-lbl",
+                        style: "cursor:pointer",
+                        onclick: () => {
+                          CRONO_OPEN_W = isOpen ? "" : w.id;
+                          draw();
+                        },
+                      },
+                      h(
+                        "b",
+                        { title: w.semana },
+                        (w.marco ? "◆ " : "") + w.semana,
+                      ),
+                      h(
+                        "small",
+                        {},
+                        `${shortBr(w.inicio)}–${shortBr(cronoEndOf(w))} • ${st.done}/${st.tot} (${st.pct}%) • ${
+                          w.gate === "Atingido"
+                            ? "✅"
+                            : w.gate === "Não atingido"
+                              ? "❌"
+                              : w.gate === "Parcial"
+                                ? "⚠️"
+                                : "⏳"
+                        }`,
+                      ),
+                    ),
+                    h(
+                      "div",
+                      { className: "gantt-track" },
+                      todayPct != null &&
+                        h("i", {
+                          className: "gantt-today",
+                          style: `left:${todayPct}%`,
+                        }),
+                      h(
+                        "div",
+                        {
+                          className: "gantt-bar" + (w.marco ? " marco" : ""),
+                          style: `left:${left}%;width:${width}%;--gcol:${gCol}`,
+                          title: `${w.semana} (${shortBr(w.inicio)} a ${shortBr(cronoEndOf(w))}) — ${st.done}/${st.tot} concluídas • Gate: ${w.gate || "Pendente"}`,
+                          onclick: () => {
+                            CRONO_OPEN_W = isOpen ? "" : w.id;
+                            draw();
+                          },
+                        },
+                        h("i", {
+                          className: "gantt-fill",
+                          style: `width:${st.pct}%`,
+                        }),
+                        h(
+                          "span",
+                          {},
+                          `${w.marco ? "◆ " : ""}${st.pct}%`,
+                        ),
+                      ),
+                    ),
+                  ),
+                  isOpen && renderExpandedWeek(w),
+                );
+              });
+            } else {
+              // Raias horizontais por Área + Raia de Marcos/Gates
+              const openWObj = wks.find((w) => w.id === CRONO_OPEN_W);
+              ganttRows = [
+                ...visCols.map((c) => {
+                  const colTot = wks.reduce(
+                    (a, w) => a + (w.tarefas?.[c.id]?.length || 0),
+                    0,
+                  );
+                  const colDone = wks.reduce(
+                    (a, w) =>
+                      a + (w.tarefas?.[c.id] || []).filter((t) => t.ok).length,
+                    0,
+                  );
+                  const colPct = colTot
+                    ? Math.round((colDone / colTot) * 100)
+                    : 0;
+                  return h(
+                    "div",
+                    { className: "gantt-row", style: "padding:12px 0" },
+                    h(
+                      "div",
+                      { className: "gantt-lbl" },
+                      h(
+                        "b",
+                        { style: `color:${c.cor || "var(--pu)"}` },
+                        c.nome,
+                      ),
+                      h(
+                        "small",
+                        {},
+                        `${colDone}/${colTot} entregas concluídas (${colPct}%)`,
+                      ),
+                    ),
+                    h(
+                      "div",
+                      { className: "gantt-track", style: "height:36px" },
+                      todayPct != null &&
+                        h("i", {
+                          className: "gantt-today",
+                          style: `left:${todayPct}%`,
+                        }),
+                      wks.map((w, wIdx) => {
+                        const list = w.tarefas?.[c.id] || [];
+                        if (!list.length) return null;
+                        const dCnt = list.filter((t) => t.ok).length;
+                        const pct = Math.round((dCnt / list.length) * 100);
+                        const [left, width] = posOf(w.inicio, cronoEndOf(w));
+                        const sNum =
+                          (w.semana || "").match(/^\d+/)?.[0] || wIdx + 1;
+                        return h(
+                          "div",
+                          {
+                            className: "gantt-bar",
+                            style: `left:${left}%;width:${width}%;--gcol:${c.cor || "var(--pu)"}`,
+                            title: `${c.nome} — ${w.semana}\n${list.map((t) => (t.ok ? "✓ " : "• ") + t.t).join("\n")}`,
+                            onclick: () => {
+                              CRONO_OPEN_W =
+                                CRONO_OPEN_W === w.id ? "" : w.id;
+                              draw();
+                            },
+                          },
+                          h("i", {
+                            className: "gantt-fill",
+                            style: `width:${pct}%`,
+                          }),
+                          h(
+                            "span",
+                            {},
+                            `S${sNum}` + (pct === 100 ? " ✓" : ""),
+                          ),
+                        );
+                      }),
+                    ),
+                  );
+                }),
+                // Raia inferior: Marcos & Critérios de Saída (Gates)
+                h(
+                  "div",
+                  { className: "gantt-row", style: "padding:12px 0" },
+                  h(
+                    "div",
+                    { className: "gantt-lbl" },
+                    h("b", {}, "◆ Marcos & Critérios de Saída"),
+                    h(
+                      "small",
+                      {},
+                      `${okGates} atingidos • ${partGates} parciais • ${missGates} não atingidos`,
+                    ),
+                  ),
+                  h(
+                    "div",
+                    { className: "gantt-track", style: "height:36px" },
+                    todayPct != null &&
+                      h("i", {
+                        className: "gantt-today",
+                        style: `left:${todayPct}%`,
+                      }),
+                    wks.map((w, wIdx) => {
+                      const [left, width] = posOf(w.inicio, cronoEndOf(w));
+                      const gCol =
+                        w.gate === "Atingido"
+                          ? "var(--ok)"
+                          : w.gate === "Não atingido"
+                            ? "var(--bad)"
+                            : w.gate === "Parcial"
+                              ? "var(--warn)"
+                              : "var(--mut)";
+                      const sNum =
+                        (w.semana || "").match(/^\d+/)?.[0] || wIdx + 1;
+                      return h(
+                        "div",
+                        {
+                          className: "gantt-bar" + (w.marco ? " marco" : ""),
+                          style: `left:${left}%;width:${width}%;--gcol:${gCol}`,
+                          title: `${w.semana} — Gate: ${w.gate || "Pendente"}${w.motivo ? "\nMotivo: " + w.motivo : ""}`,
+                          onclick: () => {
+                            CRONO_OPEN_W = CRONO_OPEN_W === w.id ? "" : w.id;
+                            draw();
+                          },
+                        },
+                        h(
+                          "span",
+                          {},
+                          (w.marco ? "◆" : "") + `S${sNum}`,
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+                openWObj && renderExpandedWeek(openWObj),
+              ];
+            }
+
+            contentBox = h(
+              "div",
+              {},
+              h(
+                "div",
+                {
+                  style:
+                    "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px",
+                },
+                h(
+                  "div",
+                  { className: "sub-nav", style: "margin:0" },
+                  [
+                    ["semanas", "Cascata por Semana (Sprints)"],
+                    ["areas", "Raias Paralelas por Área"],
+                  ].map(([k, lbl]) =>
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: CRONO_GANTT_MODE === k ? "on" : "",
+                        onclick: () => {
+                          CRONO_GANTT_MODE = k;
+                          draw();
+                        },
+                      },
+                      lbl,
+                    ),
+                  ),
+                ),
+                h(
+                  "div",
+                  { className: "legend", style: "margin:0;font-size:12.5px" },
+                  h("span", {}, "◆ Marco / Congelamento"),
+                  todayPct != null &&
+                    h(
+                      "span",
+                      { style: "color:var(--bad);font-weight:600" },
+                      `│ Linha vermelha = Hoje (${shortBr(td)})`,
+                    ),
+                  h("span", {}, "Clique em qualquer barra para marcar tarefas"),
+                ),
+              ),
+              h(
+                "div",
+                { className: "gantt-card" },
+                h("div", { className: "gantt-board" }, ganttHdr, ganttRows),
+              ),
+            );
+          }
+
+          const curStats = curWeek ? cronoWeekStats(curWeek, CRONO_AREA) : null;
+
+          return [
+            csvFileInp,
+            // KPIs superiores do Cronograma
+            h(
+              "div",
+              { className: "g", style: "margin-top:8px" },
+              h(
+                "div",
+                { className: "k" },
+                h("small", { className: "mut" }, "Execução de tarefas"),
+                h("b", {}, `${overallPct}%`),
+                h(
+                  "small",
+                  { className: "mut" },
+                  `${doneTasks} de ${totTasks} concluídas`,
+                ),
+              ),
+              h(
+                "div",
+                { className: "k" },
+                h("small", { className: "mut" }, "Critérios de Saída (Gates)"),
+                h(
+                  "b",
+                  {
+                    style:
+                      missGates > 0
+                        ? "color:var(--warn)"
+                        : "color:var(--ok)",
+                  },
+                  evalGates.length
+                    ? `${okGates}/${evalGates.length}`
+                    : `0/${allWks.length}`,
+                ),
+                h(
+                  "small",
+                  { className: "mut" },
+                  `${okGates} atingido(s) • ${partGates} parcial(is) • ${missGates} não atingido(s)`,
+                ),
+              ),
+              curWeek &&
+                h(
+                  "div",
+                  { className: "k" },
+                  h("small", { className: "mut" }, "Foco atual da temporada"),
+                  h(
+                    "div",
+                    {
+                      style:
+                        "font-weight:800;font-size:15px;color:var(--pu);margin:4px 0",
+                    },
+                    curWeek.semana,
+                  ),
+                  h(
+                    "div",
+                    {
+                      style:
+                        "display:flex;justify-content:space-between;align-items:center;gap:6px",
+                    },
+                    h(
+                      "small",
+                      { className: "mut" },
+                      `${curStats.done}/${curStats.tot} tarefas (${curStats.pct}%)`,
+                    ),
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "sm",
+                        onclick: () => {
+                          if (CRONO_FLT === "marcos") {
+                            CRONO_FLT = "todas";
+                            draw();
+                          }
+                          document
+                            .getElementById("crono-now")
+                            ?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "center",
+                            });
+                        },
+                      },
+                      "Ir p/ atual ↓",
+                    ),
+                  ),
+                ),
+              h(
+                "div",
+                { className: "k" },
+                h("small", { className: "mut" }, "Semanas c/ atenção ou atraso"),
+                h(
+                  "b",
+                  {
+                    style:
+                      overdueWks.length > 0
+                        ? "color:var(--bad)"
+                        : "color:var(--ok)",
+                  },
+                  String(overdueWks.length),
+                ),
+                h(
+                  "small",
+                  { className: "mut" },
+                  overdueWks.length
+                    ? "Com pendências vencidas ou gate não atingido"
+                    : "Nenhuma pendência atrasada",
+                ),
+              ),
+            ),
+
+            // Barra de alternância Tabela <-> Gantt + Ações
+            h(
+              "div",
+              {
+                style:
+                  "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0 4px",
+              },
+              h(
+                "div",
+                { className: "sub-nav", style: "margin:0" },
+                [
+                  ["tabela", "📋 Tabela Editável (Loop / Notion)"],
+                  ["gantt", "📊 Gráfico de Gantt"],
+                ].map(([k, lbl]) =>
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: CRONO_VIEW === k ? "on" : "",
+                      onclick: () => {
+                        CRONO_VIEW = k;
+                        draw();
+                      },
+                    },
+                    lbl,
+                  ),
+                ),
+              ),
+              h(
+                "div",
+                { style: "display:flex;gap:8px;flex-wrap:wrap" },
+                !RO &&
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "sm pri",
+                      onclick: () => cronoWeekModal(null),
+                    },
+                    "+ Semana / Linha",
+                  ),
+                !RO &&
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "sm",
+                      onclick: cronoColsModal,
+                    },
+                    "Colunas / Áreas",
+                  ),
+                !RO &&
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "sm",
+                      onclick: () => csvFileInp.click(),
+                    },
+                    "Importar CSV",
+                  ),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "sm",
+                    onclick: exportCronoCsv,
+                  },
+                  "Exportar CSV",
+                ),
+              ),
+            ),
+
+            h(
+              "div",
+              { className: "tools" },
+              finder(contentBox, "Buscar tarefa, semana, critério ou motivo…"),
+              areaSel,
+              fltSel,
+            ),
+            contentBox,
           ];
         },
 
@@ -7305,6 +9746,9 @@
         ).length;
         const gapZeros = S.cat.filter((c) => who(c.nome) === 0).length;
         const latePids = S.pids.filter(isLatePid).length;
+        const openGates = S.crono.filter(
+          (w) => w.gate === "Não atingido" && !w.acao,
+        ).length;
         const navBadge = (k) =>
           k === "Sucessão"
             ? openRisks
@@ -7312,7 +9756,9 @@
               ? gapZeros
               : k === "P.I.D."
                 ? latePids
-                : 0;
+                : k === "Cronograma"
+                  ? openGates
+                  : 0;
         $("nav").replaceChildren(
           ...Object.keys(views).map((k) => {
             const nb = navBadge(k);
